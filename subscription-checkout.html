@@ -162,9 +162,13 @@ h2 {font-size:18px;margin-bottom:18px}
   <p>Activate your seller subscription and grow your business with Klubo Online.</p>
 </div>
 
-<div class="layout">
+<div id="adminExemptionNotice" hidden style="background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:14px;padding:22px;margin-bottom:22px;line-height:1.7">
+  <h2 style="margin-bottom:8px">Super Administrator — Complimentary Access</h2>
+  <p>Your account has permanent free access to Klubo Online. No subscription payment or renewal is required.</p>
+  <a href="dashboard.html" style="display:inline-block;margin-top:15px;background:#047857;color:#fff;padding:12px 18px;border-radius:9px;font-weight:700">Return to Dashboard →</a>
+</div>
 
-<section class="panel">
+<div class="layout" id="checkoutLayout">
 
 <h2>1. Select your plan</h2>
 <p class="sub">Choose your preferred billing cycle.</p>
@@ -500,6 +504,16 @@ async function initializeCheckout() {
   }
 
   currentUser = data.session.user;
+
+  // Confirm the exemption with a server-side role check.
+  const { data: isSuperAdmin, error: roleCheckError } = await db.rpc("klubo_is_super_admin");
+  if (!roleCheckError && isSuperAdmin === true) {
+    $("checkoutLayout").hidden = true;
+    $("adminExemptionNotice").hidden = false;
+    $("payButton").disabled = true;
+    return;
+  }
+
   updateSections();
 
   const { data: pending, error: pendingError } =
