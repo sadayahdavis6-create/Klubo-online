@@ -409,7 +409,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
               <th>SHOP / SELLER</th><th>PLAN</th><th>AMOUNT</th><th>PROVIDER</th><th>PAYMENT METHOD</th><th>TRANSACTION REFERENCE</th><th>STATUS</th><th>SUBMITTED</th><th>VERIFIED</th><th>FAILURE DETAILS</th>
             </tr></thead>
             <tbody id="paymentsTable">
-              <tr><td colspan="7" class="empty">Open this section to load payments.</td></tr>
+              <tr><td colspan="10" class="empty">Open this section to load payments.</td></tr>
             </tbody>
           </table>
         </div>
@@ -514,7 +514,7 @@ const titles = {
   overview:"Admin Dashboard",
   sellers:"Seller Management",
   subscriptions:"Subscription Management",
-  payments:"Payment Verification",
+  payments:"Subscription Payment History",
   admins:"Administrator Management"
 };
 
@@ -912,14 +912,14 @@ function renderSubscriptions() {
 
 async function loadPayments() {
   const body = document.getElementById("paymentsTable");
-  body.innerHTML = '<tr><td colspan="7" class="loader">Loading payment submissions...</td></tr>';
+  body.innerHTML = '<tr><td colspan="10" class="loader">Loading payment submissions...</td></tr>';
 
   try {
     const data = await adminRequest("list_payments");
     paymentsData = data.payments || [];
     renderPayments();
   } catch(error) {
-    body.innerHTML = `<tr><td colspan="7" class="empty">${escapeHTML(error.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="10" class="empty">${escapeHTML(error.message)}</td></tr>`;
   }
 }
 
