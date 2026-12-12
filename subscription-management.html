@@ -550,8 +550,7 @@ footer {
             <h2>Payment Submission History</h2>
 
             <p class="history-intro">
-                Review payment requests you have submitted and their
-                administrator verification status.
+                Review your payment requests and the latest status reported by the payment provider.
             </p>
 
             <div class="table-wrap">
@@ -562,7 +561,6 @@ footer {
                             <th>Amount</th>
                             <th>Payment method</th>
                             <th>Provider</th>
-                            <th>Reference</th>
                             <th>Submitted</th>
                             <th>Status</th>
                         </tr>
@@ -570,7 +568,7 @@ footer {
 
                     <tbody id="paymentHistory">
                         <tr>
-                            <td colspan="7" class="empty-state">
+                            <td colspan="6" class="empty-state">
                                 Loading payment submissions...
                             </td>
                         </tr>
@@ -984,8 +982,6 @@ function renderPaymentHistory(records) {
                 <td>${escapeHTML(method)}</td>
 
                 <td>${escapeHTML(record.provider_name || "—")}</td>
-
-                <td>${escapeHTML(record.transaction_reference || "—")}</td>
 
                 <td>${escapeHTML(formatDate(record.submitted_at))}</td>
 
