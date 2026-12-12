@@ -171,6 +171,12 @@ td strong{font-size:12px}
 .admin-shortcut p{font-size:12px;color:var(--muted);margin-top:5px}
 footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
 
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.analytics-chart{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;min-width:0}
+.analytics-chart h4{font-size:14px;margin-bottom:5px}
+.analytics-chart p{font-size:11px;color:var(--muted);margin-bottom:14px}
+.analytics-chart canvas{width:100%!important;height:260px!important}
+@media(max-width:800px){.analytics-grid{grid-template-columns:1fr}}
 @media(max-width:1050px){
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -290,6 +296,13 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
         <p class="muted" style="margin:12px 0 0;font-size:13px">
           Traffic statistics count visits to pages where Klubo Online analytics is installed. Active means a page view within the last 30 minutes.
         </p>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="analytics-chart"><h4>Daily Visitors & Page Views</h4><p>Last 30 days · actual recorded traffic</p><canvas id="dailyTrafficChart"></canvas></div>
+        <div class="analytics-chart"><h4>Monthly Platform Traffic</h4><p>Last 12 months · visitors and page views</p><canvas id="monthlyTrafficChart"></canvas></div>
+        <div class="analytics-chart"><h4>New Registered Users</h4><p>Daily account registrations over the last 30 days</p><canvas id="dailySignupsChart"></canvas></div>
+        <div class="analytics-chart"><h4>Platform Growth</h4><p>Monthly new accounts and cumulative registered accounts</p><canvas id="growthChart"></canvas></div>
       </div>
 
       <div class="panel">
@@ -479,6 +492,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
 </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
 // ======================================================
 // SUPABASE CONFIGURATION
@@ -671,20 +685,68 @@ document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
 // OVERVIEW
 // ======================================================
 
+const analyticsCharts = {};
+
+function drawAnalyticsChart(id, config) {
+  const canvas = document.getElementById(id);
+  if (!canvas || typeof Chart === "undefined") return;
+  if (analyticsCharts[id]) analyticsCharts[id].destroy();
+  analyticsCharts[id] = new Chart(canvas, config);
+}
+
+function renderPlatformCharts(data) {
+  const daily = Array.isArray(data.daily_traffic) ? data.daily_traffic : [];
+  const monthly = Array.isArray(data.monthly_traffic) ? data.monthly_traffic : [];
+  const dailySignups = Array.isArray(data.daily_signups) ? data.daily_signups : [];
+  const monthlySignups = Array.isArray(data.monthly_signups) ? data.monthly_signups : [];
+  const options = {responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8}}},
+    scales:{y:{beginAtZero:true,ticks:{precision:0}}}};
+
+  drawAnalyticsChart("dailyTrafficChart",{type:"line",data:{
+    labels:daily.map(r=>new Date(r.date+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})),
+    datasets:[
+      {label:"Visitors",data:daily.map(r=>Number(r.visitors||0)),tension:.3,borderWidth:2},
+      {label:"Page views",data:daily.map(r=>Number(r.page_views||0)),tension:.3,borderWidth:2}
+    ]},options});
+
+  drawAnalyticsChart("monthlyTrafficChart",{type:"bar",data:{
+    labels:monthly.map(r=>r.month),
+    datasets:[
+      {label:"Visitors",data:monthly.map(r=>Number(r.visitors||0))},
+      {label:"Page views",data:monthly.map(r=>Number(r.page_views||0))}
+    ]},options});
+
+  drawAnalyticsChart("dailySignupsChart",{type:"bar",data:{
+    labels:dailySignups.map(r=>new Date(r.date+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})),
+    datasets:[{label:"New accounts",data:dailySignups.map(r=>Number(r.new_users||0))}]
+  },options});
+
+  let running=Math.max(0,Number(data.registered_users||0)-monthlySignups.reduce((s,r)=>s+Number(r.new_users||0),0));
+  const cumulative=monthlySignups.map(r=>(running+=Number(r.new_users||0)));
+  drawAnalyticsChart("growthChart",{type:"line",data:{
+    labels:monthlySignups.map(r=>r.month),
+    datasets:[
+      {label:"New accounts",data:monthlySignups.map(r=>Number(r.new_users||0)),type:"bar"},
+      {label:"Cumulative accounts",data:cumulative,tension:.3,borderWidth:2}
+    ]},options});
+}
+
 async function loadPlatformAnalytics() {
-  const ids = ["totalPageViews","uniqueVisitors","activeVisitors","activeUsers","registeredUsers"];
-  ids.forEach(id => { const el = document.getElementById(id); if(el) el.textContent = "…"; });
+  const ids=["totalPageViews","uniqueVisitors","activeVisitors","activeUsers","registeredUsers"];
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="…";});
   try {
-    const data = await adminRequest("platform_analytics");
-    document.getElementById("totalPageViews").textContent = Number(data.total_page_views || 0).toLocaleString();
-    document.getElementById("uniqueVisitors").textContent = Number(data.unique_visitors || 0).toLocaleString();
-    document.getElementById("activeVisitors").textContent = Number(data.active_visitors_30m || 0).toLocaleString();
-    document.getElementById("activeUsers").textContent = Number(data.active_users_30m || 0).toLocaleString();
-    document.getElementById("registeredUsers").textContent = Number(data.registered_users || 0).toLocaleString();
+    const data=await adminRequest("platform_analytics");
+    document.getElementById("totalPageViews").textContent=Number(data.total_page_views||0).toLocaleString();
+    document.getElementById("uniqueVisitors").textContent=Number(data.unique_visitors||0).toLocaleString();
+    document.getElementById("activeVisitors").textContent=Number(data.active_visitors_30m||0).toLocaleString();
+    document.getElementById("activeUsers").textContent=Number(data.active_users_30m||0).toLocaleString();
+    document.getElementById("registeredUsers").textContent=Number(data.registered_users||0).toLocaleString();
+    renderPlatformCharts(data);
   } catch(error) {
-    console.error("Platform analytics error:", error);
-    ids.forEach(id => { const el = document.getElementById(id); if(el) el.textContent = "—"; });
-    showMessage(error.message || "Platform analytics could not be loaded.","error");
+    console.error("Platform analytics error:",error);
+    ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="—";});
+    showMessage(error.message||"Platform analytics could not be loaded.","error");
   }
 }
 
