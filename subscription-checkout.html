@@ -271,12 +271,9 @@ Enter the 9 digits after Liberia's country code. Use the number registered to yo
 </div>
 
 <div class="field" style="margin-top:16px">
-<label for="transactionReference">Mobile Money transaction reference</label>
-<input id="transactionReference" type="text" maxlength="100"
-autocomplete="off" placeholder="Enter the transaction ID from your payment receipt">
-<p class="note" style="margin-top:8px">
-First complete the transfer using the official Klubo Online payment instructions supplied by the administrator. Enter the exact transaction reference here. Your submission will remain pending until verified.
-</p>
+<label for="payerName">Mobile Money account holder name</label>
+<input id="payerName" type="text" maxlength="100" autocomplete="name" placeholder="Enter the name registered to the wallet" required>
+<p class="note" style="margin-top:8px">Enter the name registered to the selected Mobile Money wallet.</p>
 </div>
 
 </div>
@@ -335,7 +332,7 @@ I agree to Klubo Online's subscription terms and understand that the displayed a
 Continue — $15 USD
 </button>
 <p class="pay-caption">
-Mobile Money submissions require a transaction reference and remain pending for manual verification. Card checkout is unavailable until a secure hosted provider is connected.
+Continue securely using the selected payment method. Klubo Online will not ask you to enter a transaction ID or card details on this page. Payment initiation requires the secure payment service to be configured.
 </p>
 </div>
 
@@ -425,12 +422,12 @@ function validPhone() {
 }
 
 function isReady() {
-  if (!$("terms").checked) return false;
-  if (selectedMethod() === "card") return false;
+  if (!currentUser || !$("terms").checked) return false;
+  if (selectedMethod() === "card") return true;
 
   return !!selectedProvider()
     && validPhone()
-    && $("transactionReference").value.trim().length >= 4;
+    && $("payerName").value.trim().length >= 2;
 }
 
 function updateSummary() {
@@ -455,10 +452,7 @@ function updateSummary() {
 
   $("sumAmount").textContent = "$" + amount() + " USD";
 
-  $("payButton").textContent =
-    method === "card"
-      ? "Card Checkout Not Available"
-      : "Submit $" + amount() + " USD for Verification";
+  $("payButton").textContent = "Continue to Payment — $" + amount() + " USD";
 }
 
 function updateSections() {
@@ -539,17 +533,11 @@ async function submitPayment() {
     return;
   }
 
-  if (selectedMethod() === "card") {
-    showResult(
-      "Secure card checkout is not connected yet. No card details were collected and no payment was made.",
-      "warning"
-    );
-    return;
-  }
-
   if (!isReady()) {
     showResult(
-      "Select a Mobile Money provider, enter your 9-digit wallet number and transaction reference, and accept the terms.",
+      selectedMethod() === "mobile"
+        ? "Choose a Mobile Money provider, enter the wallet holder's name and 9-digit phone number, and accept the terms."
+        : "Accept the subscription terms before continuing.",
       "error"
     );
     return;
@@ -557,66 +545,68 @@ async function submitPayment() {
 
   const button = $("payButton");
   button.disabled = true;
-  button.textContent = "Submitting for verification...";
+  button.textContent = "Connecting to secure payment...";
 
   try {
     const plan = selectedPlan();
+    const method = selectedMethod();
+    const provider = method === "mobile"
+      ? (selectedProvider() === "orange" ? "Orange Money" : "Lonestar Cell MTN")
+      : "card";
 
-    const provider =
-      selectedProvider() === "orange"
-        ? "Orange Money"
-        : "Lonestar Cell MTN";
-
-    const { data: existing, error: checkError } =
-      await db.from("subscription_payment_submissions")
-        .select("id")
-        .eq("seller_id", currentUser.id)
-        .eq("status", "pending")
-        .limit(1);
-
-    if (checkError) throw checkError;
-
-    if (existing?.length) {
-      throw new Error(
-        "A payment is already awaiting verification. Please check your Subscription page."
-      );
-    }
-
-    const payload = {
-      seller_id: currentUser.id,
-      subscription_plan: plan,
+    const requestBody = {
+      plan,
       amount_usd: amount(),
-      payment_method: "mobile_money",
+      payment_method: method === "mobile" ? "mobile_money" : "credit_debit_card",
       provider_name: provider,
-      transaction_reference: $("transactionReference").value.trim(),
-      payer_phone: "+231" + $("phone").value.trim(),
-      status: "pending"
+      payer_name: method === "mobile" ? $("payerName").value.trim() : null,
+      payer_phone: method === "mobile" ? "+231" + $("phone").value.trim() : null,
+      success_url: new URL("subscription-management.html?payment=success", window.location.href).href,
+      cancel_url: new URL("subscription-checkout.html?payment=cancelled", window.location.href).href
     };
 
-    const { error } =
-      await db.from("subscription_payment_submissions").insert(payload);
+    // The Edge Function must create the payment with the provider server-side.
+    // Never send card numbers, expiry dates, CVV, or provider secrets from this page.
+    const { data, error } = await db.functions.invoke(
+      "create-subscription-payment",
+      { body: requestBody }
+    );
 
     if (error) throw error;
+    if (!data || data.success === false) {
+      throw new Error(data?.message || "The payment service could not start your payment.");
+    }
 
-    showResult(
-      "Your payment submission has been received and is awaiting administrator verification. Your subscription will not activate until the payment is approved. You can track it on your Subscription page.",
-      "info"
-    );
+    const checkoutUrl = data.checkout_url || data.redirect_url || data.payment_url;
 
-    button.textContent = "Submission Received";
-    button.disabled = true;
+    if (checkoutUrl) {
+      const parsed = new URL(checkoutUrl);
+      if (parsed.protocol !== "https:") {
+        throw new Error("The payment provider returned an invalid secure checkout link.");
+      }
+      showResult("Your secure payment page is ready. Redirecting you to the payment provider...", "info");
+      window.location.assign(parsed.href);
+      return;
+    }
 
+    if (data.payment_id || ["pending", "processing", "requires_action"].includes(data.status)) {
+      showResult(
+        data.message || "Your payment request has been started. Follow the payment prompt sent by your provider. Your subscription will activate only after the payment provider confirms payment.",
+        "info"
+      );
+      button.textContent = "Payment Request Started";
+      button.disabled = true;
+      return;
+    }
+
+    throw new Error("The payment service response was incomplete. No subscription has been activated.");
   } catch (error) {
-    console.error("Subscription payment submission:", error);
-
+    console.error("Subscription payment initiation:", error);
     showResult(
-      error.message || "Payment submission failed. Please try again.",
+      error.message || "We could not start your payment. Please try again later.",
       "error"
     );
-
-    button.textContent =
-      "Submit $" + amount() + " USD for Verification";
-
+    button.textContent = "Continue to Payment — $" + amount() + " USD";
     button.disabled = !isReady();
   }
 }
@@ -643,7 +633,7 @@ document.querySelectorAll('[name="provider"]')
     });
   });
 
-["phone", "transactionReference"].forEach(id => {
+["phone", "payerName"].forEach(id => {
   $(id).addEventListener("input", () => {
     if (id === "phone") {
       $(id).value = $(id).value.replace(/\D/g, "").slice(0, 9);
