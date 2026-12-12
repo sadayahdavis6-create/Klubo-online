@@ -603,10 +603,19 @@ async function submitPayment() {
     throw new Error("The payment service response was incomplete. No subscription has been activated.");
   } catch (error) {
     console.error("Subscription payment initiation:", error);
-    showResult(
-      error.message || "We could not start your payment. Please try again later.",
-      "error"
-    );
+
+    let message = error.message || "We could not start your payment. Please try again later.";
+
+    // Supabase may wrap a non-2xx Edge Function response. Read its JSON
+    // message so the customer sees the real safe status, not a generic error.
+    if (error.context && typeof error.context.json === "function") {
+      try {
+        const details = await error.context.json();
+        if (details?.message) message = details.message;
+      } catch (_) {}
+    }
+
+    showResult(message, "error");
     button.textContent = "Continue to Payment — $" + amount() + " USD";
     button.disabled = !isReady();
   }
