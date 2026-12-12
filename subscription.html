@@ -223,7 +223,7 @@ th {
     <section class="card">
       <div class="eyebrow">LATEST PAYMENT SUBMISSION</div>
       <div class="big" id="latestPaymentStatus">Loading...</div>
-      <p id="latestPaymentNote" class="muted">Payment submissions are reviewed by an administrator.</p>
+      <p id="latestPaymentNote" class="muted">Payment status is updated from the payment provider.</p>
 
       <div class="row">
         <span>Plan submitted</span>
@@ -242,9 +242,6 @@ th {
         <strong id="latestProvider">—</strong>
       </div>
       <div class="row">
-        <span>Reference</span>
-        <strong id="latestReference">—</strong>
-      </div>
       <div class="row">
         <span>Submitted</span>
         <strong id="latestDate">—</strong>
@@ -268,14 +265,13 @@ th {
               <th>Amount</th>
               <th>Method</th>
               <th>Provider</th>
-              <th>Reference</th>
               <th>Status</th>
               <th>Admin note</th>
             </tr>
           </thead>
           <tbody id="history">
             <tr>
-              <td colspan="8" class="empty">Loading payment history...</td>
+              <td colspan="7" class="empty">Loading payment history...</td>
             </tr>
           </tbody>
         </table>
@@ -391,7 +387,7 @@ function renderPayments(rows) {
       "Choose a plan and submit a payment when ready.";
 
     $("history").innerHTML =
-      '<tr><td colspan="8" class="empty">No payment submissions found.</td></tr>';
+      '<tr><td colspan="7" class="empty">No payment submissions found.</td></tr>';
 
     return;
   }
@@ -400,10 +396,10 @@ function renderPayments(rows) {
 
   $("latestPaymentNote").textContent =
     latest.status === "pending"
-      ? "Your payment is awaiting administrator verification."
+      ? "Your payment request is awaiting confirmation from the payment provider."
       : latest.status === "approved"
-      ? "Your payment was approved."
-      : "Your payment was rejected. Review the administrator note and submit again.";
+      ? "Your payment was confirmed."
+      : "Your payment was not completed. Review the status details before trying again.";
 
   $("latestPaymentStatus").className = "big status " + latest.status;
 
@@ -416,7 +412,6 @@ function renderPayments(rows) {
       : "Credit / Debit Card";
 
   $("latestProvider").textContent = latest.provider_name || "—";
-  $("latestReference").textContent = latest.transaction_reference || "—";
   $("latestDate").textContent = date(latest.submitted_at);
 
   $("history").innerHTML = rows.map(p =>
@@ -426,7 +421,6 @@ function renderPayments(rows) {
       '<td>$' + Number(p.amount_usd).toFixed(2) + '</td>' +
       '<td>' + esc(p.payment_method) + '</td>' +
       '<td>' + esc(p.provider_name || "—") + '</td>' +
-      '<td>' + esc(p.transaction_reference || "—") + '</td>' +
       '<td><span class="status ' + esc(p.status) + '">' + esc(p.status) + '</span></td>' +
       '<td>' + esc(p.admin_note || "—") + '</td>' +
     '</tr>'
@@ -465,7 +459,7 @@ async function init() {
 
   if (payRes.error) {
     $("history").innerHTML =
-      '<tr><td colspan="8" class="empty error">Could not load payment history: ' +
+      '<tr><td colspan="7" class="empty error">Could not load payment history: ' +
       esc(payRes.error.message) + '</td></tr>';
   } else {
     renderPayments(payRes.data || []);
