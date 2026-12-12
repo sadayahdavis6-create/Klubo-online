@@ -26,7 +26,7 @@
     }
   }
 
-  async function trackPageView() {
+  async function trackEvent(eventType) {
     if (!window.supabase || !window.supabase.createClient) return;
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const { data } = await db.auth.getSession();
@@ -34,14 +34,27 @@
     const { error } = await db.from("platform_page_views").insert({
       session_id: getSessionId(),
       user_id: userId,
-      page_path: location.pathname
+      page_path: location.pathname,
+      event_type: eventType
     });
     if (error) console.warn("Klubo analytics event was not recorded:", error.message);
   }
 
+  function startTracking() {
+    trackEvent("page_view");
+    // Record a lightweight heartbeat while the tab is visible. This lets the
+    // admin dashboard count visitors who stay on one page without navigating.
+    window.setInterval(() => {
+      if (document.visibilityState === "visible") trackEvent("heartbeat");
+    }, 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") trackEvent("heartbeat");
+    });
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", trackPageView, { once: true });
+    document.addEventListener("DOMContentLoaded", startTracking, { once: true });
   } else {
-    trackPageView();
+    startTracking();
   }
 })();
