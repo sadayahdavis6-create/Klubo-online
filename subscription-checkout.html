@@ -179,7 +179,7 @@ h2 {font-size:18px;margin-bottom:18px}
 <input type="radio" name="plan" value="monthly" checked>
 <span class="choice-card">
 <strong>Monthly Plan</strong>
-<div class="plan-price">$15 <small>USD / month</small></div>
+<div class="plan-price">$17 <small>USD / month</small></div>
 <p class="note">Flexible monthly billing</p>
 </span>
 </label>
@@ -187,9 +187,9 @@ h2 {font-size:18px;margin-bottom:18px}
 <label class="choice">
 <input type="radio" name="plan" value="yearly">
 <span class="choice-card">
-<span class="save">SAVE $105</span>
+<span class="save">SAVE $104</span>
 <strong style="display:block;margin-top:10px">Yearly Plan</strong>
-<div class="plan-price">$75 <small>USD / year</small></div>
+<div class="plan-price">$100 <small>USD / year</small></div>
 <p class="note">Best value for your shop</p>
 </span>
 </label>
@@ -333,7 +333,7 @@ I agree to Klubo Online's subscription terms and understand that the displayed a
 
 <div class="pay-area">
 <button class="pay-button" id="payButton" disabled>
-Continue — $15 USD
+Continue — $17 USD
 </button>
 <p class="pay-caption">
 Continue securely using the selected payment method. Klubo Online will not ask you to enter a transaction ID or card details on this page. Payment initiation requires the secure payment service to be configured.
@@ -371,7 +371,7 @@ Continue securely using the selected payment method. Klubo Online will not ask y
 <div class="total">
 <div class="summary-line">
 <span>Total</span>
-<strong id="sumAmount">$15 USD</strong>
+<strong id="sumAmount">$17 USD</strong>
 </div>
 </div>
 
@@ -406,7 +406,7 @@ const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1cQH2bCW3YdS-fIksacosA_sm-U-v3e";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const PRICES = Object.freeze({ monthly:15, yearly:75 });
+const PRICES = Object.freeze({ monthly:17, yearly:100 });
 const $ = id => document.getElementById(id);
 
 const selectedPlan = () =>
