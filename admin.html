@@ -689,24 +689,53 @@ async function loadPlatformAnalytics() {
 }
 
 async function loadOverview() {
+  const metricIds = [
+    "totalSellers", "totalSubscriptions", "pendingPayments",
+    "activeSubscriptions", "activeCount", "trialCount",
+    "graceCount", "expiredCount"
+  ];
+
+  metricIds.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) element.textContent = "Loading…";
+  });
+
   try {
     const data = await adminRequest("overview");
-
-    document.getElementById("totalSellers").textContent = data.total_sellers ?? 0;
-    document.getElementById("totalSubscriptions").textContent = data.total_subscriptions ?? 0;
-    document.getElementById("pendingPayments").textContent = data.pending_payments ?? 0;
-    await Promise.all([loadPlatformAnalytics(), loadSellers()]);
-
     const statuses = data.subscriptions_by_status || {};
 
-    document.getElementById("activeSubscriptions").textContent = statuses.active || 0;
-    document.getElementById("activeCount").textContent = statuses.active || 0;
-    document.getElementById("trialCount").textContent = statuses.trialing || 0;
-    document.getElementById("graceCount").textContent = statuses.grace_period || 0;
-    document.getElementById("expiredCount").textContent = statuses.expired || 0;
+    document.getElementById("totalSellers").textContent =
+      Number(data.total_sellers ?? 0).toLocaleString();
+    document.getElementById("totalSubscriptions").textContent =
+      Number(data.total_subscriptions ?? 0).toLocaleString();
+    document.getElementById("pendingPayments").textContent =
+      Number(data.pending_payments ?? 0).toLocaleString();
+    document.getElementById("activeSubscriptions").textContent =
+      Number(statuses.active ?? 0).toLocaleString();
+    document.getElementById("activeCount").textContent =
+      Number(statuses.active ?? 0).toLocaleString();
+    document.getElementById("trialCount").textContent =
+      Number(statuses.trialing ?? 0).toLocaleString();
+    document.getElementById("graceCount").textContent =
+      Number(statuses.grace_period ?? 0).toLocaleString();
+    document.getElementById("expiredCount").textContent =
+      Number(statuses.expired ?? 0).toLocaleString();
 
+    if (Array.isArray(data.warnings) && data.warnings.length) {
+      showMessage(data.warnings.join(" "), "error");
+    }
+
+    await Promise.all([loadPlatformAnalytics(), loadSellers()]);
   } catch(error) {
-    showMessage(error.message,"error");
+    console.error("Admin dashboard overview failed:", error);
+    metricIds.forEach(id => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = "Unavailable";
+    });
+    showMessage(
+      "Dashboard statistics could not be loaded: " + (error.message || "Please refresh and try again."),
+      "error"
+    );
   }
 }
 
