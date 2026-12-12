@@ -276,6 +276,23 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
 
       <div class="panel">
         <div class="panel-head">
+          <h3>Platform Traffic & Users</h3>
+          <button class="btn secondary" type="button" onclick="loadPlatformAnalytics()">↻ Refresh Analytics</button>
+        </div>
+        <div class="stats" style="margin:0">
+          <div><small class="muted">Total Page Views</small><h2 id="totalPageViews">—</h2></div>
+          <div><small class="muted">Unique Visitors</small><h2 id="uniqueVisitors">—</h2></div>
+          <div><small class="muted">Active Visitors (30 min)</small><h2 id="activeVisitors">—</h2></div>
+          <div><small class="muted">Active Signed-in Users (30 min)</small><h2 id="activeUsers">—</h2></div>
+          <div><small class="muted">Registered Accounts</small><h2 id="registeredUsers">—</h2></div>
+        </div>
+        <p class="muted" style="margin:12px 0 0;font-size:13px">
+          Traffic statistics count visits to pages where Klubo Online analytics is installed. Active means a page view within the last 30 minutes.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
           <h3>Subscription Summary</h3>
           <button class="btn secondary" type="button" onclick="showPage('subscriptions')">View Subscriptions</button>
         </div>
@@ -653,6 +670,23 @@ document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
 // OVERVIEW
 // ======================================================
 
+async function loadPlatformAnalytics() {
+  const ids = ["totalPageViews","uniqueVisitors","activeVisitors","activeUsers","registeredUsers"];
+  ids.forEach(id => { const el = document.getElementById(id); if(el) el.textContent = "…"; });
+  try {
+    const data = await adminRequest("platform_analytics");
+    document.getElementById("totalPageViews").textContent = Number(data.total_page_views || 0).toLocaleString();
+    document.getElementById("uniqueVisitors").textContent = Number(data.unique_visitors || 0).toLocaleString();
+    document.getElementById("activeVisitors").textContent = Number(data.active_visitors_30m || 0).toLocaleString();
+    document.getElementById("activeUsers").textContent = Number(data.active_users_30m || 0).toLocaleString();
+    document.getElementById("registeredUsers").textContent = Number(data.registered_users || 0).toLocaleString();
+  } catch(error) {
+    console.error("Platform analytics error:", error);
+    ids.forEach(id => { const el = document.getElementById(id); if(el) el.textContent = "—"; });
+    showMessage(error.message || "Platform analytics could not be loaded.","error");
+  }
+}
+
 async function loadOverview() {
   try {
     const data = await adminRequest("overview");
@@ -660,6 +694,7 @@ async function loadOverview() {
     document.getElementById("totalSellers").textContent = data.total_sellers ?? 0;
     document.getElementById("totalSubscriptions").textContent = data.total_subscriptions ?? 0;
     document.getElementById("pendingPayments").textContent = data.pending_payments ?? 0;
+    await Promise.all([loadPlatformAnalytics(), loadSellers()]);
 
     const statuses = data.subscriptions_by_status || {};
 
@@ -685,11 +720,15 @@ async function loadSellers() {
   sellerBody.innerHTML = '<tr><td colspan="6" class="loader">Loading sellers...</td></tr>';
   subBody.innerHTML = '<tr><td colspan="5" class="loader">Loading subscriptions...</td></tr>';
 
-  try {
-    const data = await adminRequest("list_sellers");
-    sellersData = data.sellers || [];
+  try {    const data = await adminRequest("list_sellers");
+    sellersData = Array.isArray(data.sellers) ? data.sellers : [];
+    console.info("Klubo seller list loaded:", {
+      total: data.total_sellers ?? sellersData.length,
+      rows: sellersData.length
+    });
     renderSellers();
     renderSubscriptions();
+    if (data.warning) showMessage(data.warning,"error");
   } catch(error) {
     sellerBody.innerHTML = `<tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>`;
     subBody.innerHTML = `<tr><td colspan="5" class="empty">${escapeHTML(error.message)}</td></tr>`;
