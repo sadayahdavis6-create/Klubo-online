@@ -365,19 +365,17 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
         <button class="btn" type="button" onclick="loadPayments()">↻ Refresh</button>
       </div>
       <div class="info-note">
-        Important: A submitted payment is not automatically a successful payment.
-        Verify the transaction with the payment provider before approving it.
-        Never ask a customer to send their card PIN, CVV, or password.
+        Payment status must come from the payment provider's verified server callback. Do not manually approve a payment based on a customer message or screenshot. Never ask a customer to send their card PIN, CVV, or password.
       </div>
       <div class="panel">
         <div class="panel-head">
           <h3>Payment Submissions</h3>
-          <input class="search" id="paymentSearch" placeholder="Search shop or reference..." oninput="renderPayments()">
+          <input class="search" id="paymentSearch" placeholder="Search shop, provider, phone or status..." oninput="renderPayments()">
         </div>
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th>SHOP / SELLER</th><th>PLAN</th><th>AMOUNT</th><th>METHOD</th><th>REFERENCE</th><th>STATUS</th><th>ACTION</th>
+              <th>SHOP / SELLER</th><th>PLAN</th><th>AMOUNT</th><th>METHOD / PROVIDER</th><th>WALLET</th><th>STATUS</th><th>PAYMENT ID</th>
             </tr></thead>
             <tbody id="paymentsTable">
               <tr><td colspan="7" class="empty">Open this section to load payments.</td></tr>
@@ -782,24 +780,27 @@ function renderPayments() {
 
   const filtered = paymentsData.filter(p => {
     const seller = p.sellers || {};
-    return [seller.name,seller.shop_name,p.transaction_reference,p.provider_name,p.status]
-      .some(v => String(v || "").toLowerCase().includes(term));
+    return [
+      seller.name, seller.shop_name, p.provider_name, p.payer_name,
+      p.payer_phone, p.status, p.payment_method, p.provider_payment_id
+    ].some(v => String(v || "").toLowerCase().includes(term));
   });
 
   const body = document.getElementById("paymentsTable");
 
-  if(!filtered.length) {
-    body.innerHTML = '<tr><td colspan="7" class="empty">No payment submissions found.</td></tr>';
+  if (!filtered.length) {
+    body.innerHTML = '<tr><td colspan="7" class="empty">No payment activity found.</td></tr>';
     return;
   }
 
   body.innerHTML = filtered.map(p => {
     const seller = p.sellers || {};
-    const pending = p.status === "pending";
-
-    const proof = p.proof_url
-      ? `<a href="${escapeHTML(p.proof_url)}" target="_blank" rel="noopener noreferrer">View proof</a>`
-      : "No proof";
+    const wallet = [p.payer_name, p.payer_phone].filter(Boolean).map(escapeHTML).join("<br>") || "—";
+    const method = p.payment_method === "mobile_money"
+      ? "Mobile Money"
+      : p.payment_method === "credit_debit_card"
+        ? "Card"
+        : p.payment_method || "—";
 
     return `
       <tr>
@@ -808,44 +809,14 @@ function renderPayments() {
           ${escapeHTML(seller.name || "")}<br>
           <span class="muted">${escapeHTML(seller.phone || "")}</span>
         </td>
-        <td>${escapeHTML(p.subscription_plan)}</td>
+        <td>${escapeHTML(p.subscription_plan || "—")}</td>
         <td>$${Number(p.amount_usd || 0).toFixed(2)}</td>
-        <td>${escapeHTML(p.provider_name || p.payment_method)}</td>
-        <td>${escapeHTML(p.transaction_reference || "—")}<br>${proof}</td>
+        <td>${escapeHTML(method)}<br><span class="muted">${escapeHTML(p.provider_name || "")}</span></td>
+        <td>${wallet}</td>
         <td>${statusBadge(p.status)}</td>
-        <td>
-          ${pending ? `
-            <div class="actions">
-              <button class="btn success" onclick="reviewPayment('${escapeHTML(p.id)}','approved')">Approve</button>
-              <button class="btn danger" onclick="reviewPayment('${escapeHTML(p.id)}','rejected')">Reject</button>
-            </div>` : "—"}
-        </td>
+        <td>${escapeHTML(p.provider_payment_id || p.id || "—")}</td>
       </tr>`;
   }).join("");
-}
-
-async function reviewPayment(id,decision) {
-  const promptText = decision === "approved"
-    ? "Confirm that you have independently verified this payment with the payment provider. Approve this subscription?"
-    : "Reject this payment submission?";
-
-  if(!confirm(promptText)) return;
-
-  const note = prompt("Optional note for this payment review:") || "";
-
-  try {
-    await adminRequest("review_payment",{
-      payment_id:id,
-      decision,
-      admin_note:note
-    });
-
-    showMessage("Payment submission " + decision + ".");
-    await loadPayments();
-    await loadOverview();
-  } catch(error) {
-    showMessage(error.message,"error");
-  }
 }
 
 // ======================================================
