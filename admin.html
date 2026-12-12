@@ -330,7 +330,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       </div>
       <div class="panel">
         <div class="panel-head">
-          <h3>Registered Sellers</h3>
+          <h3>Registered Sellers <span id="sellerRecordCount" class="muted">(—)</span></h3>
           <input class="search" id="sellerSearch" placeholder="Search seller or shop..." oninput="renderSellers()">
         </div>
         <div class="table-wrap">
@@ -722,7 +722,24 @@ async function loadSellers() {
   subBody.innerHTML = '<tr><td colspan="5" class="loader">Loading subscriptions...</td></tr>';
 
   try {    const data = await adminRequest("list_sellers");
-    sellersData = Array.isArray(data.sellers) ? data.sellers : [];
+    console.info("Klubo admin seller response:", data);
+
+    // Accept only the documented seller list. Do not silently convert a
+    // malformed response into an empty array and tell the administrator
+    // that no sellers exist.
+    const sellerRows = Array.isArray(data?.sellers)
+      ? data.sellers
+      : Array.isArray(data?.result?.sellers)
+        ? data.result.sellers
+        : null;
+
+    if (!sellerRows) {
+      throw new Error("The server returned an unexpected seller-list response. Please refresh and check the browser console.");
+    }
+
+    sellersData = sellerRows;
+    const countLabel = document.getElementById("sellerRecordCount");
+    if (countLabel) countLabel.textContent = "(" + (data.total_sellers ?? sellersData.length) + ")";
     console.info("Klubo seller list loaded:", {
       total: data.total_sellers ?? sellersData.length,
       rows: sellersData.length
@@ -748,7 +765,7 @@ function renderSellers() {
   const body = document.getElementById("sellersTable");
 
   if(!filtered.length) {
-    body.innerHTML = '<tr><td colspan="6" class="empty">No sellers found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="6" class="empty">No seller records were returned. If you expect registered sellers, use Refresh and check the administrator connection.</td></tr>';
     return;
   }
 
