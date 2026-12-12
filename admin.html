@@ -220,7 +220,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
   <button class="nav-btn active" data-page="overview">▦ Dashboard</button>
   <button class="nav-btn" data-page="sellers">♙ Sellers</button>
   <button class="nav-btn" data-page="subscriptions">◷ Subscriptions</button>
-  <button class="nav-btn" data-page="payments">▣ Payment Verification</button>
+  <button class="nav-btn" data-page="payments">▣ Payment History</button>
 
   <!-- Visible navigation; page access is still role-protected in JavaScript -->
   <button class="nav-btn" data-page="admins" id="adminsNav">
@@ -390,8 +390,8 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
     <section class="page" id="page-payments">
       <div class="page-heading">
         <div>
-          <h1>Payment Verification</h1>
-          <p>Check submitted payment information before approving a subscription.</p>
+          <h1>Subscription Payment History</h1>
+          <p>Monitor seller subscription payments, providers, transaction references, and verification results.</p>
         </div>
         <button class="btn" type="button" onclick="loadPayments()">↻ Refresh</button>
       </div>
@@ -400,13 +400,13 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       </div>
       <div class="panel">
         <div class="panel-head">
-          <h3>Payment Submissions</h3>
+          <h3>Seller Subscription Transactions</h3>
           <input class="search" id="paymentSearch" placeholder="Search shop, provider, phone or status..." oninput="renderPayments()">
         </div>
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th>SHOP / SELLER</th><th>PLAN</th><th>AMOUNT</th><th>METHOD / PROVIDER</th><th>WALLET</th><th>STATUS</th><th>PAYMENT ID</th>
+              <th>SHOP / SELLER</th><th>PLAN</th><th>AMOUNT</th><th>PROVIDER</th><th>PAYMENT METHOD</th><th>TRANSACTION REFERENCE</th><th>STATUS</th><th>SUBMITTED</th><th>VERIFIED</th><th>FAILURE DETAILS</th>
             </tr></thead>
             <tbody id="paymentsTable">
               <tr><td colspan="7" class="empty">Open this section to load payments.</td></tr>
@@ -929,8 +929,8 @@ function renderPayments() {
   const filtered = paymentsData.filter(p => {
     const seller = p.sellers || {};
     return [
-      seller.name, seller.shop_name, p.provider_name, p.payer_name,
-      p.payer_phone, p.status, p.payment_method, p.provider_payment_id
+      seller.name, seller.shop_name, p.provider_name, p.provider_code, p.payer_name,
+      p.payer_phone, p.status, p.payment_method, p.provider_payment_id, p.provider_reference, p.transaction_reference, p.failure_message
     ].some(v => String(v || "").toLowerCase().includes(term));
   });
 
@@ -943,12 +943,17 @@ function renderPayments() {
 
   body.innerHTML = filtered.map(p => {
     const seller = p.sellers || {};
-    const wallet = [p.payer_name, p.payer_phone].filter(Boolean).map(escapeHTML).join("<br>") || "—";
+    
     const method = p.payment_method === "mobile_money"
       ? "Mobile Money"
       : p.payment_method === "credit_debit_card"
-        ? "Card"
+        ? "Debit / Credit Card"
         : p.payment_method || "—";
+    const provider = p.provider_code || p.provider_name || "—";
+    const reference = p.provider_reference || p.provider_payment_id || p.transaction_reference || "—";
+    const submitted = p.submitted_at || p.created_at;
+    const verified = p.verified_at || p.reviewed_at;
+    const failure = p.failure_message || p.failure_code || "—";
 
     return `
       <tr>
@@ -958,11 +963,14 @@ function renderPayments() {
           <span class="muted">${escapeHTML(seller.phone || "")}</span>
         </td>
         <td>${escapeHTML(p.subscription_plan || "—")}</td>
-        <td>$${Number(p.amount_usd || 0).toFixed(2)}</td>
-        <td>${escapeHTML(method)}<br><span class="muted">${escapeHTML(p.provider_name || "")}</span></td>
-        <td>${wallet}</td>
+        <td>${escapeHTML(p.currency || "USD")} ${Number(p.amount_usd || 0).toFixed(2)}</td>
+        <td>${escapeHTML(provider)}</td>
+        <td>${escapeHTML(method)}</td>
+        <td>${escapeHTML(reference)}</td>
         <td>${statusBadge(p.status)}</td>
-        <td>${escapeHTML(p.provider_payment_id || p.id || "—")}</td>
+        <td>${niceDate(submitted)}</td>
+        <td>${verified ? niceDate(verified) : "—"}</td>
+        <td>${escapeHTML(failure)}</td>
       </tr>`;
   }).join("");
 }
