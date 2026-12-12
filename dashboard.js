@@ -387,7 +387,16 @@ function collectSizeStock() {
     document.querySelectorAll(".product-size:checked").forEach(checkbox => {
         const size = checkbox.value;
         const input = document.querySelector(`.size-stock[data-size="${size}"]`);
-        const quantity = Number(input?.value || 0);
+
+        if (!input || input.value.trim() === "") {
+            throw new Error("Enter a stock quantity for every selected size.");
+        }
+
+        const quantity = Number(input.value);
+
+        if (!Number.isInteger(quantity) || quantity < 0) {
+            throw new Error("Size stock quantities must be whole numbers of zero or more.");
+        }
 
         if (quantity > 0) sizeStock[size] = quantity;
     });
@@ -603,8 +612,9 @@ async function saveProduct(event) {
         const price = Number($("productPrice").value);
         const currency = getCurrency();
 
-        if (!name || !category || !Number.isFinite(price) || price < 0) {
-            throw new Error("Enter a valid product name, category, and price.");
+        if (!name || !category || $("productPrice").value.trim() === "" ||
+            !Number.isFinite(price) || price <= 0) {
+            throw new Error("Enter a product name, category, and price greater than zero.");
         }
 
         let stockQuantity = 0;
@@ -620,8 +630,17 @@ async function saveProduct(event) {
             sizeStock = collectSizeStock();
 
             if (!Object.keys(sizeStock).length) {
-                throw new Error("Select at least one size and enter its stock.");
+                throw new Error("Select at least one size and enter a positive stock quantity.");
             }
+        }
+
+        const requestedAvailable = $("productAvailability").value === "true";
+        const totalStock = productType === "standard"
+            ? stockQuantity
+            : Object.values(sizeStock).reduce((sum, quantity) => sum + quantity, 0);
+
+        if (requestedAvailable && totalStock < 1) {
+            throw new Error("A product must have at least one item in stock before it can be marked available.");
         }
 
         let photoURL = null;
@@ -640,7 +659,7 @@ async function saveProduct(event) {
             currency,
             description: $("productDescription").value.trim(),
             photo_url: photoURL,
-            available: $("productAvailability").value === "true",
+            available: requestedAvailable,
             inventory_type: productType,
             stock_quantity: stockQuantity,
             size_stock: sizeStock
@@ -766,8 +785,15 @@ window.toggleProductAvailability = async function(productId) {
     const product = products.find(item => item.id === productId);
     if (!product) return;
 
+    const nextAvailability = !product.available;
+
+    if (nextAvailability && getProductStock(product) < 1) {
+        showMessage("Add stock before making this product available.");
+        return;
+    }
+
     const { error } = await db.from("products")
-        .update({ available: !product.available })
+        .update({ available: nextAvailability })
         .eq("id", productId)
         .eq("seller_id", currentUser.id);
 
