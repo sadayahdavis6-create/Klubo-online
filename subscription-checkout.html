@@ -499,6 +499,7 @@ async function initializeCheckout() {
   }
 
   currentUser = data.session.user;
+  updateSections();
 
   const { data: pending, error: pendingError } =
     await db.from("subscription_payment_submissions")
