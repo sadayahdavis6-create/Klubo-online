@@ -1,13 +1,18 @@
-/* Klubo Online platform traffic tracking.
-   Uses a random browser session ID, not cookies containing personal details.
-   Sends only page path, session ID, and authenticated user ID when available. */
+/* Klubo Online platform analytics.
+   Records anonymous browser sessions and authenticated activity through a
+   restricted Supabase RPC. No names, phone numbers, or email addresses are
+   sent to analytics. */
 (function () {
   "use strict";
 
   const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
   const SUPABASE_KEY = "sb_publishable_1cQH2bCW3YdS-fIksacosA_sm-U-v3e";
-  const SESSION_KEY = "klubo_analytics_session_v1";
+  const SESSION_KEY = "klubo_analytics_session_v2";
   const SESSION_MAX_AGE = 30 * 60 * 1000;
+  const HEARTBEAT_MS = 60 * 1000;
+
+  let db = null;
+  let lastEventAt = 0;
 
   function getSessionId() {
     try {
@@ -18,6 +23,7 @@
         sessionStorage.setItem(SESSION_KEY, JSON.stringify(saved));
         return saved.id;
       }
+
       const id = crypto.randomUUID();
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id, lastSeen: now }));
       return id;
@@ -26,35 +32,52 @@
     }
   }
 
-  async function trackEvent(eventType) {
-    if (!window.supabase || !window.supabase.createClient) return;
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const { data } = await db.auth.getSession();
-    const userId = data?.session?.user?.id || null;
-    const { error } = await db.from("platform_page_views").insert({
-      session_id: getSessionId(),
-      user_id: userId,
-      page_path: location.pathname,
-      event_type: eventType
-    });
-    if (error) console.warn("Klubo analytics event was not recorded:", error.message);
+  async function record(eventType) {
+    if (!db || document.visibilityState !== "visible") return;
+    const now = Date.now();
+    if (eventType === "heartbeat" && now - lastEventAt < HEARTBEAT_MS - 5000) return;
+    lastEventAt = now;
+
+    try {
+      const { error } = await db.rpc("klubo_track_platform_view", {
+        p_session_id: getSessionId(),
+        p_page_path: location.pathname.slice(0, 500),
+        p_event_type: eventType
+      });
+      if (error) console.warn("Klubo analytics event was not recorded:", error.message);
+    } catch (error) {
+      console.warn("Klubo analytics could not connect:", error);
+    }
   }
 
-  function startTracking() {
-    trackEvent("page_view");
-    // Record a lightweight heartbeat while the tab is visible. This lets the
-    // admin dashboard count visitors who stay on one page without navigating.
+  async function start() {
+    if (!window.supabase || !window.supabase.createClient) {
+      console.warn("Klubo analytics: Supabase client library is not available.");
+      return;
+    }
+
+    // Keep private admin traffic out of public platform visitor statistics.
+    if (location.pathname.toLowerCase().endsWith("/admin.html")) return;
+
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    await record("page_view");
+
     window.setInterval(() => {
-      if (document.visibilityState === "visible") trackEvent("heartbeat");
-    }, 60 * 1000);
+      if (document.visibilityState === "visible") record("heartbeat");
+    }, HEARTBEAT_MS);
+
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") trackEvent("heartbeat");
+      if (document.visibilityState === "visible") record("heartbeat");
+    });
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) record("page_view");
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", startTracking, { once: true });
+    document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
-    startTracking();
+    start();
   }
 })();
