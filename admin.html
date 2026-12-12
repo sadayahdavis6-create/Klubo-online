@@ -1,0 +1,1009 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Klubo Online | Admin Center</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --navy:#101827;
+  --navy2:#172338;
+  --blue:#2563eb;
+  --blue-light:#eff6ff;
+  --green:#059669;
+  --red:#dc2626;
+  --orange:#d97706;
+  --bg:#f4f6fa;
+  --text:#172033;
+  --muted:#718096;
+  --border:#e5eaf1;
+  --white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+button,input{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.layout{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:255px;background:var(--navy);color:white;padding:24px 16px;
+  display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;
+  z-index:20;overflow-y:auto
+}
+.brand{
+  display:flex;align-items:center;gap:11px;padding:5px 10px 30px;
+  color:white;font-size:21px;font-weight:800;white-space:nowrap
+}
+.brand img{
+  width:47px;height:47px;object-fit:contain;flex-shrink:0;
+  background:white;border-radius:10px;padding:3px
+}
+.brand span{color:#60a5fa}
+.admin-label{font-size:10px;color:#93a4bc;letter-spacing:1.5px;padding:0 12px 12px}
+.nav-btn{
+  width:100%;border:0;background:transparent;color:#cbd5e1;
+  padding:13px 14px;text-align:left;border-radius:9px;margin-bottom:5px;
+  font-size:14px;display:flex;gap:12px;align-items:center
+}
+.nav-btn:hover,.nav-btn.active{background:#263a59;color:white}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #344258;padding-top:18px}
+.user-email{font-size:12px;color:#b7c4d6;padding:10px 12px;overflow-wrap:anywhere}
+
+/* MAIN */
+.main{margin-left:255px;width:calc(100% - 255px);min-height:100vh}
+.topbar{
+  min-height:72px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 30px;position:sticky;top:0;z-index:10
+}
+.topbar h2{font-size:18px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.role-pill{
+  background:#eff6ff;color:#1d4ed8;padding:7px 12px;
+  border-radius:30px;font-size:11px;font-weight:700
+}
+.content{padding:30px;max-width:1500px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.page-heading{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;margin-bottom:25px
+}
+.page-heading h1{font-size:25px;margin-bottom:6px}
+.page-heading p{font-size:13px;color:var(--muted)}
+
+/* STATISTICS */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:25px}
+.stat-card,.panel{
+  background:white;border:1px solid var(--border);border-radius:13px;padding:21px
+}
+.stat-card small{color:var(--muted);font-size:12px}
+.stat-card strong{display:block;font-size:29px;margin-top:12px}
+.stat-icon{font-size:21px;margin-bottom:13px}
+.panel{margin-bottom:20px}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:18px;flex-wrap:wrap
+}
+.panel-head h3{font-size:16px}
+
+/* BUTTONS */
+.btn{
+  border:0;border-radius:8px;padding:10px 15px;font-size:12px;
+  font-weight:700;background:var(--blue);color:white;transition:.2s
+}
+.btn:hover{filter:brightness(.94);transform:translateY(-1px)}
+.btn.secondary{background:#eaf0f8;color:#24344d}
+.btn.danger{background:#fee2e2;color:#b91c1c}
+.btn.success{background:#d1fae5;color:#047857}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+/* TABLES */
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{
+  text-align:left;color:#718096;font-size:11px;font-weight:700;
+  padding:13px 12px;background:#f8fafc
+}
+td{padding:14px 12px;border-top:1px solid var(--border);font-size:12px;vertical-align:middle}
+td strong{font-size:12px}
+.muted{color:var(--muted)}
+.status{
+  display:inline-block;border-radius:20px;padding:5px 9px;
+  font-size:10px;font-weight:700;text-transform:capitalize
+}
+.status.active,.status.approved{background:#d1fae5;color:#047857}
+.status.pending,.status.trialing{background:#fef3c7;color:#92400e}
+.status.expired,.status.rejected{background:#fee2e2;color:#b91c1c}
+.status.grace_period{background:#ffedd5;color:#9a3412}
+.status.other{background:#e2e8f0;color:#475569}
+
+/* INPUTS */
+.search,.field{
+  border:1px solid var(--border);border-radius:8px;padding:11px 12px;
+  outline:none;font-size:13px;background:white
+}
+.search{min-width:220px}
+.field{width:100%}
+.search:focus,.field:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+.form-row{display:flex;gap:10px;flex-wrap:wrap}
+.form-row .field{flex:1;min-width:220px}
+.info-note{
+  background:#eff6ff;color:#1e40af;padding:13px;border-radius:8px;
+  font-size:12px;line-height:1.6;margin-bottom:15px
+}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.message{padding:13px;border-radius:8px;margin-bottom:15px;font-size:12px;display:none}
+.message.error{display:block;background:#fee2e2;color:#991b1b}
+.message.success{display:block;background:#d1fae5;color:#065f46}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions .btn{padding:8px 10px}
+.loader{padding:30px;text-align:center;color:var(--muted);font-size:13px}
+.mobile-menu{display:none}
+
+/* ADMINISTRATOR MANAGEMENT */
+.admin-intro{
+  background:linear-gradient(120deg,#102447,#1d4ed8);
+  color:white;padding:23px;border-radius:13px;margin-bottom:20px
+}
+.admin-intro h2{font-size:20px;margin-bottom:8px}
+.admin-intro p{font-size:13px;line-height:1.6;color:#dbeafe}
+.admin-role-tag{
+  display:inline-block;background:#dbeafe;color:#1d4ed8;
+  border-radius:20px;padding:5px 9px;font-size:10px;font-weight:700
+}
+.admin-form{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.admin-form .field{flex:1;min-width:220px}
+.admin-hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6}
+.admin-self{font-size:10px;color:#047857;font-weight:700;margin-left:5px}
+.admin-shortcut{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;flex-wrap:wrap
+}
+.admin-shortcut p{font-size:12px;color:var(--muted);margin-top:5px}
+footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
+
+@media(max-width:1050px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .sidebar{width:250px;transform:translateX(-100%);transition:.25s}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;width:100%}
+  .topbar{padding:12px 15px}
+  .content{padding:20px 14px}
+  .topbar h2{font-size:15px}
+  .mobile-menu{display:inline-block}
+  .page-heading{align-items:flex-start;flex-direction:column}
+  .stats{gap:10px}
+  .stat-card{padding:15px}
+  .stat-card strong{font-size:23px}
+  .search{min-width:100%;width:100%}
+  .panel-head{align-items:flex-start;flex-direction:column}
+  .form-row .field,.form-row .btn{width:100%}
+  .admin-form{align-items:stretch;flex-direction:column}
+  .admin-form .field,.admin-form .btn{width:100%}
+}
+@media(max-width:380px){
+  .stats{grid-template-columns:1fr}
+  .content{padding:16px 11px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <a href="index.html" class="brand">
+    <img src="klubo.jpg" alt="Klubo Online Logo" onerror="this.style.display='none'">
+    <div>Klubo <span>Online</span></div>
+  </a>
+
+  <div class="admin-label">ADMINISTRATION</div>
+
+  <button class="nav-btn active" data-page="overview">▦ Dashboard</button>
+  <button class="nav-btn" data-page="sellers">♙ Sellers</button>
+  <button class="nav-btn" data-page="subscriptions">◷ Subscriptions</button>
+  <button class="nav-btn" data-page="payments">▣ Payment Verification</button>
+
+  <!-- Visible navigation; page access is still role-protected in JavaScript -->
+  <button class="nav-btn" data-page="admins" id="adminsNav">
+    ♙ Administrators
+  </button>
+
+  <div class="sidebar-bottom">
+    <div class="user-email" id="sidebarEmail">Checking account...</div>
+    <button class="nav-btn" type="button" onclick="goToSellerDashboard()">↗ Seller Dashboard</button>
+    <button class="nav-btn" type="button" onclick="logout()">⇥ Sign Out</button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="btn secondary mobile-menu" type="button" onclick="toggleMenu()">☰</button>
+      <h2 id="topTitle">Admin Dashboard</h2>
+    </div>
+    <div class="top-actions">
+      <span class="role-pill" id="roleBadge">VERIFYING ACCESS</span>
+    </div>
+  </header>
+
+  <div class="content">
+    <div id="globalMessage" class="message" role="status" aria-live="polite"></div>
+
+    <!-- OVERVIEW -->
+    <section class="page active" id="page-overview">
+      <div class="page-heading">
+        <div>
+          <h1>Dashboard Overview</h1>
+          <p>Monitor the activity and performance of Klubo Online.</p>
+        </div>
+        <button class="btn" type="button" onclick="loadOverview()">↻ Refresh</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-icon">♙</div>
+          <small>Total Sellers</small>
+          <strong id="totalSellers">—</strong>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">◷</div>
+          <small>Total Subscriptions</small>
+          <strong id="totalSubscriptions">—</strong>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">▣</div>
+          <small>Pending Payments</small>
+          <strong id="pendingPayments">—</strong>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✓</div>
+          <small>Active Subscriptions</small>
+          <strong id="activeSubscriptions">—</strong>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Subscription Summary</h3>
+          <button class="btn secondary" type="button" onclick="showPage('subscriptions')">View Subscriptions</button>
+        </div>
+        <div class="stats" style="margin:0">
+          <div><small class="muted">Trialing</small><h2 id="trialCount">0</h2></div>
+          <div><small class="muted">Grace Period</small><h2 id="graceCount">0</h2></div>
+          <div><small class="muted">Expired</small><h2 id="expiredCount">0</h2></div>
+          <div><small class="muted">Active</small><h2 id="activeCount">0</h2></div>
+        </div>
+      </div>
+
+      <!-- ADMIN SHORTCUT -->
+      <div class="panel" id="adminShortcut" style="display:none">
+        <div class="admin-shortcut">
+          <div>
+            <h3>Administrator Management</h3>
+            <p>Add trusted administrators and manage existing administrator access.</p>
+          </div>
+          <button class="btn" type="button" onclick="showPage('admins')">
+            Manage Administrators →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SELLERS -->
+    <section class="page" id="page-sellers">
+      <div class="page-heading">
+        <div>
+          <h1>Seller Management</h1>
+          <p>View registered sellers and their shop subscription status.</p>
+        </div>
+        <button class="btn" type="button" onclick="loadSellers()">↻ Refresh</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Registered Sellers</h3>
+          <input class="search" id="sellerSearch" placeholder="Search seller or shop..." oninput="renderSellers()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>SELLER</th><th>SHOP</th><th>PHONE</th><th>LOCATION</th><th>PLAN</th><th>STATUS</th>
+            </tr></thead>
+            <tbody id="sellersTable">
+              <tr><td colspan="6" class="empty">Open this section to load sellers.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBSCRIPTIONS -->
+    <section class="page" id="page-subscriptions">
+      <div class="page-heading">
+        <div>
+          <h1>Subscription Management</h1>
+          <p>Review seller plans, trials, and subscription periods.</p>
+        </div>
+        <button class="btn" type="button" onclick="loadSellers()">↻ Refresh</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Seller Subscription Records</h3>
+          <input class="search" id="subscriptionSearch" placeholder="Search seller or status..." oninput="renderSubscriptions()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>SHOP</th><th>SELLER</th><th>PLAN</th><th>STATUS</th><th>PERIOD ENDS</th>
+            </tr></thead>
+            <tbody id="subscriptionsTable">
+              <tr><td colspan="5" class="empty">Open this section to load subscriptions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section class="page" id="page-payments">
+      <div class="page-heading">
+        <div>
+          <h1>Payment Verification</h1>
+          <p>Check submitted payment information before approving a subscription.</p>
+        </div>
+        <button class="btn" type="button" onclick="loadPayments()">↻ Refresh</button>
+      </div>
+      <div class="info-note">
+        Important: A submitted payment is not automatically a successful payment.
+        Verify the transaction with the payment provider before approving it.
+        Never ask a customer to send their card PIN, CVV, or password.
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Payment Submissions</h3>
+          <input class="search" id="paymentSearch" placeholder="Search shop or reference..." oninput="renderPayments()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>SHOP / SELLER</th><th>PLAN</th><th>AMOUNT</th><th>METHOD</th><th>REFERENCE</th><th>STATUS</th><th>ACTION</th>
+            </tr></thead>
+            <tbody id="paymentsTable">
+              <tr><td colspan="7" class="empty">Open this section to load payments.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMINISTRATORS -->
+    <section class="page" id="page-admins">
+      <div class="page-heading">
+        <div>
+          <h1>Administrator Management</h1>
+          <p>Manage who can access the Klubo Online Admin Center.</p>
+        </div>
+        <button class="btn" type="button" onclick="loadAdmins()">↻ Refresh</button>
+      </div>
+
+      <div class="admin-intro">
+        <h2>Manage Your Admin Team</h2>
+        <p>Add trusted team members to help manage Klubo Online.
+        You can view administrator accounts and revoke access when necessary.</p>
+      </div>
+
+      <div class="info-note">
+        <strong>Security information:</strong>
+        Only the Super Administrator can add or remove administrators.
+        The person must already have a registered Klubo Online account.
+        Regular administrators cannot access this management section.
+      </div>
+
+      <div class="panel" id="addAdminPanel">
+        <div class="panel-head">
+          <div>
+            <h3>Add a New Administrator</h3>
+            <p class="muted" style="font-size:12px;margin-top:6px">
+              Enter the email address associated with an existing Klubo Online account.
+            </p>
+          </div>
+        </div>
+
+        <form id="addAdminForm" class="admin-form">
+          <input class="field" type="email" id="newAdminEmail"
+            placeholder="Example: person@example.com"
+            autocomplete="email" required>
+          <button class="btn" type="submit" id="addAdminButton">
+            + Add Administrator
+          </button>
+        </form>
+
+        <p class="admin-hint">
+          The person must register and create a Klubo Online account before you can grant administrator access.
+          Adding someone here does not create a new user account.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Administrator Accounts</h3>
+            <p class="muted" style="font-size:12px;margin-top:6px">
+              All accounts currently authorized to access the Admin Center.
+            </p>
+          </div>
+          <span class="admin-role-tag" id="adminCount">0 ADMINISTRATORS</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>EMAIL ADDRESS</th><th>ADMINISTRATOR ROLE</th><th>DATE ADDED</th><th>ACTION</th>
+            </tr></thead>
+            <tbody id="adminsTable">
+              <tr><td colspan="4" class="empty">Open this section to load administrators.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>Klubo Online Administration Center · Secure access required</footer>
+</main>
+</div>
+
+<script>
+// ======================================================
+// SUPABASE CONFIGURATION
+// ======================================================
+
+const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentRole = null;
+let sellersData = [];
+let paymentsData = [];
+let adminsData = [];
+let messageTimer = null;
+
+const titles = {
+  overview:"Admin Dashboard",
+  sellers:"Seller Management",
+  subscriptions:"Subscription Management",
+  payments:"Payment Verification",
+  admins:"Administrator Management"
+};
+
+// ======================================================
+// GENERAL HELPERS
+// ======================================================
+
+function showMessage(message,type="success") {
+  const box = document.getElementById("globalMessage");
+  box.textContent = message;
+  box.className = "message " + type;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => box.className = "message",6000);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[char]));
+}
+
+function niceDate(value) {
+  if(!value) return "—";
+  const date = new Date(value);
+  if(Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString(undefined,{
+    year:"numeric",month:"short",day:"numeric"
+  });
+}
+
+function statusClass(status) {
+  const allowed = ["active","approved","pending","trialing","expired","rejected","grace_period"];
+  return allowed.includes(status) ? status : "other";
+}
+
+function statusBadge(status) {
+  const value = status || "not available";
+  return `<span class="status ${statusClass(value)}">${escapeHTML(value.replaceAll("_"," "))}</span>`;
+}
+
+// ======================================================
+// EDGE FUNCTION REQUEST
+// ======================================================
+
+async function adminRequest(action,extra={}) {
+  const {data:{session},error:sessionError} = await db.auth.getSession();
+
+  if(sessionError || !session) {
+    throw new Error("Your login session has expired. Please sign in again.");
+  }
+
+  const {data,error} = await db.functions.invoke("klubo-admin",{
+    body:{action,...extra}
+  });
+
+  if(error) {
+    let message = error.message || "Administrator request failed.";
+
+    if(error.context && typeof error.context.json === "function") {
+      try {
+        const details = await error.context.json();
+        if(details.error) message = details.error;
+      } catch(e) {}
+    }
+
+    throw new Error(message);
+  }
+
+  if(data?.error) throw new Error(data.error);
+  return data;
+}
+
+// ======================================================
+// ROLE DETECTION AND INITIALIZATION
+// ======================================================
+
+async function initializeAdmin() {
+  try {
+    const {data:{session},error} = await db.auth.getSession();
+
+    if(error || !session) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    currentUser = session.user;
+    document.getElementById("sidebarEmail").textContent =
+      currentUser.email || "Administrator";
+
+    // Ask the protected Edge Function to identify the current role.
+    const roleData = await adminRequest("list_admins");
+
+    // Prefer the explicit current_role supplied by the Edge Function.
+    currentRole = roleData.current_role || null;
+
+    // Fallback: identify the current user in the returned administrator list.
+    if(!currentRole && Array.isArray(roleData.admins)) {
+      const myRecord = roleData.admins.find(
+        admin => admin.user_id === currentUser.id
+      );
+      if(myRecord) currentRole = myRecord.role;
+    }
+
+    if(!currentRole) {
+      throw new Error(
+        "Your account role could not be verified. Check the klubo-admin Edge Function response."
+      );
+    }
+
+    document.getElementById("roleBadge").textContent =
+      currentRole === "super_admin" ? "SUPER ADMINISTRATOR" : "ADMINISTRATOR";
+
+    const isSuperAdmin = currentRole === "super_admin";
+
+    // Only a confirmed Super Admin receives the management shortcut.
+    document.getElementById("adminShortcut").style.display =
+      isSuperAdmin ? "block" : "none";
+
+    document.getElementById("adminsNav").style.display =
+      isSuperAdmin ? "flex" : "none";
+
+    document.getElementById("addAdminPanel").style.display =
+      isSuperAdmin ? "block" : "none";
+
+    await loadOverview();
+
+  } catch(error) {
+    showMessage(error.message,"error");
+    console.error("Admin initialization error:",error);
+  }
+}
+
+// ======================================================
+// NAVIGATION
+// ======================================================
+
+function showPage(name) {
+  if(name === "admins" && currentRole !== "super_admin") {
+    showMessage("Only the Super Administrator can manage administrators.","error");
+    return;
+  }
+
+  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  document.querySelectorAll(".nav-btn[data-page]").forEach(button => button.classList.remove("active"));
+
+  const selectedPage = document.getElementById("page-" + name);
+  if(!selectedPage) return;
+
+  selectedPage.classList.add("active");
+
+  const nav = document.querySelector(`.nav-btn[data-page="${name}"]`);
+  if(nav) nav.classList.add("active");
+
+  document.getElementById("topTitle").textContent = titles[name] || "Admin Dashboard";
+  document.getElementById("sidebar").classList.remove("open");
+
+  if(name === "overview") loadOverview();
+  if(name === "sellers" || name === "subscriptions") loadSellers();
+  if(name === "payments") loadPayments();
+  if(name === "admins") loadAdmins();
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+  button.addEventListener("click",() => showPage(button.dataset.page));
+});
+
+// ======================================================
+// OVERVIEW
+// ======================================================
+
+async function loadOverview() {
+  try {
+    const data = await adminRequest("overview");
+
+    document.getElementById("totalSellers").textContent = data.total_sellers ?? 0;
+    document.getElementById("totalSubscriptions").textContent = data.total_subscriptions ?? 0;
+    document.getElementById("pendingPayments").textContent = data.pending_payments ?? 0;
+
+    const statuses = data.subscriptions_by_status || {};
+
+    document.getElementById("activeSubscriptions").textContent = statuses.active || 0;
+    document.getElementById("activeCount").textContent = statuses.active || 0;
+    document.getElementById("trialCount").textContent = statuses.trialing || 0;
+    document.getElementById("graceCount").textContent = statuses.grace_period || 0;
+    document.getElementById("expiredCount").textContent = statuses.expired || 0;
+
+  } catch(error) {
+    showMessage(error.message,"error");
+  }
+}
+
+// ======================================================
+// SELLERS
+// ======================================================
+
+async function loadSellers() {
+  const sellerBody = document.getElementById("sellersTable");
+  const subBody = document.getElementById("subscriptionsTable");
+
+  sellerBody.innerHTML = '<tr><td colspan="6" class="loader">Loading sellers...</td></tr>';
+  subBody.innerHTML = '<tr><td colspan="5" class="loader">Loading subscriptions...</td></tr>';
+
+  try {
+    const data = await adminRequest("list_sellers");
+    sellersData = data.sellers || [];
+    renderSellers();
+    renderSubscriptions();
+  } catch(error) {
+    sellerBody.innerHTML = `<tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>`;
+    subBody.innerHTML = `<tr><td colspan="5" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+function renderSellers() {
+  const term = (document.getElementById("sellerSearch")?.value || "").toLowerCase();
+
+  const filtered = sellersData.filter(s =>
+    [s.name,s.shop_name,s.phone,s.location].some(v =>
+      String(v || "").toLowerCase().includes(term)
+    )
+  );
+
+  const body = document.getElementById("sellersTable");
+
+  if(!filtered.length) {
+    body.innerHTML = '<tr><td colspan="6" class="empty">No sellers found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = filtered.map(s => {
+    const sub = s.subscription || {};
+    return `
+      <tr>
+        <td><strong>${escapeHTML(s.name)}</strong><br><span class="muted">${niceDate(s.created_at)}</span></td>
+        <td>${escapeHTML(s.shop_name)}</td>
+        <td>${escapeHTML(s.phone)}</td>
+        <td>${escapeHTML(s.location)}</td>
+        <td>${escapeHTML(sub.plan || "—")}</td>
+        <td>${statusBadge(sub.status)}</td>
+      </tr>`;
+  }).join("");
+}
+
+function renderSubscriptions() {
+  const term = (document.getElementById("subscriptionSearch")?.value || "").toLowerCase();
+
+  const filtered = sellersData.filter(s => {
+    const sub = s.subscription || {};
+    return [s.name,s.shop_name,sub.plan,sub.status].some(v =>
+      String(v || "").toLowerCase().includes(term)
+    );
+  });
+
+  const body = document.getElementById("subscriptionsTable");
+
+  if(!filtered.length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">No subscription records found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = filtered.map(s => {
+    const sub = s.subscription || {};
+    const endDate = sub.current_period_ends_at || sub.grace_period_ends_at || sub.trial_ends_at;
+
+    return `
+      <tr>
+        <td><strong>${escapeHTML(s.shop_name)}</strong></td>
+        <td>${escapeHTML(s.name)}</td>
+        <td>${escapeHTML(sub.plan || "—")}</td>
+        <td>${statusBadge(sub.status)}</td>
+        <td>${niceDate(endDate)}</td>
+      </tr>`;
+  }).join("");
+}
+
+// ======================================================
+// PAYMENTS
+// ======================================================
+
+async function loadPayments() {
+  const body = document.getElementById("paymentsTable");
+  body.innerHTML = '<tr><td colspan="7" class="loader">Loading payment submissions...</td></tr>';
+
+  try {
+    const data = await adminRequest("list_payments");
+    paymentsData = data.payments || [];
+    renderPayments();
+  } catch(error) {
+    body.innerHTML = `<tr><td colspan="7" class="empty">${escapeHTML(error.message)}</td></tr>`;
+  }
+}
+
+function renderPayments() {
+  const term = (document.getElementById("paymentSearch")?.value || "").toLowerCase();
+
+  const filtered = paymentsData.filter(p => {
+    const seller = p.sellers || {};
+    return [seller.name,seller.shop_name,p.transaction_reference,p.provider_name,p.status]
+      .some(v => String(v || "").toLowerCase().includes(term));
+  });
+
+  const body = document.getElementById("paymentsTable");
+
+  if(!filtered.length) {
+    body.innerHTML = '<tr><td colspan="7" class="empty">No payment submissions found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = filtered.map(p => {
+    const seller = p.sellers || {};
+    const pending = p.status === "pending";
+
+    const proof = p.proof_url
+      ? `<a href="${escapeHTML(p.proof_url)}" target="_blank" rel="noopener noreferrer">View proof</a>`
+      : "No proof";
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHTML(seller.shop_name || "Unknown shop")}</strong><br>
+          ${escapeHTML(seller.name || "")}<br>
+          <span class="muted">${escapeHTML(seller.phone || "")}</span>
+        </td>
+        <td>${escapeHTML(p.subscription_plan)}</td>
+        <td>$${Number(p.amount_usd || 0).toFixed(2)}</td>
+        <td>${escapeHTML(p.provider_name || p.payment_method)}</td>
+        <td>${escapeHTML(p.transaction_reference || "—")}<br>${proof}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td>
+          ${pending ? `
+            <div class="actions">
+              <button class="btn success" onclick="reviewPayment('${escapeHTML(p.id)}','approved')">Approve</button>
+              <button class="btn danger" onclick="reviewPayment('${escapeHTML(p.id)}','rejected')">Reject</button>
+            </div>` : "—"}
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+async function reviewPayment(id,decision) {
+  const promptText = decision === "approved"
+    ? "Confirm that you have independently verified this payment with the payment provider. Approve this subscription?"
+    : "Reject this payment submission?";
+
+  if(!confirm(promptText)) return;
+
+  const note = prompt("Optional note for this payment review:") || "";
+
+  try {
+    await adminRequest("review_payment",{
+      payment_id:id,
+      decision,
+      admin_note:note
+    });
+
+    showMessage("Payment submission " + decision + ".");
+    await loadPayments();
+    await loadOverview();
+  } catch(error) {
+    showMessage(error.message,"error");
+  }
+}
+
+// ======================================================
+// ADMINISTRATOR MANAGEMENT
+// ======================================================
+
+async function loadAdmins() {
+  if(currentRole !== "super_admin") {
+    showMessage("Only the Super Administrator can manage administrators.","error");
+    return;
+  }
+
+  const body = document.getElementById("adminsTable");
+  body.innerHTML = '<tr><td colspan="4" class="loader">Loading administrators...</td></tr>';
+
+  try {
+    const data = await adminRequest("list_admins");
+    adminsData = data.admins || [];
+    renderAdmins();
+  } catch(error) {
+    body.innerHTML = `<tr><td colspan="4" class="empty">${escapeHTML(error.message)}</td></tr>`;
+    showMessage(error.message,"error");
+  }
+}
+
+function renderAdmins() {
+  const body = document.getElementById("adminsTable");
+
+  document.getElementById("adminCount").textContent =
+    adminsData.length + (adminsData.length === 1 ? " ADMINISTRATOR" : " ADMINISTRATORS");
+
+  if(!adminsData.length) {
+    body.innerHTML = '<tr><td colspan="4" class="empty">No administrators found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = adminsData.map(a => {
+    const isMe = a.user_id === currentUser?.id;
+    const role = a.role === "super_admin" ? "Super Administrator" : "Administrator";
+
+    const action = currentRole === "super_admin" && !isMe
+      ? `<button class="btn danger" type="button" onclick="removeAdmin('${escapeHTML(a.user_id)}')">Remove Access</button>`
+      : isMe ? '<span class="muted">Your account</span>' : "—";
+
+    return `
+      <tr>
+        <td>
+          <strong>${escapeHTML(a.email || "Account email unavailable")}</strong>
+          ${isMe ? '<span class="admin-self">(You)</span>' : ""}
+        </td>
+        <td>${escapeHTML(role)}</td>
+        <td>${niceDate(a.created_at)}</td>
+        <td>${action}</td>
+      </tr>`;
+  }).join("");
+}
+
+async function addAdmin() {
+  if(currentRole !== "super_admin") {
+    showMessage("Only the Super Administrator can add administrators.","error");
+    return;
+  }
+
+  const input = document.getElementById("newAdminEmail");
+  const button = document.getElementById("addAdminButton");
+  const email = input.value.trim().toLowerCase();
+
+  if(!email || !input.checkValidity()) {
+    showMessage("Enter a valid email address.","error");
+    input.focus();
+    return;
+  }
+
+  const existing = adminsData.some(admin =>
+    String(admin.email || "").toLowerCase() === email
+  );
+
+  if(existing) {
+    showMessage("This account is already an administrator.","error");
+    return;
+  }
+
+  if(!confirm("Give administrator access to " + email + "?")) return;
+
+  button.disabled = true;
+  button.textContent = "Adding Administrator...";
+
+  try {
+    await adminRequest("add_admin",{email});
+
+    input.value = "";
+    showMessage("Administrator access added successfully.");
+    await loadAdmins();
+  } catch(error) {
+    showMessage(error.message,"error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "+ Add Administrator";
+  }
+}
+
+async function removeAdmin(userId) {
+  if(currentRole !== "super_admin") return;
+
+  const selectedAdmin = adminsData.find(admin => admin.user_id === userId);
+
+  if(!selectedAdmin) {
+    showMessage("Administrator account was not found.","error");
+    return;
+  }
+
+  if(userId === currentUser?.id) {
+    showMessage("You cannot remove your own administrator access here.","error");
+    return;
+  }
+
+  if(!confirm(
+    "Remove administrator access from " +
+    (selectedAdmin.email || "this account") + "?"
+  )) return;
+
+  try {
+    await adminRequest("remove_admin",{user_id:userId});
+    showMessage("Administrator access removed successfully.");
+    await loadAdmins();
+  } catch(error) {
+    showMessage(error.message,"error");
+  }
+}
+
+document.getElementById("addAdminForm").addEventListener("submit",event => {
+  event.preventDefault();
+  addAdmin();
+});
+
+// ======================================================
+// MOBILE MENU AND ACCOUNT
+// ======================================================
+
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+function goToSellerDashboard() {
+  window.location.href = "dashboard.html";
+}
+
+async function logout() {
+  if(!confirm("Are you sure you want to sign out?")) return;
+  await db.auth.signOut();
+  window.location.href = "login.html";
+}
+
+// ======================================================
+// START APPLICATION
+// ======================================================
+
+initializeAdmin();
+</script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#635bff">
+<title>Subscription Management | Klubo Online</title>
+<style>
+:root {
+  --primary:#635bff;
+  --dark:#172033;
+  --muted:#718096;
+  --line:#e7ebf2;
+  --bg:#f5f7fb;
+  --green:#16865c;
+  --amber:#946200;
+  --red:#b42318;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--dark);
+  font-family:Arial,Helvetica,sans-serif;
+}
+.top {
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:14px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.top img {
+  width:180px;
+  height:58px;
+  object-fit:contain;
+}
+.top a,.link {
+  color:var(--primary);
+  font-weight:700;
+  text-decoration:none;
+}
+.wrap {
+  max-width:1100px;
+  margin:34px auto;
+  padding:0 18px;
+}
+.heading { margin-bottom:22px; }
+.heading p {
+  color:var(--muted);
+  line-height:1.6;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.card {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:22px;
+  box-shadow:0 6px 24px #1b2a4408;
+}
+.wide { grid-column:1/-1; }
+.eyebrow {
+  font-size:11px;
+  letter-spacing:1px;
+  color:var(--muted);
+  font-weight:800;
+}
+.big {
+  font-size:26px;
+  font-weight:800;
+  margin:9px 0;
+}
+.muted {
+  color:var(--muted);
+  line-height:1.6;
+}
+.status {
+  display:inline-block;
+  border-radius:99px;
+  padding:7px 11px;
+  background:#edf0f7;
+  color:#344054;
+  font-size:12px;
+  font-weight:800;
+}
+.status.active,.status.trialing {
+  background:#e8f7ef;
+  color:var(--green);
+}
+.status.grace_period,.status.pending {
+  background:#fff5df;
+  color:var(--amber);
+}
+.status.expired,.status.rejected {
+  background:#fff0ef;
+  color:var(--red);
+}
+.row {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:11px 0;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+}
+.row:last-child { border:0; }
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+.btn {
+  display:inline-block;
+  background:var(--primary);
+  color:#fff;
+  text-decoration:none;
+  border:0;
+  border-radius:10px;
+  padding:12px 16px;
+  font-weight:800;
+  cursor:pointer;
+}
+.btn.secondary {
+  background:#eef0ff;
+  color:var(--primary);
+}
+.notice {
+  padding:14px;
+  border-radius:10px;
+  background:#f1f4ff;
+  color:#34478b;
+  line-height:1.6;
+  margin-top:14px;
+  font-size:13px;
+}
+.table-wrap { overflow-x:auto; }
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:720px;
+}
+th,td {
+  text-align:left;
+  padding:13px 10px;
+  border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+th {
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+.empty {
+  padding:22px;
+  text-align:center;
+  color:var(--muted);
+}
+.error { color:var(--red); }
+@media(max-width:700px) {
+  .grid { grid-template-columns:1fr; }
+  .wide { grid-column:auto; }
+  .top img { width:140px; }
+  .row { font-size:13px; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <img src="klubo.jpg" alt="Klubo Online">
+  <a href="dashboard.html">← Back to Dashboard</a>
+</header>
+
+<main class="wrap">
+  <div class="heading">
+    <h1>Subscription Management</h1>
+    <p>Review your seller plan, renewal period, payment status, and previous payment submissions.</p>
+  </div>
+
+  <div class="grid">
+
+    <section class="card">
+      <div class="eyebrow">CURRENT PLAN</div>
+      <div class="big" id="planName">Loading...</div>
+      <span id="subStatus" class="status">Checking status</span>
+      <p id="statusMessage" class="muted">Please wait while we load your subscription.</p>
+
+      <div class="row">
+        <span>Billing cycle</span>
+        <strong id="billingCycle">—</strong>
+      </div>
+      <div class="row">
+        <span>Current period ends</span>
+        <strong id="periodEnd">—</strong>
+      </div>
+      <div class="row">
+        <span>Free trial ends</span>
+        <strong id="trialEnd">—</strong>
+      </div>
+      <div class="row">
+        <span>Grace period ends</span>
+        <strong id="graceEnd">—</strong>
+      </div>
+      <div class="row">
+        <span>Time remaining</span>
+        <strong id="countdown">—</strong>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="subscription-checkout.html">Renew / Choose Plan</a>
+        <a class="btn secondary" href="dashboard.html">Seller Dashboard</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="eyebrow">LATEST PAYMENT SUBMISSION</div>
+      <div class="big" id="latestPaymentStatus">Loading...</div>
+      <p id="latestPaymentNote" class="muted">Payment submissions are reviewed by an administrator.</p>
+
+      <div class="row">
+        <span>Plan submitted</span>
+        <strong id="latestPlan">—</strong>
+      </div>
+      <div class="row">
+        <span>Amount</span>
+        <strong id="latestAmount">—</strong>
+      </div>
+      <div class="row">
+        <span>Payment method</span>
+        <strong id="latestMethod">—</strong>
+      </div>
+      <div class="row">
+        <span>Provider</span>
+        <strong id="latestProvider">—</strong>
+      </div>
+      <div class="row">
+        <span>Reference</span>
+        <strong id="latestReference">—</strong>
+      </div>
+      <div class="row">
+        <span>Submitted</span>
+        <strong id="latestDate">—</strong>
+      </div>
+
+      <div class="notice">
+        Submitting a payment does not activate your subscription. Access changes only after the payment is verified and approved.
+      </div>
+    </section>
+
+    <section class="card wide">
+      <div class="eyebrow">PAYMENT HISTORY</div>
+      <h2>All payment submissions</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Plan</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Provider</th>
+              <th>Reference</th>
+              <th>Status</th>
+              <th>Admin note</th>
+            </tr>
+          </thead>
+          <tbody id="history">
+            <tr>
+              <td colspan="8" class="empty">Loading payment history...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p id="pageMessage" class="muted" aria-live="polite"></p>
+    </section>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+let subscription = null;
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+}[c]));
+
+const date = v => v ? new Date(v).toLocaleString() : "—";
+
+function effective(s) {
+  const now = Date.now();
+  const trial = Date.parse(s.trial_ends_at || 0);
+  const grace = Date.parse(s.grace_period_ends_at || 0);
+  const period = Date.parse(s.current_period_ends_at || 0);
+
+  if (s.status === "active" && period > now) return "active";
+  if (s.status === "trialing" && trial > now) return "trialing";
+
+  if (
+    grace > now &&
+    ["trialing","grace_period","pending_payment"].includes(s.status)
+  ) return "grace_period";
+
+  return "expired";
+}
+
+function countdown(target) {
+  if (!target) return "—";
+
+  let ms = Date.parse(target) - Date.now();
+
+  if (ms <= 0) return "Expired";
+
+  let d = Math.floor(ms / 86400000);
+  let h = Math.floor(ms % 86400000 / 3600000);
+
+  return d + " days, " + h + " hours";
+}
+
+function renderSubscription(s) {
+  subscription = s;
+
+  if (!s) {
+    $("planName").textContent = "Subscription not found";
+    $("statusMessage").textContent =
+      "No subscription record is available for this seller account. Please contact support.";
+    return;
+  }
+
+  let st = effective(s);
+
+  let target =
+    st === "trialing" ? s.trial_ends_at :
+    st === "grace_period" ? s.grace_period_ends_at :
+    st === "active" ? s.current_period_ends_at : null;
+
+  $("planName").textContent = ({
+    trial:"Free Trial",
+    monthly:"Monthly Subscription",
+    yearly:"Yearly Subscription"
+  }[s.plan] || s.plan || "Seller Subscription");
+
+  $("subStatus").textContent = st.replaceAll("_"," ").toUpperCase();
+  $("subStatus").className = "status " + st;
+
+  $("statusMessage").textContent = ({
+    trialing:"Your free trial is active.",
+    grace_period:"Your account is in the grace period. Renew before it ends to keep your shop visible.",
+    active:"Your paid subscription is active.",
+    expired:"Your subscription has expired. Renew to restore marketplace access."
+  })[st];
+
+  $("billingCycle").textContent =
+    s.plan === "monthly" ? "Monthly" :
+    s.plan === "yearly" ? "Yearly" : "Trial";
+
+  $("periodEnd").textContent = date(s.current_period_ends_at);
+  $("trialEnd").textContent = date(s.trial_ends_at);
+  $("graceEnd").textContent = date(s.grace_period_ends_at);
+  $("countdown").textContent = countdown(target);
+}
+
+function renderPayments(rows) {
+  const latest = rows[0];
+
+  if (!latest) {
+    $("latestPaymentStatus").textContent = "No payment yet";
+    $("latestPaymentNote").textContent =
+      "Choose a plan and submit a payment when ready.";
+
+    $("history").innerHTML =
+      '<tr><td colspan="8" class="empty">No payment submissions found.</td></tr>';
+
+    return;
+  }
+
+  $("latestPaymentStatus").textContent = latest.status.toUpperCase();
+
+  $("latestPaymentNote").textContent =
+    latest.status === "pending"
+      ? "Your payment is awaiting administrator verification."
+      : latest.status === "approved"
+      ? "Your payment was approved."
+      : "Your payment was rejected. Review the administrator note and submit again.";
+
+  $("latestPaymentStatus").className = "big status " + latest.status;
+
+  $("latestPlan").textContent = latest.subscription_plan;
+  $("latestAmount").textContent = "$" + Number(latest.amount_usd).toFixed(2) + " USD";
+
+  $("latestMethod").textContent =
+    latest.payment_method === "mobile_money"
+      ? "Mobile Money"
+      : "Credit / Debit Card";
+
+  $("latestProvider").textContent = latest.provider_name || "—";
+  $("latestReference").textContent = latest.transaction_reference || "—";
+  $("latestDate").textContent = date(latest.submitted_at);
+
+  $("history").innerHTML = rows.map(p =>
+    '<tr>' +
+      '<td>' + esc(date(p.submitted_at)) + '</td>' +
+      '<td>' + esc(p.subscription_plan) + '</td>' +
+      '<td>$' + Number(p.amount_usd).toFixed(2) + '</td>' +
+      '<td>' + esc(p.payment_method) + '</td>' +
+      '<td>' + esc(p.provider_name || "—") + '</td>' +
+      '<td>' + esc(p.transaction_reference || "—") + '</td>' +
+      '<td><span class="status ' + esc(p.status) + '">' + esc(p.status) + '</span></td>' +
+      '<td>' + esc(p.admin_note || "—") + '</td>' +
+    '</tr>'
+  ).join("");
+}
+
+async function init() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    $("pageMessage").textContent = "Please log in to view your subscription.";
+    window.location.href = "login.html?redirect=subscription.html";
+    return;
+  }
+
+  const uid = data.session.user.id;
+
+  const [subRes, payRes] = await Promise.all([
+    db.from("seller_subscriptions")
+      .select("*")
+      .eq("seller_id", uid)
+      .maybeSingle(),
+
+    db.from("subscription_payment_submissions")
+      .select("*")
+      .eq("seller_id", uid)
+      .order("submitted_at", { ascending:false })
+  ]);
+
+  if (subRes.error) {
+    $("pageMessage").textContent =
+      "Subscription error: " + subRes.error.message;
+  } else {
+    renderSubscription(subRes.data);
+  }
+
+  if (payRes.error) {
+    $("history").innerHTML =
+      '<tr><td colspan="8" class="empty error">Could not load payment history: ' +
+      esc(payRes.error.message) + '</td></tr>';
+  } else {
+    renderPayments(payRes.data || []);
+  }
+}
+
+init();
+
+setInterval(() => {
+  if (subscription) renderSubscription(subscription);
+}, 60000);
+</script>
+
+</body>
+</html>

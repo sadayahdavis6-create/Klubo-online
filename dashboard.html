@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Seller Dashboard | Klubo Online</title>
+  <link rel="stylesheet" href="dashboard.css">
+
+  <style>
+    [hidden] { display: none !important; }
+
+    /* Analytics */
+    .analytics-panel { margin-top: 34px; }
+    .analytics-heading { align-items: center; }
+    .analytics-period {
+      display: inline-flex;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: #eef5ff;
+      color: #1756a9;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .analytics-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+      margin: 18px 0;
+    }
+    .analytics-stat, .analytics-card {
+      background: #fff;
+      border: 1px solid #e7edf4;
+      border-radius: 15px;
+      padding: 19px;
+      box-shadow: 0 5px 18px rgba(20,40,70,.04);
+      min-width: 0;
+    }
+    .analytics-stat-label {
+      display: block;
+      color: #66758a;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .analytics-stat strong {
+      display: block;
+      color: #13243a;
+      font-size: clamp(20px,2vw,27px);
+      overflow-wrap: anywhere;
+    }
+    .analytics-stat small {
+      display: block;
+      color: #8491a2;
+      font-size: 11px;
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+    }
+    .analytics-card-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .analytics-card-heading h3 {
+      margin: 0 0 5px;
+      font-size: 16px;
+      color: #17283d;
+    }
+    .analytics-card-heading p {
+      margin: 0;
+      color: #8390a1;
+      font-size: 12px;
+    }
+    .analytics-card-heading a {
+      color: #1764c0;
+      font-size: 12px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .chart-wrap { width: 100%; min-height: 240px; }
+    #salesChart {
+      display: block;
+      width: 100%;
+      height: 240px;
+    }
+    .analytics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .analytics-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid #edf1f5;
+    }
+    .analytics-row:last-child { border-bottom: 0; }
+    .analytics-row-main { min-width: 0; }
+    .analytics-row-main strong {
+      display: block;
+      color: #24354a;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .analytics-row-main small {
+      display: block;
+      color: #8793a3;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .analytics-row-value {
+      flex-shrink: 0;
+      color: #1d3859;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+    .analytics-empty {
+      color: #8995a5;
+      font-size: 12px;
+      margin: 8px 0;
+    }
+    .activity-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #edf1f5;
+      color: #64748b;
+      font-size: 13px;
+    }
+    .activity-item:last-child { border-bottom: 0; }
+    .activity-item strong { color: #1b2d43; }
+    .analytics-note {
+      color: #8a96a5;
+      font-size: 11px;
+      line-height: 1.6;
+      margin: 14px 2px 0;
+    }
+
+    /* Collapsible navigation */
+    .dashboard-navigation {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      min-height: 78px;
+      padding: 10px 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border-bottom: 1px solid #e7edf4;
+      box-shadow: 0 3px 15px rgba(20,50,90,.045);
+    }
+    .dashboard-brand {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .brand-logo {
+      width: 65px;
+      height: 58px;
+      display: block;
+      object-fit: contain;
+      object-position: center;
+    }
+    .menu-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #e1e8f0;
+      border-radius: 10px;
+      background: #fff;
+      color: #17365d;
+      font-size: 23px;
+      cursor: pointer;
+    }
+    .dashboard-nav-links {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 4%;
+      width: min(320px, calc(100vw - 30px));
+      padding: 12px;
+      background: #fff;
+      border: 1px solid #e7edf4;
+      border-radius: 14px;
+      box-shadow: 0 12px 35px rgba(16,43,82,.14);
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+    body.sidebar-open .dashboard-nav-links { display: flex; }
+    .dashboard-nav-links .top-nav-link {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+    .dashboard-nav-links .top-nav-logout {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-top: 5px;
+    }
+    .mobile-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(10,25,45,.35);
+    }
+    .mobile-overlay.active { display: block; }
+
+    @media(max-width:1000px) {
+      .analytics-stats {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+      }
+    }
+    @media(max-width:700px) {
+      .analytics-grid { grid-template-columns: 1fr; }
+      .analytics-stat { padding: 15px; }
+      .analytics-card { padding: 16px; }
+      .analytics-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .dashboard-navigation {
+        flex-direction: row;
+        padding: 9px 15px;
+        min-height: 70px;
+      }
+      .brand-logo {
+        width: 58px;
+        height: 52px;
+      }
+      .dashboard-nav-links {
+        right: 12px;
+        width: min(310px, calc(100vw - 24px));
+      }
+    }
+    @media(max-width:420px) {
+      .analytics-stats { gap: 9px; }
+      .analytics-stat strong { font-size: 19px; }
+      .analytics-stat-label { font-size: 11px; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="dashboard-layout">
+
+  <!-- MAIN NAVIGATION -->
+  <nav class="dashboard-navigation">
+
+    <a href="#overview" class="dashboard-brand" aria-label="Klubo Online">
+      <img src="klubo.jpg" alt="Klubo Online" class="brand-logo">
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menuToggle"
+      aria-label="Toggle navigation"
+      aria-expanded="false"
+      aria-controls="dashboardNavLinks">
+      ☰
+    </button>
+
+    <div class="dashboard-nav-links" id="dashboardNavLinks">
+      <a href="#overview" class="top-nav-link active">▦ Overview</a>
+      <a href="#products" class="top-nav-link">◈ My Products</a>
+      <a href="#orders" class="top-nav-link">▤ Orders</a>
+      <a href="subscription.html" class="top-nav-link">💳 Subscription</a>
+      <a href="admin.html" class="top-nav-link" id="adminDashboardLink" hidden>🛡️ Admin Dashboard</a>
+      <a href="#shop-settings" class="top-nav-link">⚙ Shop Settings</a>
+      <a href="index.html" class="top-nav-link">🌐 Marketplace</a>
+
+      <button type="button" id="logoutBtn" class="top-nav-logout">
+        ↪ Log Out
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div>
+        <h1>Seller Dashboard</h1>
+        <p>Manage your business on Klubo Online.</p>
+      </div>
+      <a href="#products" class="primary-button">+ Add Product</a>
+    </header>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="dashboard-section">
+
+      <div class="welcome-panel">
+        <div>
+          <span class="welcome-label">SELLER CENTER</span>
+          <h2>Welcome back, <span id="welcomeName">Seller</span>!</h2>
+          <p>Keep your products updated and grow your business online.</p>
+        </div>
+        <div class="welcome-icon">🛍️</div>
+      </div>
+
+      <!-- MAIN DASHBOARD STATISTICS -->
+      <div class="stats-grid">
+        <article class="stat-card">
+    <div class="stat-top">
+        <span>Shop Views</span>
+        <span class="stat-icon blue">◉</span>
+    </div>
+
+    <h2 id="shopViews">0</h2>
+
+    <p>People who viewed your public shop</p>
+</article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Total Products</span>
+            <span class="stat-icon green">▣</span>
+          </div>
+          <h2 id="totalProducts">0</h2>
+          <p>Your listed products</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Available</span>
+            <span class="stat-icon blue">✓</span>
+          </div>
+          <h2 id="availableProducts">0</h2>
+          <p>Products ready for sale</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Total Orders</span>
+            <span class="stat-icon orange">▤</span>
+          </div>
+          <h2 id="totalOrders">0</h2>
+          <p>Customer orders</p>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Pending Orders</span>
+            <span class="stat-icon red">◷</span>
+          </div>
+          <h2 id="pendingOrders">0</h2>
+          <p>Orders needing attention</p>
+        </article>
+
+        <!-- NEW: SHOP VIEWS -->
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>Shop Views</span>
+            <span class="stat-icon blue">👁</span>
+          </div>
+          <h2 id="shopViews">0</h2>
+          <p>Total visits to your public shop</p>
+        </article>
+
+      </div>
+
+      <!-- SALES ANALYTICS -->
+      <section class="analytics-panel" id="businessAnalytics">
+        <div class="section-heading analytics-heading">
+          <div>
+            <h2>Sales & Business Performance</h2>
+            <p>Track completed orders, recorded revenue, and customer activity.</p>
+          </div>
+          <span class="analytics-period">Last 7 days</span>
+        </div>
+
+        <div class="analytics-stats">
+          <article class="analytics-stat">
+            <span class="analytics-stat-label">Recorded order value · LRD</span>
+            <strong id="revenueLRD">L$ 0.00</strong>
+            <small>Confirmed, paid, or delivered orders</small>
+          </article>
+
+          <article class="analytics-stat">
+            <span class="analytics-stat-label">Recorded order value · USD</span>
+            <strong id="revenueUSD">$0.00</strong>
+            <small>Kept separate from Liberian dollars</small>
+          </article>
+
+          <article class="analytics-stat">
+            <span class="analytics-stat-label">Completed sales</span>
+            <strong id="completedSales">0</strong>
+            <small>Confirmed, paid, or delivered orders</small>
+          </article>
+
+          <article class="analytics-stat">
+            <span class="analytics-stat-label">Awaiting attention</span>
+            <strong id="activityPending">0</strong>
+            <small>Orders still pending</small>
+          </article>
+        </div>
+
+        <div class="analytics-grid">
+
+          <article class="analytics-card chart-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Sales performance</h3>
+                <p>Orders placed each day over the last 7 days</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="salesChart" height="250" aria-label="Orders placed over the last seven days"></canvas>
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Best-performing products</h3>
+                <p>Ranked by quantity ordered</p>
+              </div>
+            </div>
+            <div id="bestSellersList" class="analytics-list">
+              <p class="analytics-empty">Your product performance will appear here.</p>
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Recent customer orders</h3>
+                <p>Your latest marketplace activity</p>
+              </div>
+              <a href="#orders">View all</a>
+            </div>
+            <div id="recentOrdersList" class="analytics-list">
+              <p class="analytics-empty">Recent orders will appear here.</p>
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Business activity</h3>
+                <p>A quick view of your shop operations</p>
+              </div>
+            </div>
+            <div id="activitySummary" class="activity-summary">
+              <p class="analytics-empty">Business activity will appear here.</p>
+            </div>
+          </article>
+
+        </div>
+
+        <p class="analytics-note">
+          Order value is calculated only from saved order-price records for confirmed,
+          paid, or delivered orders. It is not a payment-provider settlement report.
+          Older orders without historical price records are excluded. LRD and USD
+          are never combined.
+        </p>
+      </section>
+
+      <!-- QUICK ACTIONS -->
+      <div class="section-heading">
+        <div>
+          <h2>Quick Actions</h2>
+          <p>Manage your shop with ease.</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+
+        <a href="#products" class="action-card">
+          <span class="action-icon">＋</span>
+          <div>
+            <h3>Add a Product</h3>
+            <p>List something new for customers.</p>
+          </div>
+          <span class="action-arrow">→</span>
+        </a>
+
+        <a href="#orders" class="action-card">
+          <span class="action-icon">▤</span>
+          <div>
+            <h3>Manage Orders</h3>
+            <p>Review and update customer orders.</p>
+          </div>
+          <span class="action-arrow">→</span>
+        </a>
+
+        <a href="#shop-settings" class="action-card">
+          <span class="action-icon">↗</span>
+          <div>
+            <h3>My Shop</h3>
+            <p>Manage and share your shop.</p>
+          </div>
+          <span class="action-arrow">→</span>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products" class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>My Products</h2>
+          <p>Add, update, and manage your products.</p>
+        </div>
+        <button type="button" id="showProductForm" class="primary-button">+ Add Product</button>
+      </div>
+
+      <div class="form-panel" id="productFormPanel" hidden>
+        <form id="productForm">
+          <input type="hidden" id="productId">
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="productName">Product Name</label>
+              <input type="text" id="productName" required>
+            </div>
+
+            <div class="form-group">
+              <label for="productCategory">Category</label>
+              <select id="productCategory" required>
+                <option value="">Select Category</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Fashion">Fashion</option>
+                <option value="Food">Food</option>
+                <option value="Beauty">Beauty</option>
+                <option value="Home & Living">Home & Living</option>
+                <option value="Health">Health</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="customCategoryBox" hidden>
+              <label for="customCategory">Custom Category</label>
+              <input type="text" id="customCategory" placeholder="Enter category">
+            </div>
+
+            <div class="form-group">
+              <label for="productType">Product Type</label>
+              <select id="productType" required>
+                <option value="standard">Standard Product</option>
+                <option value="sneakers">Sneakers (Size Inventory)</option>
+                <option value="clothing">Clothing (Size Inventory)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="productPrice">Price</label>
+              <input type="number" id="productPrice" min="0" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+              <label for="productCurrency">Currency</label>
+              <select id="productCurrency" required>
+                <option value="LRD">Liberian Dollar (LRD)</option>
+                <option value="USD">US Dollar (USD)</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width" id="standardStockBox">
+              <label for="productStock">Stock Quantity</label>
+              <input type="number" id="productStock" min="0" value="0">
+            </div>
+
+            <div class="form-group full-width" id="sneakerSizesBox" hidden>
+              <label>Available Sneaker Sizes and Quantities</label>
+              <p>Select the sizes you have and enter the quantity for each.</p>
+
+              <div class="size-inventory-grid">
+                <label><input type="checkbox" class="product-size" value="36"> Size 36 <input type="number" class="size-stock" data-size="36" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="37"> Size 37 <input type="number" class="size-stock" data-size="37" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="38"> Size 38 <input type="number" class="size-stock" data-size="38" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="39"> Size 39 <input type="number" class="size-stock" data-size="39" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="40"> Size 40 <input type="number" class="size-stock" data-size="40" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="41"> Size 41 <input type="number" class="size-stock" data-size="41" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="42"> Size 42 <input type="number" class="size-stock" data-size="42" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="43"> Size 43 <input type="number" class="size-stock" data-size="43" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="44"> Size 44 <input type="number" class="size-stock" data-size="44" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="45"> Size 45 <input type="number" class="size-stock" data-size="45" min="0" value="0" disabled></label>
+              </div>
+            </div>
+
+            <div class="form-group full-width" id="clothingSizesBox" hidden>
+              <label>Available Clothing Sizes and Quantities</label>
+              <p>Select the sizes you have and enter the quantity for each.</p>
+
+              <div class="size-inventory-grid">
+                <label><input type="checkbox" class="product-size" value="XS"> Extra Small (XS) <input type="number" class="size-stock" data-size="XS" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="S"> Small (S) <input type="number" class="size-stock" data-size="S" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="M"> Medium (M) <input type="number" class="size-stock" data-size="M" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="L"> Large (L) <input type="number" class="size-stock" data-size="L" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="XL"> Extra Large (XL) <input type="number" class="size-stock" data-size="XL" min="0" value="0" disabled></label>
+                <label><input type="checkbox" class="product-size" value="XXL"> XXL <input type="number" class="size-stock" data-size="XXL" min="0" value="0" disabled></label>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="productDescription">Product Description</label>
+              <textarea id="productDescription" rows="4" placeholder="Describe your product and its features..."></textarea>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="productImage">Product Photo</label>
+              <input id="productImage" type="file" accept="image/jpeg,image/png,image/webp">
+              <small>Upload a clear product image. Maximum size: 2MB.</small>
+              <img id="productImagePreview" class="image-preview" alt="Product image preview">
+            </div>
+
+            <div class="form-group">
+              <label for="productAvailability">Availability</label>
+              <select id="productAvailability">
+                <option value="true">Available</option>
+                <option value="false">Unavailable</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="button" id="cancelProductForm" class="secondary-button">Cancel</button>
+            <button type="submit" class="primary-button" id="saveProductBtn">Save Product</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-toolbar">
+        <input type="search" id="productSearch" placeholder="Search your products...">
+        <select id="productFilter">
+          <option value="all">All Products</option>
+          <option value="available">Available</option>
+          <option value="unavailable">Unavailable</option>
+        </select>
+      </div>
+
+      <div class="table-responsive">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Availability</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productsTable">
+            <tr><td colspan="6">Loading your products...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="orders" class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>Customer Orders</h2>
+          <p>Review and manage orders from your customers.</p>
+        </div>
+      </div>
+
+      <div class="table-toolbar">
+        <input type="search" id="orderSearch" placeholder="Search customer or product...">
+        <select id="orderFilter">
+          <option value="all">All Orders</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="delivered">Delivered</option>
+        </select>
+      </div>
+
+      <div class="table-responsive">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Product</th>
+              <th>Quantity</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTable">
+            <tr><td colspan="7">Loading your orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SHOP SETTINGS -->
+    <section id="shop-settings" class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>Shop Settings</h2>
+          <p>Manage your public shop information.</p>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <form id="shopSettingsForm">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="settingsShopName">Shop Name</label>
+              <input id="settingsShopName" type="text" required>
+            </div>
+
+            <div class="form-group">
+              <label for="settingsPhone">Phone Number</label>
+              <input id="settingsPhone" type="tel" required>
+            </div>
+
+            <div class="form-group">
+              <label for="settingsLocation">Shop Location</label>
+              <input id="settingsLocation" type="text" required>
+            </div>
+
+            <div class="form-group">
+              <label for="settingsSlug">Shop URL Name</label>
+              <input id="settingsSlug" type="text" required>
+            </div>
+
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button">Save Shop Settings</button>
+          </div>
+        </form>
+
+        <div class="share-shop">
+          <div>
+            <h3>Your Public Shop</h3>
+            <p id="shopLinkText">Your shop link will appear here.</p>
+          </div>
+          <button type="button" id="copyShopLink" class="secondary-button">Copy Shop Link</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="dashboard-footer">
+      Klubo Online Seller Center · Shop Local. Sell Online.
+    </footer>
+
+  </main>
+</div>
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>

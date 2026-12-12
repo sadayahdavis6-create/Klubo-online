@@ -1,0 +1,1045 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b52">
+<title>Subscription Management | Klubo Online</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --primary: #0d3970;
+    --primary-dark: #09284e;
+    --accent: #f2a900;
+    --background: #f4f7fb;
+    --white: #ffffff;
+    --text: #172b45;
+    --muted: #718096;
+    --border: #e4eaf2;
+    --green: #16834a;
+    --red: #c0392b;
+    --orange: #b96b08;
+    --shadow: 0 8px 28px rgba(20, 45, 80, .07);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+a {
+    text-decoration: none;
+}
+
+.topbar {
+    background: var(--primary-dark);
+    color: white;
+    padding: 17px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.brand span {
+    color: var(--accent);
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.top-actions a {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.logout-btn {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    color: white;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.container {
+    width: min(1120px, 92%);
+    margin: 35px auto 60px;
+}
+
+.back-link {
+    display: inline-block;
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+.page-heading {
+    margin-bottom: 27px;
+}
+
+.page-heading h1 {
+    font-size: clamp(25px, 4vw, 34px);
+    margin-bottom: 8px;
+}
+
+.page-heading p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: var(--shadow);
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.plan-card {
+    background: linear-gradient(135deg, #102f59, #174d86);
+    color: white;
+    border: none;
+}
+
+.plan-label {
+    color: #d3e2f5;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.plan-name {
+    font-size: 27px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.plan-description {
+    color: #dce8f5;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-top: 20px;
+    background: rgba(255,255,255,.16);
+    color: white;
+}
+
+.status-active {
+    background: #d9f5e5;
+    color: #126b3b;
+}
+
+.status-trialing {
+    background: #e2edff;
+    color: #20569b;
+}
+
+.status-grace_period,
+.status-pending_payment {
+    background: #fff0d7;
+    color: #965500;
+}
+
+.status-expired,
+.status-rejected {
+    background: #ffe2df;
+    color: #a32b20;
+}
+
+.status-approved {
+    background: #d9f5e5;
+    color: #126b3b;
+}
+
+.status-pending {
+    background: #fff0d7;
+    color: #965500;
+}
+
+.status-unknown {
+    background: #e9edf3;
+    color: #536174;
+}
+
+.countdown-box {
+    margin-top: 22px;
+    padding: 17px;
+    background: rgba(255,255,255,.12);
+    border-radius: 11px;
+}
+
+.countdown-label {
+    font-size: 12px;
+    color: #dce8f5;
+    margin-bottom: 8px;
+}
+
+.countdown {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.details-list {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 13px;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.detail-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.detail-value {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.action-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 23px;
+}
+
+.primary-btn,
+.secondary-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    border-radius: 9px;
+    padding: 13px 19px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.primary-btn {
+    background: var(--accent);
+    color: #172b45;
+}
+
+.primary-btn:hover {
+    background: #ffc12c;
+}
+
+.secondary-btn {
+    background: #eaf0f8;
+    color: var(--primary);
+}
+
+.history-card {
+    margin-top: 22px;
+}
+
+.history-intro {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: -8px;
+    margin-bottom: 18px;
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th, td {
+    text-align: left;
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    background: #f8fafd;
+}
+
+td {
+    line-height: 1.5;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px 15px;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.message {
+    display: none;
+    padding: 14px 16px;
+    border-radius: 9px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.message.error {
+    display: block;
+    background: #ffe8e5;
+    color: #9e2c22;
+}
+
+.message.info {
+    display: block;
+    background: #e8f1ff;
+    color: #174d86;
+}
+
+.loading {
+    text-align: center;
+    padding: 35px;
+    color: var(--muted);
+}
+
+.note {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fff8e9;
+    border: 1px solid #f4e2b8;
+    border-radius: 10px;
+    color: #795319;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width: 760px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        margin-top: 25px;
+    }
+
+    .card {
+        padding: 20px;
+    }
+
+    .topbar {
+        padding: 15px 4%;
+    }
+
+    .top-actions {
+        gap: 12px;
+    }
+
+    .top-actions a {
+        font-size: 12px;
+    }
+
+    .detail-row {
+        gap: 10px;
+    }
+}
+
+@media(max-width: 420px) {
+    .top-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .action-area a {
+        width: 100%;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">Klubo <span>Online</span></div>
+
+    <nav class="top-actions">
+        <a href="dashboard.html">Dashboard</a>
+        <button class="logout-btn" id="logoutBtn">Log Out</button>
+    </nav>
+</header>
+
+<main class="container">
+
+    <a href="dashboard.html" class="back-link">
+        ← Back to Seller Dashboard
+    </a>
+
+    <div class="page-heading">
+        <h1>Subscription Management</h1>
+        <p>
+            View your current plan, monitor your subscription period,
+            and review your payment submissions.
+        </p>
+    </div>
+
+    <div id="pageMessage" class="message"></div>
+
+    <div id="loadingState" class="loading">
+        Loading your subscription information...
+    </div>
+
+    <div id="subscriptionContent" style="display:none;">
+
+        <section class="grid">
+
+            <div class="card plan-card">
+                <div class="plan-label">YOUR CURRENT PLAN</div>
+
+                <div class="plan-name" id="planName">
+                    Loading...
+                </div>
+
+                <p class="plan-description" id="planDescription">
+                    Your subscription details will appear here.
+                </p>
+
+                <span class="status-pill" id="subscriptionStatus">
+                    Checking status
+                </span>
+
+                <div class="countdown-box">
+                    <div class="countdown-label" id="countdownLabel">
+                        Time remaining
+                    </div>
+
+                    <div class="countdown" id="countdown">
+                        Calculating...
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Subscription Details</h2>
+
+                <div class="details-list">
+
+                    <div class="detail-row">
+                        <span class="detail-label">Plan</span>
+                        <span class="detail-value" id="detailPlan">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Subscription status</span>
+                        <span class="detail-value" id="detailStatus">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Trial started</span>
+                        <span class="detail-value" id="trialStarted">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Trial ends</span>
+                        <span class="detail-value" id="trialEnds">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Grace period ends</span>
+                        <span class="detail-value" id="graceEnds">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Current period started</span>
+                        <span class="detail-value" id="periodStarted">—</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="detail-label">Next billing / expiry</span>
+                        <span class="detail-value" id="periodEnds">—</span>
+                    </div>
+
+                </div>
+
+                <div class="action-area">
+                    <a href="subscription.html" class="primary-btn">
+                        Renew / Choose a Plan
+                    </a>
+
+                    <a href="dashboard.html" class="secondary-btn">
+                        Back to Dashboard
+                    </a>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="card history-card">
+
+            <h2>Payment Submission History</h2>
+
+            <p class="history-intro">
+                Review payment requests you have submitted and their
+                administrator verification status.
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Plan</th>
+                            <th>Amount</th>
+                            <th>Payment method</th>
+                            <th>Provider</th>
+                            <th>Reference</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="paymentHistory">
+                        <tr>
+                            <td colspan="7" class="empty-state">
+                                Loading payment submissions...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="note">
+                <strong>Important:</strong> A submitted payment is not
+                automatically a confirmed payment. Your subscription
+                changes to paid status only after the payment has been
+                verified and your subscription record has been updated.
+            </div>
+
+        </section>
+
+    </div>
+</main>
+
+<footer>
+    © <span id="currentYear"></span> Klubo Online. All rights reserved.
+</footer>
+
+<script>
+/* =========================================
+   SUPABASE CONFIGURATION
+========================================= */
+
+const SUPABASE_URL =
+    "https://jvvikokdhjzhqvjvppig.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+
+/* =========================================
+   GLOBAL VARIABLES
+========================================= */
+
+let currentUser = null;
+let subscription = null;
+let countdownTimer = null;
+
+const $ = id => document.getElementById(id);
+
+$("currentYear").textContent = new Date().getFullYear();
+
+
+/* =========================================
+   HELPERS
+========================================= */
+
+function formatDate(value) {
+    if (!value) return "Not available";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Not available";
+    }
+
+    return date.toLocaleString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    }[char]));
+}
+
+function showMessage(message, type = "info") {
+    const element = $("pageMessage");
+
+    element.textContent = message;
+    element.className = "message " + type;
+}
+
+function getPlanName(plan) {
+    const names = {
+        trial: "Free Trial",
+        monthly: "Monthly Subscription",
+        yearly: "Yearly Subscription"
+    };
+
+    return names[plan] || "Seller Subscription";
+}
+
+function getEffectiveStatus(item) {
+    if (!item) return "unknown";
+
+    const now = Date.now();
+
+    const trialEnd = item.trial_ends_at
+        ? new Date(item.trial_ends_at).getTime()
+        : 0;
+
+    const graceEnd = item.grace_period_ends_at
+        ? new Date(item.grace_period_ends_at).getTime()
+        : 0;
+
+    const periodEnd = item.current_period_ends_at
+        ? new Date(item.current_period_ends_at).getTime()
+        : 0;
+
+    if (
+        item.status === "active" &&
+        periodEnd > now
+    ) {
+        return "active";
+    }
+
+    if (
+        item.status === "trialing" &&
+        trialEnd > now
+    ) {
+        return "trialing";
+    }
+
+    if (
+        graceEnd > now &&
+        ["trialing", "grace_period", "pending_payment"]
+            .includes(item.status)
+    ) {
+        return "grace_period";
+    }
+
+    return "expired";
+}
+
+function readableStatus(status) {
+    const labels = {
+        trialing: "Free Trial",
+        active: "Active",
+        grace_period: "Grace Period",
+        pending_payment: "Payment Pending",
+        expired: "Expired",
+        unknown: "Unknown"
+    };
+
+    return labels[status] || status;
+}
+
+
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+async function checkAuthentication() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+        throw new Error(
+            "Unable to check your login session: " + error.message
+        );
+    }
+
+    if (!data.session) {
+        window.location.href = "login.html";
+        return false;
+    }
+
+    currentUser = data.session.user;
+
+    return true;
+}
+
+async function logout() {
+    const button = $("logoutBtn");
+
+    button.disabled = true;
+    button.textContent = "Logging out...";
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        showMessage("Logout failed: " + error.message, "error");
+
+        button.disabled = false;
+        button.textContent = "Log Out";
+        return;
+    }
+
+    window.location.href = "login.html";
+}
+
+$("logoutBtn").addEventListener("click", logout);
+
+
+/* =========================================
+   LOAD SUBSCRIPTION
+========================================= */
+
+async function loadSubscription() {
+    const { data, error } = await db
+        .from("seller_subscriptions")
+        .select("*")
+        .eq("seller_id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error(
+            "Could not load subscription: " + error.message
+        );
+    }
+
+    subscription = data;
+
+    if (!subscription) {
+        $("planName").textContent = "No Subscription Found";
+
+        $("planDescription").textContent =
+            "We could not find a subscription record for your account.";
+
+        $("subscriptionStatus").textContent = "Not found";
+        $("subscriptionStatus").className =
+            "status-pill status-unknown";
+
+        $("countdown").textContent = "Not available";
+
+        showMessage(
+            "Your account does not currently have a subscription record. Please contact Klubo Online support.",
+            "info"
+        );
+
+        return;
+    }
+
+    renderSubscription();
+}
+
+
+/* =========================================
+   RENDER SUBSCRIPTION
+========================================= */
+
+function renderSubscription() {
+    const plan = subscription.plan || "trial";
+    const status = getEffectiveStatus(subscription);
+
+    const planName = getPlanName(plan);
+    const statusName = readableStatus(status);
+
+    $("planName").textContent = planName;
+
+    $("planDescription").textContent = {
+        trialing: "You are currently enjoying your free trial.",
+        active: "Your paid seller subscription is currently active.",
+        grace_period: "Your account is within its subscription grace period.",
+        expired: "Your subscription has expired. Choose a plan to restore your shop.",
+        unknown: "Your subscription status could not be determined."
+    }[status];
+
+    $("subscriptionStatus").textContent = statusName;
+    $("subscriptionStatus").className =
+        "status-pill status-" + status;
+
+    $("detailPlan").textContent = planName;
+    $("detailStatus").textContent = statusName;
+
+    $("trialStarted").textContent =
+        formatDate(subscription.trial_started_at);
+
+    $("trialEnds").textContent =
+        formatDate(subscription.trial_ends_at);
+
+    $("graceEnds").textContent =
+        formatDate(subscription.grace_period_ends_at);
+
+    $("periodStarted").textContent =
+        formatDate(subscription.current_period_started_at);
+
+    $("periodEnds").textContent =
+        formatDate(subscription.current_period_ends_at);
+
+    startCountdown();
+}
+
+
+/* =========================================
+   SUBSCRIPTION COUNTDOWN
+========================================= */
+
+function startCountdown() {
+    if (countdownTimer) {
+        clearInterval(countdownTimer);
+    }
+
+    function updateCountdown() {
+        const status = getEffectiveStatus(subscription);
+
+        let target = null;
+        let label = "Time remaining";
+
+        if (status === "trialing") {
+            target = subscription.trial_ends_at;
+            label = "Time remaining in your free trial";
+        } else if (status === "grace_period") {
+            target = subscription.grace_period_ends_at;
+            label = "Time remaining in your grace period";
+        } else if (status === "active") {
+            target = subscription.current_period_ends_at;
+            label = "Time until your current period ends";
+        }
+
+        $("countdownLabel").textContent = label;
+
+        if (!target) {
+            $("countdown").textContent =
+                status === "expired" ? "Expired" : "Not available";
+            return;
+        }
+
+        const remaining =
+            new Date(target).getTime() - Date.now();
+
+        if (remaining <= 0) {
+            $("countdown").textContent = "Expired / updating";
+            return;
+        }
+
+        const days = Math.floor(remaining / 86400000);
+        const hours = Math.floor(
+            (remaining % 86400000) / 3600000
+        );
+        const minutes = Math.floor(
+            (remaining % 3600000) / 60000
+        );
+
+        $("countdown").textContent =
+            `${days} days, ${hours} hours, ${minutes} minutes`;
+    }
+
+    updateCountdown();
+
+    countdownTimer = setInterval(updateCountdown, 60000);
+}
+
+
+/* =========================================
+   PAYMENT SUBMISSION HISTORY
+========================================= */
+
+async function loadPaymentHistory() {
+    const { data, error } = await db
+        .from("subscription_payment_submissions")
+        .select("*")
+        .eq("seller_id", currentUser.id)
+        .order("submitted_at", { ascending: false });
+
+    if (error) {
+        throw new Error(
+            "Could not load payment history: " + error.message
+        );
+    }
+
+    renderPaymentHistory(data || []);
+}
+
+function renderPaymentHistory(records) {
+    const tbody = $("paymentHistory");
+
+    if (!records.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-state">
+                    You have not submitted any subscription payments yet.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = records.map(record => {
+        const status = String(
+            record.status || "unknown"
+        ).toLowerCase();
+
+        const method = record.payment_method === "mobile_money"
+            ? "Mobile Money"
+            : record.payment_method === "credit_debit_card"
+                ? "Card"
+                : record.payment_method || "Not provided";
+
+        const amount = Number(record.amount_usd || 0)
+            .toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+        return `
+            <tr>
+                <td>${escapeHTML(record.subscription_plan)}</td>
+
+                <td>$${amount}</td>
+
+                <td>${escapeHTML(method)}</td>
+
+                <td>${escapeHTML(record.provider_name || "—")}</td>
+
+                <td>${escapeHTML(record.transaction_reference || "—")}</td>
+
+                <td>${escapeHTML(formatDate(record.submitted_at))}</td>
+
+                <td>
+                    <span class="status-pill status-${escapeHTML(status)}">
+                        ${escapeHTML(status)}
+                    </span>
+                    ${
+                        status === "rejected" && record.admin_note
+                        ? `<br><small>${escapeHTML(record.admin_note)}</small>`
+                        : ""
+                    }
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+
+/* =========================================
+   INITIALIZE PAGE
+========================================= */
+
+async function initializePage() {
+    try {
+        const authenticated = await checkAuthentication();
+
+        if (!authenticated) return;
+
+        await Promise.all([
+            loadSubscription(),
+            loadPaymentHistory()
+        ]);
+
+        $("loadingState").style.display = "none";
+        $("subscriptionContent").style.display = "block";
+
+    } catch (error) {
+        console.error("Subscription page error:", error);
+
+        $("loadingState").style.display = "none";
+
+        showMessage(
+            error.message || "Something went wrong while loading your subscription.",
+            "error"
+        );
+    }
+}
+
+document.addEventListener(
+    "DOMContentLoaded",
+    initializePage
+);
+</script>
+
+</body>
+</html>

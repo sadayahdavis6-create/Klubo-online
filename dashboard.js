@@ -1,0 +1,1618 @@
+/* =====================================================
+   KLUBO ONLINE - SELLER DASHBOARD
+===================================================== */
+
+/* 1. SUPABASE CONFIGURATION */
+
+const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+
+/* 2. GLOBAL VARIABLES */
+
+let currentUser = null;
+let sellerProfile = null;
+
+let products = [];
+let orders = [];
+let totalShopViews = 0;
+
+let sellerSubscription = null;
+let latestPaymentSubmission = null;
+let subscriptionCountdownTimer = null;
+
+const $ = id => document.getElementById(id);
+
+const productForm = $("productForm");
+const productFormPanel = $("productFormPanel");
+const productsTable = $("productsTable");
+const ordersTable = $("ordersTable");
+
+
+/* 3. HELPERS */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    }[char]));
+}
+
+function slugify(value) {
+    return String(value || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+}
+
+function showMessage(message) {
+    alert(message);
+}
+
+function formatPrice(price, currency = "LRD") {
+    const normalizedCurrency = String(currency || "LRD").trim().toUpperCase();
+    const symbol = normalizedCurrency === "USD" ? "$" : "L$";
+
+    return symbol + Number(price || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function getCurrency() {
+    return $("productCurrency")?.value || "LRD";
+}
+
+function setButtonLoading(button, loading, text = "Please wait...") {
+    if (!button) return;
+
+    if (loading) {
+        if (!button.dataset.originalText) {
+            button.dataset.originalText = button.textContent;
+        }
+
+        button.disabled = true;
+        button.textContent = text;
+    } else {
+        button.disabled = false;
+        button.textContent = button.dataset.originalText || "Save";
+        delete button.dataset.originalText;
+    }
+}
+
+
+/* 4. AUTHENTICATION */
+
+async function checkAuthentication() {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) {
+        console.error("Authentication error:", error);
+        showMessage("Unable to check your login session.");
+        return false;
+    }
+
+    if (!data.session) {
+        window.location.href = "login.html";
+        return false;
+    }
+
+    currentUser = data.session.user;
+    return true;
+}
+
+async function logout() {
+    const button = $("logoutBtn");
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Logging out...";
+    }
+
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+        console.error(error);
+        showMessage("Logout failed: " + error.message);
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "↪ Log Out";
+        }
+
+        return;
+    }
+
+    window.location.href = "login.html";
+}
+
+
+/* 5. SELLER PROFILE */
+
+async function loadSellerProfile() {
+    const { data, error } = await db
+        .from("sellers")
+        .select("*")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Seller profile error:", error);
+        showMessage("Could not load seller profile. Check Supabase permissions.");
+        return false;
+    }
+
+    if (data) {
+        sellerProfile = data;
+        displaySellerInfo();
+        return true;
+    }
+
+    const metadata = currentUser.user_metadata || {};
+
+    const name =
+        metadata.name ||
+        metadata.full_name ||
+        currentUser.email?.split("@")[0] ||
+        "Seller";
+
+    const shopName = metadata.shop_name || name + "'s Shop";
+
+    const shopSlug =
+        metadata.shop_slug ||
+        slugify(shopName) + "-" + currentUser.id.slice(0, 6);
+
+    const newProfile = {
+        id: currentUser.id,
+        name,
+        phone: metadata.phone || "",
+        shop_name: shopName,
+        shop_slug: shopSlug,
+        location: metadata.location || ""
+    };
+
+    const { data: created, error: createError } = await db
+        .from("sellers")
+        .upsert(newProfile, { onConflict: "id" })
+        .select()
+        .single();
+
+    if (createError) {
+        console.error(createError);
+        showMessage("Your seller profile could not be created. Check sellers table permissions.");
+        return false;
+    }
+
+    sellerProfile = created;
+    displaySellerInfo();
+    return true;
+}
+
+function displaySellerInfo() {
+    if (!sellerProfile) return;
+
+    const name = sellerProfile.name || sellerProfile.shop_name || "Seller";
+
+    if ($("welcomeName")) $("welcomeName").textContent = name;
+    if ($("settingsShopName")) $("settingsShopName").value = sellerProfile.shop_name || "";
+    if ($("settingsPhone")) $("settingsPhone").value = sellerProfile.phone || "";
+    if ($("settingsLocation")) $("settingsLocation").value = sellerProfile.location || "";
+    if ($("settingsSlug")) $("settingsSlug").value = sellerProfile.shop_slug || "";
+
+    updateShopLink();
+}
+
+
+/* 6. SHOP LINK */
+
+function getShopURL() {
+    if (!sellerProfile?.shop_slug) return "";
+
+    return new URL(
+        "shop.html?slug=" + encodeURIComponent(sellerProfile.shop_slug),
+        window.location.href
+    ).href;
+}
+
+function updateShopLink() {
+    const link = getShopURL();
+
+    if ($("shopLinkText")) {
+        $("shopLinkText").textContent = link || "Save your shop settings to create a link.";
+    }
+}
+
+async function copyShopLink() {
+    const link = getShopURL();
+
+    if (!link) {
+        showMessage("Your shop link is not ready yet.");
+        return;
+    }
+
+    try {
+        await navigator.clipboard.writeText(link);
+        showMessage("Shop link copied!");
+    } catch {
+        prompt("Copy your shop link:", link);
+    }
+}
+
+
+/* 7. SHOP SETTINGS */
+
+async function saveShopSettings(event) {
+    event.preventDefault();
+    if (!currentUser) return;
+
+    const shopName = $("settingsShopName").value.trim();
+    const phone = $("settingsPhone").value.trim();
+    const location = $("settingsLocation").value.trim();
+
+    let shopSlug = slugify($("settingsSlug").value);
+
+    if (!shopSlug) shopSlug = slugify(shopName);
+
+    if (!shopName || !phone || !location || !shopSlug) {
+        showMessage("Please complete all shop settings.");
+        return;
+    }
+
+    const update = {
+        id: currentUser.id,
+        name: sellerProfile?.name ||
+            currentUser.user_metadata?.name ||
+            currentUser.email?.split("@")[0] ||
+            "Seller",
+        shop_name: shopName,
+        phone,
+        location,
+        shop_slug: shopSlug
+    };
+
+    const { data, error } = await db
+        .from("sellers")
+        .upsert(update, { onConflict: "id" })
+        .select()
+        .single();
+
+    if (error) {
+        console.error(error);
+        showMessage("Could not save shop settings: " + error.message);
+        return;
+    }
+
+    sellerProfile = data;
+    displaySellerInfo();
+    showMessage("Shop settings saved successfully.");
+}
+
+if ($("shopSettingsForm")) {
+    $("shopSettingsForm").addEventListener("submit", saveShopSettings);
+}
+
+if ($("copyShopLink")) {
+    $("copyShopLink").addEventListener("click", copyShopLink);
+}
+
+
+/* 7A. ADMIN DASHBOARD ACCESS */
+
+async function loadAdminDashboardAccess() {
+    const link = $("adminDashboardLink");
+
+    if (!link || !currentUser) return;
+
+    const { data, error } = await db
+        .from("admin_users")
+        .select("role")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+        console.warn("Admin access check unavailable:", error.message);
+        link.hidden = true;
+        return;
+    }
+
+    link.hidden = !["super_admin", "admin"].includes(data?.role);
+}
+
+
+/* 8. PRODUCT INVENTORY */
+
+function getInventoryType(productType) {
+    if (productType === "sneakers") return "sneakers";
+    if (productType === "clothing") return "clothing";
+    return "standard";
+}
+
+function updateInventoryFields() {
+    const productType = $("productType")?.value || "";
+
+    const standardBox = $("standardStockBox");
+    const sneakerBox = $("sneakerSizesBox");
+    const clothingBox = $("clothingSizesBox");
+
+    if (standardBox) standardBox.hidden = true;
+    if (sneakerBox) sneakerBox.hidden = true;
+    if (clothingBox) clothingBox.hidden = true;
+
+    if (productType === "standard" && standardBox) standardBox.hidden = false;
+    if (productType === "sneakers" && sneakerBox) sneakerBox.hidden = false;
+    if (productType === "clothing" && clothingBox) clothingBox.hidden = false;
+}
+
+if ($("productType")) {
+    $("productType").addEventListener("change", updateInventoryFields);
+}
+
+function updateCustomCategory() {
+    const category = $("productCategory")?.value;
+    const customBox = $("customCategoryBox");
+    const customInput = $("customCategory");
+
+    if (!customBox || !customInput) return;
+
+    customBox.hidden = category !== "Other";
+    customInput.required = category === "Other";
+}
+
+if ($("productCategory")) {
+    $("productCategory").addEventListener("change", updateCustomCategory);
+}
+
+document.querySelectorAll(".product-size").forEach(checkbox => {
+    checkbox.addEventListener("change", () => {
+        const size = checkbox.value;
+        const stockInput = document.querySelector(`.size-stock[data-size="${size}"]`);
+
+        if (!stockInput) return;
+
+        stockInput.disabled = !checkbox.checked;
+
+        if (!checkbox.checked) stockInput.value = 0;
+    });
+});
+
+function collectSizeStock() {
+    const sizeStock = {};
+
+    document.querySelectorAll(".product-size:checked").forEach(checkbox => {
+        const size = checkbox.value;
+        const input = document.querySelector(`.size-stock[data-size="${size}"]`);
+        const quantity = Number(input?.value || 0);
+
+        if (quantity > 0) sizeStock[size] = quantity;
+    });
+
+    return sizeStock;
+}
+
+
+/* 9. PRODUCT IMAGE */
+
+let selectedImageFile = null;
+
+if ($("productImage")) {
+    $("productImage").addEventListener("change", event => {
+        const file = event.target.files[0];
+        selectedImageFile = file || null;
+        const preview = $("productImagePreview");
+
+        if (!file) {
+            if (preview) preview.removeAttribute("src");
+            return;
+        }
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            showMessage("Please select a JPG, PNG, or WebP image.");
+            event.target.value = "";
+            selectedImageFile = null;
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            showMessage("Image size must not exceed 2MB.");
+            event.target.value = "";
+            selectedImageFile = null;
+            return;
+        }
+
+        if (preview) preview.src = URL.createObjectURL(file);
+    });
+}
+
+async function uploadProductImage(file) {
+    if (!file || !currentUser) return null;
+
+    const extension = file.name.split(".").pop().toLowerCase();
+    const filePath = `${currentUser.id}/${Date.now()}.${extension}`;
+
+    const { error } = await db.storage
+        .from("product-photos")
+        .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type
+        });
+
+    if (error) throw error;
+
+    const { data } = db.storage.from("product-photos").getPublicUrl(filePath);
+    return data.publicUrl;
+}
+
+
+/* 10. LOAD PRODUCTS */
+
+async function loadProducts() {
+    if (!currentUser) return;
+
+    const { data, error } = await db
+        .from("products")
+        .select("*")
+        .eq("seller_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Products loading error:", error);
+        showMessage("Could not load products: " + error.message);
+        return;
+    }
+
+    products = data || [];
+
+    renderProducts();
+    updateStatistics();
+    renderAnalytics();
+}
+
+
+/* 11. RENDER PRODUCTS */
+
+function getProductStock(product) {
+    if (["sneakers", "clothing"].includes(product.inventory_type)) {
+        return Object.values(product.size_stock || {}).reduce(
+            (sum, quantity) => sum + Number(quantity || 0),
+            0
+        );
+    }
+
+    return Number(product.stock_quantity || 0);
+}
+
+function renderProducts() {
+    if (!productsTable) return;
+
+    const search = $("productSearch")?.value.toLowerCase().trim() || "";
+    const filter = $("productFilter")?.value || "all";
+
+    const filtered = products.filter(product => {
+        const matchesSearch =
+            String(product.name || "").toLowerCase().includes(search) ||
+            String(product.category || "").toLowerCase().includes(search);
+
+        const matchesFilter =
+            filter === "all" ||
+            (filter === "available" && product.available) ||
+            (filter === "unavailable" && !product.available);
+
+        return matchesSearch && matchesFilter;
+    });
+
+    if (!filtered.length) {
+        productsTable.innerHTML = `<tr><td colspan="6">No products found.</td></tr>`;
+        return;
+    }
+
+    productsTable.innerHTML = filtered.map(product => {
+        const stock = getProductStock(product);
+        const availability = product.available ? "Available" : "Unavailable";
+
+        return `
+            <tr>
+                <td>${escapeHTML(product.name)}</td>
+                <td>${escapeHTML(product.category || "Other")}</td>
+                <td>${formatPrice(product.price, product.currency || "LRD")}</td>
+                <td>${stock}</td>
+                <td>${availability}</td>
+                <td>
+                    <button type="button" onclick="editProduct('${product.id}')">Edit</button>
+                    <button type="button" onclick="toggleProductAvailability('${product.id}')">
+                        ${product.available ? "Disable" : "Enable"}
+                    </button>
+                    <button type="button" onclick="deleteProduct('${product.id}')">Delete</button>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+if ($("productSearch")) $("productSearch").addEventListener("input", renderProducts);
+if ($("productFilter")) $("productFilter").addEventListener("change", renderProducts);
+
+
+/* 12. PRODUCT FORM */
+
+function showProductForm() {
+    if (!productFormPanel) return;
+
+    productFormPanel.hidden = false;
+    productFormPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function resetProductForm() {
+    if (!productForm) return;
+
+    productForm.reset();
+
+    if ($("productId")) $("productId").value = "";
+    if ($("productAvailability")) $("productAvailability").value = "true";
+
+    selectedImageFile = null;
+
+    if ($("productImagePreview")) $("productImagePreview").removeAttribute("src");
+
+    document.querySelectorAll(".product-size").forEach(checkbox => {
+        checkbox.checked = false;
+    });
+
+    document.querySelectorAll(".size-stock").forEach(input => {
+        input.value = 0;
+        input.disabled = true;
+    });
+
+    updateInventoryFields();
+    updateCustomCategory();
+}
+
+if ($("showProductForm")) $("showProductForm").addEventListener("click", showProductForm);
+
+if ($("cancelProductForm")) {
+    $("cancelProductForm").addEventListener("click", () => {
+        resetProductForm();
+        if (productFormPanel) productFormPanel.hidden = true;
+    });
+}
+
+
+/* 13. SAVE PRODUCT */
+
+async function saveProduct(event) {
+    event.preventDefault();
+    if (!currentUser) return;
+
+    const button = $("saveProductBtn");
+    setButtonLoading(button, true, "Saving product...");
+
+    try {
+        const productId = $("productId").value;
+        const productType = getInventoryType($("productType").value);
+        const name = $("productName").value.trim();
+        const selectedCategory = $("productCategory").value;
+        const customCategory = $("customCategory")?.value.trim();
+
+        const category = selectedCategory === "Other" ? customCategory : selectedCategory;
+        const price = Number($("productPrice").value);
+        const currency = getCurrency();
+
+        if (!name || !category || !Number.isFinite(price) || price < 0) {
+            throw new Error("Enter a valid product name, category, and price.");
+        }
+
+        let stockQuantity = 0;
+        let sizeStock = {};
+
+        if (productType === "standard") {
+            stockQuantity = Number($("productStock").value || 0);
+
+            if (!Number.isInteger(stockQuantity) || stockQuantity < 0) {
+                throw new Error("Enter a valid stock quantity.");
+            }
+        } else {
+            sizeStock = collectSizeStock();
+
+            if (!Object.keys(sizeStock).length) {
+                throw new Error("Select at least one size and enter its stock.");
+            }
+        }
+
+        let photoURL = null;
+
+        if (selectedImageFile) {
+            photoURL = await uploadProductImage(selectedImageFile);
+        } else if (productId) {
+            photoURL = products.find(product => product.id === productId)?.photo_url || null;
+        }
+
+        const productData = {
+            seller_id: currentUser.id,
+            name,
+            category,
+            price,
+            currency,
+            description: $("productDescription").value.trim(),
+            photo_url: photoURL,
+            available: $("productAvailability").value === "true",
+            inventory_type: productType,
+            stock_quantity: stockQuantity,
+            size_stock: sizeStock
+        };
+
+        let query;
+
+        if (productId) {
+            query = db.from("products")
+                .update(productData)
+                .eq("id", productId)
+                .eq("seller_id", currentUser.id);
+        } else {
+            query = db.from("products").insert(productData);
+        }
+
+        const { error } = await query;
+        if (error) throw error;
+
+        showMessage(productId ? "Product updated successfully." : "Product added successfully.");
+
+        resetProductForm();
+
+        if (productFormPanel) productFormPanel.hidden = true;
+
+        await loadProducts();
+
+    } catch (error) {
+        console.error("Product save error:", error);
+        showMessage(error.message || "Could not save product.");
+    } finally {
+        setButtonLoading(button, false);
+    }
+}
+
+if (productForm) productForm.addEventListener("submit", saveProduct);
+
+
+/* 14. EDIT PRODUCT */
+
+window.editProduct = function(productId) {
+    const product = products.find(item => item.id === productId);
+    if (!product) return;
+
+    showProductForm();
+
+    $("productId").value = product.id;
+    $("productName").value = product.name || "";
+    $("productPrice").value = product.price || 0;
+    $("productCurrency").value = product.currency || "LRD";
+    $("productDescription").value = product.description || "";
+    $("productAvailability").value = String(!!product.available);
+
+    const standardCategories = [
+        "Electronics", "Fashion", "Food", "Beauty",
+        "Home & Living", "Health", "Accessories"
+    ];
+
+    if (standardCategories.includes(product.category)) {
+        $("productCategory").value = product.category;
+        $("customCategory").value = "";
+    } else {
+        $("productCategory").value = "Other";
+        $("customCategory").value = product.category || "";
+    }
+
+    $("productType").value = product.inventory_type || "standard";
+
+    updateInventoryFields();
+    updateCustomCategory();
+
+    $("productStock").value = product.stock_quantity || 0;
+
+    document.querySelectorAll(".product-size").forEach(checkbox => {
+        const size = checkbox.value;
+        const quantity = Number(product.size_stock?.[size] || 0);
+
+        checkbox.checked = quantity > 0;
+
+        const input = document.querySelector(`.size-stock[data-size="${size}"]`);
+
+        if (input) {
+            input.disabled = !checkbox.checked;
+            input.value = quantity;
+        }
+    });
+
+    if ($("productImagePreview")) {
+        if (product.photo_url) {
+            $("productImagePreview").src = product.photo_url;
+        } else {
+            $("productImagePreview").removeAttribute("src");
+        }
+    }
+
+    selectedImageFile = null;
+};
+
+
+/* 15. DELETE PRODUCT */
+
+window.deleteProduct = async function(productId) {
+    if (!confirm("Are you sure you want to delete this product?")) return;
+
+    const { error } = await db.from("products")
+        .delete()
+        .eq("id", productId)
+        .eq("seller_id", currentUser.id);
+
+    if (error) {
+        showMessage("Could not delete product: " + error.message);
+        return;
+    }
+
+    showMessage("Product deleted.");
+    await loadProducts();
+};
+
+
+/* 16. TOGGLE AVAILABILITY */
+
+window.toggleProductAvailability = async function(productId) {
+    const product = products.find(item => item.id === productId);
+    if (!product) return;
+
+    const { error } = await db.from("products")
+        .update({ available: !product.available })
+        .eq("id", productId)
+        .eq("seller_id", currentUser.id);
+
+    if (error) {
+        showMessage("Could not update product: " + error.message);
+        return;
+    }
+
+    await loadProducts();
+};
+
+
+/* 17. LOAD ORDERS */
+
+async function loadOrders() {
+    if (!currentUser) return;
+
+    const { data, error } = await db.from("orders")
+        .select("*")
+        .eq("seller_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Orders loading error:", error);
+        showMessage("Could not load orders: " + error.message);
+        return;
+    }
+
+    orders = data || [];
+
+    renderOrders();
+    updateStatistics();
+    renderAnalytics();
+}
+
+
+/* 18. ORDER TOTALS */
+
+function getOrderTotal(order) {
+    const hasTotal = order.total_amount !== null &&
+        order.total_amount !== undefined &&
+        order.total_amount !== "";
+
+    const hasUnitPrice = order.unit_price !== null &&
+        order.unit_price !== undefined &&
+        order.unit_price !== "";
+
+    if (hasTotal) {
+        const total = Number(order.total_amount);
+        if (Number.isFinite(total) && total >= 0) return total;
+    }
+
+    if (hasUnitPrice) {
+        const unitPrice = Number(order.unit_price);
+        const quantity = Number(order.quantity || 1);
+
+        if (Number.isFinite(unitPrice) && unitPrice >= 0 &&
+            Number.isFinite(quantity) && quantity > 0) {
+            return unitPrice * quantity;
+        }
+    }
+
+    return null;
+}
+
+function getOrderCurrency(order) {
+    return String(order.currency || "").trim().toUpperCase();
+}
+
+function isRecordedOrder(order) {
+    return getOrderTotal(order) !== null &&
+        ["LRD", "USD"].includes(getOrderCurrency(order));
+}
+
+function isCompletedOrder(order) {
+    return ["confirmed", "paid", "delivered"].includes(
+        String(order.status || "").toLowerCase()
+    );
+}
+
+
+/* 19. RENDER ORDERS */
+
+function renderOrders() {
+    if (!ordersTable) return;
+
+    const search = $("orderSearch")?.value.toLowerCase().trim() || "";
+    const filter = $("orderFilter")?.value || "all";
+
+    const filtered = orders.filter(order => {
+        const matchesSearch =
+            String(order.customer_name || "").toLowerCase().includes(search) ||
+            String(order.product_name || "").toLowerCase().includes(search) ||
+            String(order.customer_phone || "").toLowerCase().includes(search);
+
+        const status = String(order.status || "pending").toLowerCase();
+
+        const matchesFilter =
+            filter === "all" ||
+            (filter === "pending" && status === "pending") ||
+            (filter === "confirmed" && ["confirmed", "paid"].includes(status)) ||
+            (filter === "delivered" && status === "delivered");
+
+        return matchesSearch && matchesFilter;
+    });
+
+    if (!filtered.length) {
+        ordersTable.innerHTML = `<tr><td colspan="7">No orders found.</td></tr>`;
+        return;
+    }
+
+    ordersTable.innerHTML = filtered.map(order => {
+        const quantity = Number(order.quantity || 1);
+        const total = getOrderTotal(order);
+        const currency = getOrderCurrency(order);
+        const status = order.status || "Pending";
+        const normalizedStatus = status.toLowerCase();
+
+        let action = "";
+
+        if (normalizedStatus === "pending") {
+            action = `<button type="button" onclick="confirmSellerOrder('${order.id}')">Confirm</button>`;
+        } else if (["confirmed", "paid"].includes(normalizedStatus)) {
+            action = `<button type="button" onclick="markOrderDelivered('${order.id}')">Mark Delivered</button>`;
+        }
+
+        const totalDisplay = total === null
+            ? "Historical price unavailable"
+            : formatPrice(total, currency);
+
+        return `
+            <tr>
+                <td>${escapeHTML(order.customer_name || "Customer")}</td>
+                <td>${escapeHTML(order.customer_phone || "Not provided")}</td>
+                <td>${escapeHTML(order.product_name || "Product")} ${escapeHTML(order.selected_size || "")}</td>
+                <td>${quantity}</td>
+                <td>${totalDisplay}</td>
+                <td>${escapeHTML(status)}</td>
+                <td>${action || "—"}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+if ($("orderSearch")) $("orderSearch").addEventListener("input", renderOrders);
+if ($("orderFilter")) $("orderFilter").addEventListener("change", renderOrders);
+
+
+/* 20. CONFIRM ORDER */
+
+window.confirmSellerOrder = async function(orderId) {
+    if (!confirm("Confirm this order? Stock will be deducted.")) return;
+
+    const { error } = await db.rpc("confirm_order_and_deduct_stock", {
+        p_order_id: orderId
+    });
+
+    if (error) {
+        console.error(error);
+        showMessage("Order confirmation failed: " + error.message);
+        return;
+    }
+
+    showMessage("Order confirmed successfully.");
+
+    await Promise.all([loadOrders(), loadProducts()]);
+};
+
+
+/* 21. MARK ORDER DELIVERED */
+
+window.markOrderDelivered = async function(orderId) {
+    if (!confirm("Mark this order as delivered?")) return;
+
+    const { error } = await db.from("orders")
+        .update({ status: "Delivered" })
+        .eq("id", orderId)
+        .eq("seller_id", currentUser.id);
+
+    if (error) {
+        showMessage("Could not update order: " + error.message);
+        return;
+    }
+
+    showMessage("Order marked as delivered.");
+    await loadOrders();
+};
+
+
+/* 21A. SHOP VIEWS */
+
+async function loadShopViews() {
+    if (!currentUser) return;
+
+    const element = $("shopViews");
+    if (element) element.textContent = "Loading...";
+
+    const { count, error } = await db.from("shop_views")
+        .select("id", { count: "exact", head: true })
+        .eq("seller_id", currentUser.id);
+
+    if (error) {
+        console.error("Shop views error:", error);
+        if (element) element.textContent = "Unavailable";
+        return;
+    }
+
+    totalShopViews = count || 0;
+
+    if (element) element.textContent = totalShopViews.toLocaleString("en-US");
+}
+
+
+/* 22. DASHBOARD STATISTICS */
+
+function updateStatistics() {
+    if ($("totalProducts")) $("totalProducts").textContent = products.length;
+
+    if ($("availableProducts")) {
+        $("availableProducts").textContent =
+            products.filter(product => product.available).length;
+    }
+
+    if ($("totalOrders")) $("totalOrders").textContent = orders.length;
+
+    const pending = orders.filter(order =>
+        String(order.status || "").toLowerCase() === "pending"
+    ).length;
+
+    if ($("pendingOrders")) $("pendingOrders").textContent = pending;
+    if ($("activityPending")) $("activityPending").textContent = pending;
+
+    if ($("shopViews")) {
+        $("shopViews").textContent = totalShopViews.toLocaleString("en-US");
+    }
+}
+
+
+/* 24. SALES CHART */
+
+function renderSalesChart() {
+    const canvas = $("salesChart");
+    if (!canvas) return;
+
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(rect.width, 280);
+    const height = 240;
+    const pixelRatio = window.devicePixelRatio || 1;
+
+    canvas.width = width * pixelRatio;
+    canvas.height = height * pixelRatio;
+
+    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+    const now = new Date();
+    const days = [];
+
+    for (let i = 6; i >= 0; i--) {
+        const date = new Date(now);
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() - i);
+
+        days.push({
+            date,
+            label: date.toLocaleDateString("en-US", { weekday: "short" }),
+            count: 0
+        });
+    }
+
+    orders.filter(isCompletedOrder).forEach(order => {
+        if (!order.created_at) return;
+
+        const orderDate = new Date(order.created_at);
+        orderDate.setHours(0, 0, 0, 0);
+
+        const day = days.find(item => item.date.getTime() === orderDate.getTime());
+        if (day) day.count += 1;
+    });
+
+    context.clearRect(0, 0, width, height);
+
+    const padding = { top: 20, right: 18, bottom: 38, left: 30 };
+    const chartWidth = width - padding.left - padding.right;
+    const chartHeight = height - padding.top - padding.bottom;
+    const maxValue = Math.max(4, ...days.map(day => day.count));
+    const step = Math.ceil(maxValue / 4);
+
+    context.font = "11px Arial";
+    context.textAlign = "right";
+    context.fillStyle = "#8491a2";
+    context.strokeStyle = "#edf1f5";
+    context.lineWidth = 1;
+
+    for (let i = 0; i <= 4; i++) {
+        const value = step * i;
+        const y = padding.top + chartHeight - (value / (step * 4)) * chartHeight;
+
+        context.beginPath();
+        context.moveTo(padding.left, y);
+        context.lineTo(width - padding.right, y);
+        context.stroke();
+
+        context.fillText(String(value), padding.left - 8, y + 4);
+    }
+
+    const points = days.map((day, index) => ({
+        x: padding.left + (chartWidth / 6) * index,
+        y: padding.top + chartHeight - (day.count / (step * 4)) * chartHeight,
+        ...day
+    }));
+
+    context.beginPath();
+
+    points.forEach((point, index) => {
+        if (index === 0) context.moveTo(point.x, point.y);
+        else context.lineTo(point.x, point.y);
+    });
+
+    context.strokeStyle = "#1764c0";
+    context.lineWidth = 3;
+    context.lineJoin = "round";
+    context.stroke();
+
+    points.forEach(point => {
+        context.beginPath();
+        context.arc(point.x, point.y, 4, 0, Math.PI * 2);
+        context.fillStyle = "#1764c0";
+        context.fill();
+
+        context.font = "11px Arial";
+        context.textAlign = "center";
+        context.fillStyle = "#8491a2";
+        context.fillText(point.label, point.x, height - 12);
+    });
+}
+
+
+/* 25. BEST-SELLING PRODUCTS */
+
+function renderBestSellers() {
+    const container = $("bestSellersList");
+    if (!container) return;
+
+    const rankings = {};
+
+    orders.filter(isCompletedOrder).forEach(order => {
+        const name = order.product_name || "Product";
+        const key = order.product_id || name;
+
+        if (!rankings[key]) rankings[key] = { name, quantity: 0, orders: 0 };
+
+        rankings[key].quantity += Number(order.quantity || 0);
+        rankings[key].orders += 1;
+    });
+
+    const sorted = Object.values(rankings)
+        .sort((a, b) => b.quantity - a.quantity)
+        .slice(0, 5);
+
+    if (!sorted.length) {
+        container.innerHTML = `<p class="analytics-empty">No completed sales yet.</p>`;
+        return;
+    }
+
+    container.innerHTML = sorted.map((item, index) => `
+        <div class="analytics-row">
+            <div class="analytics-row-main">
+                <strong>${index + 1}. ${escapeHTML(item.name)}</strong>
+                <small>${item.orders} completed order(s)</small>
+            </div>
+            <div class="analytics-row-value">${item.quantity} sold</div>
+        </div>
+    `).join("");
+}
+
+
+/* 26. RECENT CUSTOMER ORDERS */
+
+function renderRecentOrders() {
+    const container = $("recentOrdersList");
+    if (!container) return;
+
+    const recent = [...orders]
+        .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))
+        .slice(0, 5);
+
+    if (!recent.length) {
+        container.innerHTML = `<p class="analytics-empty">No customer orders yet.</p>`;
+        return;
+    }
+
+    container.innerHTML = recent.map(order => {
+        const amount = getOrderTotal(order);
+
+        const amountText = amount === null
+            ? "Historical price unavailable"
+            : formatPrice(amount, getOrderCurrency(order));
+
+        const date = order.created_at
+            ? new Date(order.created_at).toLocaleDateString()
+            : "Date unavailable";
+
+        return `
+            <div class="analytics-row">
+                <div class="analytics-row-main">
+                    <strong>${escapeHTML(order.product_name || "Product")}</strong>
+                    <small>${escapeHTML(order.customer_name || "Customer")} · ${date}</small>
+                </div>
+                <div class="analytics-row-value">
+                    ${amountText}
+                    <small>${escapeHTML(order.status || "Pending")}</small>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+
+/* 27. BUSINESS ACTIVITY */
+
+function renderActivitySummary() {
+    const container = $("activitySummary");
+    if (!container) return;
+
+    const pending = orders.filter(order =>
+        String(order.status || "").toLowerCase() === "pending"
+    ).length;
+
+    const completed = orders.filter(isCompletedOrder).length;
+
+    const unavailable = products.filter(product =>
+        !product.available || getProductStock(product) <= 0
+    ).length;
+
+    const totalUnits = products.reduce(
+        (sum, product) => sum + getProductStock(product),
+        0
+    );
+
+    container.innerHTML = `
+        <div class="activity-item"><span>Total products listed</span><strong>${products.length}</strong></div>
+        <div class="activity-item"><span>Units currently in stock</span><strong>${totalUnits}</strong></div>
+        <div class="activity-item"><span>Completed orders</span><strong>${completed}</strong></div>
+        <div class="activity-item"><span>Pending orders</span><strong>${pending}</strong></div>
+        <div class="activity-item"><span>Unavailable / out of stock</span><strong>${unavailable}</strong></div>
+    `;
+}
+
+
+/* 27A. RENDER ALL ANALYTICS - FIX FOR MISSING FUNCTION */
+
+function renderAnalytics() {
+    renderSalesChart();
+    renderBestSellers();
+    renderRecentOrders();
+    renderActivitySummary();
+}
+
+
+/* 28. MOBILE NAVIGATION */
+
+function openMobileMenu() {
+    document.body.classList.add("sidebar-open");
+
+    if ($("mobileOverlay")) $("mobileOverlay").classList.add("active");
+
+    if ($("menuToggle")) {
+        $("menuToggle").setAttribute("aria-expanded", "true");
+        $("menuToggle").textContent = "✕";
+        $("menuToggle").setAttribute("aria-label", "Close navigation");
+    }
+}
+
+function closeMobileMenu() {
+    document.body.classList.remove("sidebar-open");
+
+    if ($("mobileOverlay")) $("mobileOverlay").classList.remove("active");
+
+    if ($("menuToggle")) {
+        $("menuToggle").setAttribute("aria-expanded", "false");
+        $("menuToggle").textContent = "☰";
+        $("menuToggle").setAttribute("aria-label", "Open navigation");
+    }
+}
+
+if ($("menuToggle")) {
+    $("menuToggle").addEventListener("click", () => {
+        if (document.body.classList.contains("sidebar-open")) closeMobileMenu();
+        else openMobileMenu();
+    });
+}
+
+if ($("mobileOverlay")) $("mobileOverlay").addEventListener("click", closeMobileMenu);
+
+document.querySelectorAll(".dashboard-nav-links a").forEach(link => {
+    link.addEventListener("click", closeMobileMenu);
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeMobileMenu();
+});
+
+
+/* 29. LOGOUT */
+
+if ($("logoutBtn")) $("logoutBtn").addEventListener("click", logout);
+
+
+/* 30. SUBSCRIPTION STATUS */
+
+function formatSubscriptionDate(dateValue) {
+    if (!dateValue) return "Not available";
+
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return "Not available";
+
+    return date.toLocaleString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+function getEffectiveSubscriptionStatus(subscription) {
+    if (!subscription) return "unknown";
+
+    const now = Date.now();
+
+    const trialEnd = subscription.trial_ends_at
+        ? new Date(subscription.trial_ends_at).getTime() : 0;
+
+    const graceEnd = subscription.grace_period_ends_at
+        ? new Date(subscription.grace_period_ends_at).getTime() : 0;
+
+    const periodEnd = subscription.current_period_ends_at
+        ? new Date(subscription.current_period_ends_at).getTime() : 0;
+
+    if (subscription.status === "active" && periodEnd > now) return "active";
+    if (subscription.status === "trialing" && trialEnd > now) return "trialing";
+
+    if (graceEnd > now &&
+        ["trialing", "grace_period", "pending_payment"].includes(subscription.status)) {
+        return "grace_period";
+    }
+
+    return "expired";
+}
+
+async function loadSellerSubscription() {
+    if (!currentUser) return;
+
+    const { data, error } = await db.from("seller_subscriptions")
+        .select("*")
+        .eq("seller_id", currentUser.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Subscription loading error:", error);
+
+        if ($("subscriptionPlanName")) $("subscriptionPlanName").textContent = "Unable to load subscription";
+        if ($("subscriptionStatusText")) $("subscriptionStatusText").textContent = error.message;
+
+        return;
+    }
+
+    sellerSubscription = data;
+
+    if (!sellerSubscription) {
+        if ($("subscriptionPlanName")) $("subscriptionPlanName").textContent = "Subscription not found";
+        if ($("subscriptionStatusText")) $("subscriptionStatusText").textContent = "Please contact support.";
+        return;
+    }
+
+    renderSellerSubscription();
+    await loadLatestPaymentSubmission();
+}
+
+function renderSellerSubscription() {
+    if (!sellerSubscription) return;
+
+    const status = getEffectiveSubscriptionStatus(sellerSubscription);
+    const plan = sellerSubscription.plan || "trial";
+
+    const planName = {
+        trial: "Free Trial",
+        monthly: "Monthly Subscription",
+        yearly: "Yearly Subscription"
+    }[plan] || "Seller Subscription";
+
+    if ($("subscriptionPlanName")) $("subscriptionPlanName").textContent = planName;
+
+    const statusMessages = {
+        trialing: "Your free trial is currently active.",
+        grace_period: "Your subscription is in its grace period.",
+        active: "Your paid subscription is active.",
+        expired: "Your subscription has expired. Renew to restore your shop.",
+        unknown: "Subscription status could not be determined."
+    };
+
+    if ($("subscriptionStatusText")) {
+        $("subscriptionStatusText").textContent = statusMessages[status] || statusMessages.unknown;
+    }
+
+    if ($("subscriptionTrialEnd")) {
+        $("subscriptionTrialEnd").textContent =
+            formatSubscriptionDate(sellerSubscription.trial_ends_at);
+    }
+
+    if ($("subscriptionGraceEnd")) {
+        $("subscriptionGraceEnd").textContent =
+            formatSubscriptionDate(sellerSubscription.grace_period_ends_at);
+    }
+
+    startSubscriptionCountdown();
+}
+
+
+/* 31. SUBSCRIPTION COUNTDOWN */
+
+function startSubscriptionCountdown() {
+    if (subscriptionCountdownTimer) clearInterval(subscriptionCountdownTimer);
+
+    function updateCountdown() {
+        if (!$("subscriptionCountdown") || !sellerSubscription) return;
+
+        const status = getEffectiveSubscriptionStatus(sellerSubscription);
+        let targetDate = null;
+
+        if (status === "trialing") targetDate = sellerSubscription.trial_ends_at;
+        else if (status === "grace_period") targetDate = sellerSubscription.grace_period_ends_at;
+        else if (status === "active") targetDate = sellerSubscription.current_period_ends_at;
+
+        if (!targetDate) {
+            $("subscriptionCountdown").textContent =
+                status === "expired" ? "Expired" : "Not available";
+            return;
+        }
+
+        const remaining = new Date(targetDate).getTime() - Date.now();
+
+        if (remaining <= 0) {
+            $("subscriptionCountdown").textContent = "Expired / updating";
+            return;
+        }
+
+        const days = Math.floor(remaining / 86400000);
+        const hours = Math.floor((remaining % 86400000) / 3600000);
+        const minutes = Math.floor((remaining % 3600000) / 60000);
+
+        $("subscriptionCountdown").textContent =
+            `${days} days, ${hours} hours, ${minutes} minutes`;
+    }
+
+    updateCountdown();
+    subscriptionCountdownTimer = setInterval(updateCountdown, 60000);
+}
+
+
+/* 32. PAYMENT SUBMISSION STATUS */
+
+async function loadLatestPaymentSubmission() {
+    if (!currentUser) return;
+
+    const { data, error } = await db.from("subscription_payment_submissions")
+        .select("*")
+        .eq("seller_id", currentUser.id)
+        .order("submitted_at", { ascending: false })
+        .limit(1);
+
+    if (error) {
+        console.error("Payment status loading error:", error);
+        return;
+    }
+
+    latestPaymentSubmission = data?.[0] || null;
+    renderPaymentSubmissionStatus();
+}
+
+function renderPaymentSubmissionStatus() {
+    const element = $("subscriptionPaymentStatus");
+    if (!element) return;
+
+    if (!latestPaymentSubmission) {
+        element.textContent = "No payment submitted yet.";
+        return;
+    }
+
+    const status = latestPaymentSubmission.status;
+
+    if (status === "pending") {
+        element.textContent = "Payment submitted. Awaiting administrator verification.";
+    } else if (status === "approved") {
+        element.textContent = "Payment approved.";
+    } else if (status === "rejected") {
+        element.textContent = "Payment rejected. Please review and submit again.";
+    } else {
+        element.textContent = status || "Unknown";
+    }
+
+    if (latestPaymentSubmission.admin_note && status === "rejected") {
+        element.textContent += " Note: " + latestPaymentSubmission.admin_note;
+    }
+}
+
+
+/* 33. SUBMIT SUBSCRIPTION PAYMENT */
+
+async function submitSubscriptionPayment(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+        showMessage("Please log in before submitting payment.");
+        return;
+    }
+
+    const button = $("submitSubscriptionPayment");
+    const messageElement = $("subscriptionPaymentMessage");
+
+    setButtonLoading(button, true, "Submitting payment...");
+
+    try {
+        const selectedPlan = document.querySelector(
+            'input[name="subscriptionPlan"]:checked'
+        )?.value;
+
+        const paymentMethod = $("subscriptionPaymentMethod")?.value;
+        const providerName = $("subscriptionProvider")?.value.trim();
+        const transactionReference = $("subscriptionTransactionReference")?.value.trim();
+        const proofURL = $("subscriptionProofUrl")?.value.trim();
+
+        if (!["monthly", "yearly"].includes(selectedPlan)) {
+            throw new Error("Please select a subscription plan.");
+        }
+
+        if (!["mobile_money", "credit_debit_card"].includes(paymentMethod)) {
+            throw new Error("Please select a valid payment method.");
+        }
+
+        if (!providerName || !transactionReference) {
+            throw new Error("Enter your payment provider and transaction reference.");
+        }
+
+        if (latestPaymentSubmission?.status === "pending") {
+            throw new Error("You already have a payment awaiting verification.");
+        }
+
+        const amount = selectedPlan === "monthly" ? 15 : 75;
+
+        const submission = {
+            seller_id: currentUser.id,
+            subscription_plan: selectedPlan,
+            amount_usd: amount,
+            payment_method: paymentMethod,
+            provider_name: providerName,
+            transaction_reference: transactionReference,
+            proof_url: proofURL || null,
+            status: "pending"
+        };
+
+        const { data, error } = await db.from("subscription_payment_submissions")
+            .insert(submission)
+            .select()
+            .single();
+
+        if (error) throw error;
+
+        latestPaymentSubmission = data;
+        renderPaymentSubmissionStatus();
+
+        if (messageElement) {
+            messageElement.textContent = "Payment request received and awaiting verification.";
+        }
+
+        showMessage("Payment request submitted successfully. Activation requires administrator verification.");
+        $("subscriptionPaymentForm").reset();
+
+    } catch (error) {
+        console.error("Payment submission error:", error);
+
+        if (messageElement) {
+            messageElement.textContent = error.message || "Payment submission failed.";
+        }
+
+        showMessage(error.message || "Payment submission failed.");
+
+    } finally {
+        setButtonLoading(button, false);
+    }
+}
+
+if ($("subscriptionPaymentForm")) {
+    $("subscriptionPaymentForm").addEventListener("submit", submitSubscriptionPayment);
+}
+
+
+/* 34. SUBSCRIPTION PLAN PRICE BUTTON */
+
+document.querySelectorAll('input[name="subscriptionPlan"]').forEach(input => {
+    input.addEventListener("change", () => {
+        const selected = document.querySelector(
+            'input[name="subscriptionPlan"]:checked'
+        )?.value;
+
+        const amount = selected === "yearly" ? 75 : 15;
+
+        if ($("submitSubscriptionPayment")) {
+            $("submitSubscriptionPayment").textContent =
+                `Submit $${amount} Payment for Verification`;
+        }
+    });
+});
+
+
+/* 35. INITIALIZE DASHBOARD */
+
+async function initializeDashboard() {
+    const authenticated = await checkAuthentication();
+    if (!authenticated) return;
+
+    const profileLoaded = await loadSellerProfile();
+    if (!profileLoaded) return;
+
+    await loadAdminDashboardAccess();
+
+    await Promise.all([
+        loadProducts(),
+        loadOrders(),
+        loadSellerSubscription(),
+        loadShopViews()
+    ]);
+
+    updateInventoryFields();
+    updateCustomCategory();
+}
+
+document.addEventListener("DOMContentLoaded", initializeDashboard);
+
+
+/* 36. RESPONSIVE ANALYTICS */
+
+window.addEventListener("resize", () => {
+    if (orders.length) renderAnalytics();
+});

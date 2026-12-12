@@ -1,0 +1,147 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f7f4;
+    color: #202820;
+}
+
+/* HEADER */
+
+header {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e1e8e2;
+}
+
+header a {
+    text-decoration: none;
+    color: #138a45;
+    font-weight: bold;
+}
+
+.logo {
+    font-size: 23px;
+}
+
+.logo span {
+    color: #222;
+    margin-left: 3px;
+}
+
+/* AUTH CONTAINER */
+
+.auth-container {
+    padding: 35px 15px;
+    display: flex;
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.04);
+}
+
+.auth-card h1 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.auth-card > p {
+    color: #687368;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+/* FORM */
+
+form label {
+    display: block;
+    margin: 17px 0 7px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+form input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d9e2da;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+}
+
+form input:focus {
+    border-color: #138a45;
+    box-shadow: 0 0 0 3px rgba(19,138,69,0.08);
+}
+
+form small {
+    display: block;
+    margin-top: 7px;
+    color: #687368;
+}
+
+form button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 8px;
+    background: #138a45;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+form button:hover {
+    background: #08652f;
+}
+
+form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 14px;
+}
+
+.login-link a {
+    color: #138a45;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 22px;
+    }
+
+    .auth-card h1 {
+        font-size: 23px;
+    }
+}

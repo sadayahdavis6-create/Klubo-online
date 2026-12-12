@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#635bff">
+<title>Klubo Online | Subscription Checkout</title>
+
+<style>
+:root {
+  --primary:#635bff;
+  --primary-dark:#5048e5;
+  --dark:#131c2e;
+  --muted:#788397;
+  --border:#e6eaf1;
+  --background:#f5f7fb;
+  --success:#16865c;
+  --warning:#a16207;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {font-family:Arial,Helvetica,sans-serif;background:var(--background);color:var(--dark)}
+input,button {font:inherit}
+.topbar {
+  background:#fff;border-bottom:1px solid var(--border);
+  padding:15px 6%;display:flex;align-items:center;justify-content:space-between
+}
+.brand img {width:220px;height:75px;object-fit:contain;display:block}
+.secure {font-size:13px;color:#697589}
+.container {max-width:1050px;margin:40px auto;padding:0 20px}
+.heading {margin-bottom:28px}
+.heading h1 {font-size:30px;margin-bottom:10px}
+.heading p {color:var(--muted);line-height:1.6}
+.layout {display:grid;grid-template-columns:1.5fr .85fr;gap:24px;align-items:start}
+.panel {
+  background:#fff;border:1px solid var(--border);border-radius:18px;
+  padding:25px;box-shadow:0 8px 30px #16213b05
+}
+h2 {font-size:18px;margin-bottom:18px}
+.sub {font-size:13px;color:var(--muted);margin-top:-10px;margin-bottom:18px}
+.plans,.methods,.providers {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice {position:relative;display:block}
+.choice input {position:absolute;opacity:0;pointer-events:none}
+.choice-card {
+  display:block;border:1.5px solid var(--border);border-radius:13px;
+  padding:18px;cursor:pointer;transition:.2s;height:100%
+}
+.choice input:checked + .choice-card {
+  border-color:var(--primary);background:#f7f6ff;box-shadow:0 0 0 2px #635bff0d
+}
+.choice input:focus-visible + .choice-card {outline:3px solid #635bff55;outline-offset:3px}
+.plan-price {font-size:29px;font-weight:800;margin:10px 0}
+.plan-price small {font-size:12px;color:var(--muted);font-weight:400}
+.note {font-size:12px;color:var(--muted);line-height:1.6}
+.save {
+  font-size:11px;color:#16865c;background:#e6f8ef;
+  padding:5px 8px;border-radius:20px;display:inline-block
+}
+.trial-note {
+  background:#f4f3ff;border:1px solid #e2dfff;color:#4e46b7;
+  border-radius:11px;padding:13px;font-size:13px;line-height:1.6;margin-top:15px
+}
+.divider {height:1px;background:var(--border);margin:25px 0}
+.method-card {display:flex;align-items:center;gap:12px;min-height:65px;font-weight:bold}
+.method-icon {font-size:22px;background:#f0f2f7;border-radius:9px;padding:9px}
+.payment-box {background:#fcfcfe;border:1px solid var(--border);padding:18px;border-radius:14px}
+.provider-card {display:flex;align-items:center;gap:12px;min-height:76px}
+.provider-logo {height:40px;min-width:65px;display:flex;align-items:center;justify-content:center}
+.orange-mark {color:#ff7900;font-size:18px;font-weight:900;letter-spacing:-1px}
+.mtn-mark {background:#ffcc00;color:#111;font-weight:900;font-size:15px;border-radius:50% 50% 45% 45%;padding:8px 10px}
+.provider-title {font-size:13px;font-weight:bold}
+.provider-sub {font-size:11px;color:var(--muted);margin-top:4px}
+.field {margin-bottom:16px}
+.field label {display:block;font-size:13px;font-weight:bold;margin-bottom:8px}
+.field input {
+  width:100%;padding:14px;border:1px solid #dce2ed;
+  border-radius:10px;outline:none;background:white
+}
+.field input:focus {border-color:var(--primary);box-shadow:0 0 0 3px #635bff15}
+.phone-wrap {display:flex;border:1px solid #dce2ed;border-radius:10px;overflow:hidden}
+.prefix {padding:14px;background:#f4f6fa;border-right:1px solid var(--border);font-weight:bold}
+.phone-wrap input {border:0;border-radius:0;min-width:0}
+.phone-wrap input:focus {box-shadow:none}
+.gateway-notice {
+  background:#fff8e7;border:1px solid #f2dfad;color:#78520a;
+  border-radius:12px;padding:16px;font-size:13px;line-height:1.6
+}
+.gateway-notice strong {display:block;margin-bottom:5px}
+.card-preview {border:1px solid #e3e7f0;border-radius:15px;overflow:hidden;background:#fff}
+.card-preview-head {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:16px;background:#f8f9fc;border-bottom:1px solid var(--border)
+}
+.card-preview-head strong {font-size:14px}
+.hosted-badge {color:#16865c;background:#e6f8ef;padding:6px 9px;border-radius:20px;font-size:11px;font-weight:bold;white-space:nowrap}
+.card-preview-body {padding:18px}
+.card-brands {display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 17px}
+.card-brand {border:1px solid #e1e5ed;background:#fff;border-radius:7px;padding:7px 11px;font-size:12px;font-weight:800;color:#46516a}
+.hosted-steps {display:grid;gap:12px;margin:17px 0}
+.hosted-step {display:flex;gap:11px;align-items:flex-start;font-size:13px;line-height:1.5}
+.step-number {
+  width:25px;height:25px;flex:0 0 25px;border-radius:50%;
+  background:#f0efff;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:12px
+}
+.card-security {border-top:1px solid var(--border);padding-top:14px;margin-top:15px;font-size:12px;color:var(--muted);line-height:1.6}
+.pay-area {margin-top:25px}
+.pay-button {
+  width:100%;padding:17px;border:0;border-radius:12px;
+  background:var(--primary);color:white;font-weight:800;cursor:pointer;transition:.2s
+}
+.pay-button:hover:not(:disabled) {background:var(--primary-dark);transform:translateY(-1px)}
+.pay-button:disabled {opacity:.45;cursor:not-allowed}
+.pay-caption {text-align:center;font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+.summary-line {display:flex;justify-content:space-between;gap:15px;margin:17px 0;font-size:14px}
+.summary-line span {color:var(--muted)}
+.summary-line strong {text-align:right;overflow-wrap:anywhere}
+.total {border-top:1px solid var(--border);padding-top:18px;margin-top:20px}
+.total strong {font-size:27px}
+.result {display:none;padding:18px;border-radius:12px;margin-top:18px;line-height:1.6;font-size:14px}
+.result.show {display:block}
+.result.info {background:#f0f4ff;border:1px solid #d5e0ff;color:#27427d}
+.result.warning {background:#fff8e7;border:1px solid #f2dfad;color:#78520a}
+.result.error {background:#fff0f0;border:1px solid #f2caca;color:#8a2525}
+.terms {display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.6;color:var(--muted);margin-top:20px}
+.terms input {margin-top:3px}
+.footer {text-align:center;padding:35px;color:var(--muted);font-size:12px}
+.back-dashboard {
+  display:inline-flex;align-items:center;gap:8px;color:#635bff;
+  text-decoration:none;font-weight:700;margin-bottom:20px
+}
+[hidden] {display:none!important}
+@media(max-width:780px) {
+  .layout {grid-template-columns:1fr}
+  .brand img {width:165px;height:60px}
+  .container {margin:25px auto}
+}
+@media(max-width:500px) {
+  .panel {padding:18px}
+  .plans,.methods,.providers {grid-template-columns:1fr}
+  .heading h1 {font-size:26px}
+  .secure {font-size:11px}
+  .topbar {padding:12px 4%}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="klubo.jpg" alt="Klubo Online Logo">
+  </div>
+  <div class="secure">🔒 Secure Checkout</div>
+</header>
+
+<main class="container">
+
+<a href="dashboard.html" class="back-dashboard">← Back to Dashboard</a>
+
+<div class="heading">
+  <h1>Choose your subscription</h1>
+  <p>Activate your seller subscription and grow your business with Klubo Online.</p>
+</div>
+
+<div class="layout">
+
+<section class="panel">
+
+<h2>1. Select your plan</h2>
+<p class="sub">Choose your preferred billing cycle.</p>
+
+<div class="plans">
+
+<label class="choice">
+<input type="radio" name="plan" value="monthly" checked>
+<span class="choice-card">
+<strong>Monthly Plan</strong>
+<div class="plan-price">$15 <small>USD / month</small></div>
+<p class="note">Flexible monthly billing</p>
+</span>
+</label>
+
+<label class="choice">
+<input type="radio" name="plan" value="yearly">
+<span class="choice-card">
+<span class="save">SAVE $105</span>
+<strong style="display:block;margin-top:10px">Yearly Plan</strong>
+<div class="plan-price">$75 <small>USD / year</small></div>
+<p class="note">Best value for your shop</p>
+</span>
+</label>
+
+</div>
+
+<div class="trial-note">
+<strong>New seller?</strong><br>
+Eligible first-time sellers may receive a 30-day free trial followed by a 3-day grace period. Trial eligibility and activation must be verified by Klubo Online before payment.
+</div>
+
+<div class="divider"></div>
+
+<h2>2. Payment method</h2>
+
+<div class="methods">
+
+<label class="choice">
+<input type="radio" name="method" value="card">
+<span class="choice-card method-card">
+<span class="method-icon">💳</span>
+Credit / Debit Card
+</span>
+</label>
+
+<label class="choice">
+<input type="radio" name="method" value="mobile" checked>
+<span class="choice-card method-card">
+<span class="method-icon">📱</span>
+Mobile Money
+</span>
+</label>
+
+</div>
+
+<div class="divider"></div>
+
+<div id="mobileSection">
+
+<div class="payment-box">
+
+<h2>Choose Mobile Money</h2>
+
+<div class="providers">
+
+<label class="choice">
+<input type="radio" name="provider" value="orange">
+<span class="choice-card provider-card">
+<span class="provider-logo"><span class="orange-mark">orange</span></span>
+<span>
+<span class="provider-title">Orange Money</span>
+<span class="provider-sub">Mobile wallet</span>
+</span>
+</span>
+</label>
+
+<label class="choice">
+<input type="radio" name="provider" value="lonestar">
+<span class="choice-card provider-card">
+<span class="provider-logo"><span class="mtn-mark">MTN</span></span>
+<span>
+<span class="provider-title">Lonestar Cell MTN</span>
+<span class="provider-sub">Mobile Money</span>
+</span>
+</span>
+</label>
+
+</div>
+
+<div id="phoneSection" hidden>
+
+<div class="field" style="margin-top:20px">
+<label for="phone">Mobile Money number</label>
+<div class="phone-wrap">
+<span class="prefix">+231</span>
+<input id="phone" type="tel" inputmode="numeric"
+autocomplete="tel-national" maxlength="9"
+placeholder="Enter mobile number">
+</div>
+<p class="note" style="margin-top:8px">
+Enter the 9 digits after Liberia's country code. Use the number registered to your wallet.
+</p>
+</div>
+
+<div class="field" style="margin-top:16px">
+<label for="transactionReference">Mobile Money transaction reference</label>
+<input id="transactionReference" type="text" maxlength="100"
+autocomplete="off" placeholder="Enter the transaction ID from your payment receipt">
+<p class="note" style="margin-top:8px">
+First complete the transfer using the official Klubo Online payment instructions supplied by the administrator. Enter the exact transaction reference here. Your submission will remain pending until verified.
+</p>
+</div>
+
+</div>
+</div>
+</div>
+
+<div id="cardSection" hidden>
+<div class="card-preview">
+  <div class="card-preview-head">
+    <strong>Secure card checkout</strong>
+    <span class="hosted-badge">🔒 Hosted payment</span>
+  </div>
+  <div class="card-preview-body">
+    <p style="font-size:14px;line-height:1.6">
+      Pay your Klubo Online subscription with a supported credit or debit card.
+      When the payment provider is connected, you will continue to its secure
+      hosted page to enter your card details.
+    </p>
+
+    <div class="card-brands">
+      <span class="card-brand">VISA</span>
+      <span class="card-brand">Mastercard</span>
+      <span class="card-brand">Other supported cards</span>
+    </div>
+
+    <div class="hosted-steps">
+      <div class="hosted-step"><span class="step-number">1</span><span><strong>Review your total</strong><br>The selected plan amount remains fixed.</span></div>
+      <div class="hosted-step"><span class="step-number">2</span><span><strong>Enter card details securely</strong><br>The provider's hosted checkout—not this page—will collect card details.</span></div>
+      <div class="hosted-step"><span class="step-number">3</span><span><strong>Return to Klubo Online</strong><br>Your subscription will activate only after server-side payment verification.</span></div>
+    </div>
+
+    <div class="gateway-notice">
+      <strong>Provider integration pending</strong>
+      This is a prepared checkout interface, not a live payment form.
+      It does not request or store card number, expiry date, or CVV.
+      No payment request is sent and no money is collected at this stage.
+    </div>
+
+    <div class="card-security">
+      <strong>Security:</strong> card information will be handled by the approved
+      payment provider's hosted page, not stored in Klubo Online's website or database.
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="terms">
+<input type="checkbox" id="terms">
+<label for="terms">
+I agree to Klubo Online's subscription terms and understand that the displayed amount is the selected billing price.
+</label>
+</div>
+
+<div class="pay-area">
+<button class="pay-button" id="payButton" disabled>
+Continue — $15 USD
+</button>
+<p class="pay-caption">
+Mobile Money submissions require a transaction reference and remain pending for manual verification. Card checkout is unavailable until a secure hosted provider is connected.
+</p>
+</div>
+
+<div class="result" id="result" role="status" aria-live="polite"></div>
+
+</section>
+
+<aside class="panel">
+
+<h2>Order Summary</h2>
+
+<div class="summary-line">
+<span>Subscription</span>
+<strong id="sumPlan">Monthly Plan</strong>
+</div>
+
+<div class="summary-line">
+<span>Billing cycle</span>
+<strong id="sumCycle">Monthly</strong>
+</div>
+
+<div class="summary-line">
+<span>Payment method</span>
+<strong id="sumMethod">Mobile Money</strong>
+</div>
+
+<div class="summary-line">
+<span>Provider</span>
+<strong id="sumProvider">Not selected</strong>
+</div>
+
+<div class="total">
+<div class="summary-line">
+<span>Total</span>
+<strong id="sumAmount">$15 USD</strong>
+</div>
+</div>
+
+<div class="divider"></div>
+
+<p class="note">
+Your subscription gives you access to Klubo Online seller features. Shop activation and renewal are based on verified payment status.
+</p>
+
+<div class="divider"></div>
+
+<p class="note">
+<strong>Payment security</strong><br>
+Payment confirmation will be verified by Klubo Online's backend. A browser message alone cannot activate a subscription.
+</p>
+
+</aside>
+
+</div>
+</main>
+
+<footer class="footer">
+© 2026 Klubo Online. All rights reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1cQH2bCW3YdS-fIksacosA_sm-U-v3e";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const PRICES = Object.freeze({ monthly:15, yearly:75 });
+const $ = id => document.getElementById(id);
+
+const selectedPlan = () =>
+  document.querySelector('[name="plan"]:checked')?.value || "monthly";
+
+const selectedMethod = () =>
+  document.querySelector('[name="method"]:checked')?.value || "mobile";
+
+const selectedProvider = () =>
+  document.querySelector('[name="provider"]:checked')?.value || "";
+
+const amount = () => PRICES[selectedPlan()];
+
+let currentUser = null;
+
+function validPhone() {
+  return /^\d{9}$/.test($("phone").value.trim());
+}
+
+function isReady() {
+  if (!$("terms").checked) return false;
+  if (selectedMethod() === "card") return false;
+
+  return !!selectedProvider()
+    && validPhone()
+    && $("transactionReference").value.trim().length >= 4;
+}
+
+function updateSummary() {
+  const plan = selectedPlan();
+  const method = selectedMethod();
+  const provider = selectedProvider();
+
+  $("sumPlan").textContent =
+    plan === "monthly" ? "Monthly Plan" : "Yearly Plan";
+
+  $("sumCycle").textContent =
+    plan === "monthly" ? "Monthly" : "Yearly";
+
+  $("sumMethod").textContent =
+    method === "card" ? "Credit / Debit Card" : "Mobile Money";
+
+  $("sumProvider").textContent =
+    provider === "orange" ? "Orange Money" :
+    provider === "lonestar" ? "Lonestar Cell MTN" :
+    method === "card" ? "Hosted checkout not connected" :
+    "Not selected";
+
+  $("sumAmount").textContent = "$" + amount() + " USD";
+
+  $("payButton").textContent =
+    method === "card"
+      ? "Card Checkout Not Available"
+      : "Submit $" + amount() + " USD for Verification";
+}
+
+function updateSections() {
+  const method = selectedMethod();
+
+  $("mobileSection").hidden = method !== "mobile";
+  $("cardSection").hidden = method !== "card";
+
+  $("phoneSection").hidden =
+    method !== "mobile" || !selectedProvider();
+
+  $("payButton").disabled = !isReady();
+
+  updateSummary();
+}
+
+function showResult(message, type) {
+  const el = $("result");
+  el.className = "result show " + type;
+  el.textContent = message;
+}
+
+function clearResult() {
+  $("result").className = "result";
+  $("result").textContent = "";
+}
+
+async function initializeCheckout() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    showResult(
+      "Please log in to your seller account before submitting a subscription payment.",
+      "error"
+    );
+
+    $("payButton").disabled = true;
+
+    setTimeout(() => {
+      window.location.href = "login.html?redirect=subscription-checkout.html";
+    }, 1600);
+
+    return;
+  }
+
+  currentUser = data.session.user;
+
+  const { data: pending, error: pendingError } =
+    await db.from("subscription_payment_submissions")
+      .select("id,status")
+      .eq("seller_id", currentUser.id)
+      .eq("status", "pending")
+      .limit(1);
+
+  if (pendingError) {
+    console.error(pendingError);
+    showResult(
+      "We could not check your existing payment request. Please refresh and try again.",
+      "error"
+    );
+    return;
+  }
+
+  if (pending?.length) {
+    showResult(
+      "You already have a payment awaiting verification. Check your Subscription page for updates before submitting another request.",
+      "warning"
+    );
+    $("payButton").disabled = true;
+  }
+}
+
+async function submitPayment() {
+  clearResult();
+
+  if (!currentUser) {
+    showResult("Please log in before continuing.", "error");
+    return;
+  }
+
+  if (selectedMethod() === "card") {
+    showResult(
+      "Secure card checkout is not connected yet. No card details were collected and no payment was made.",
+      "warning"
+    );
+    return;
+  }
+
+  if (!isReady()) {
+    showResult(
+      "Select a Mobile Money provider, enter your 9-digit wallet number and transaction reference, and accept the terms.",
+      "error"
+    );
+    return;
+  }
+
+  const button = $("payButton");
+  button.disabled = true;
+  button.textContent = "Submitting for verification...";
+
+  try {
+    const plan = selectedPlan();
+
+    const provider =
+      selectedProvider() === "orange"
+        ? "Orange Money"
+        : "Lonestar Cell MTN";
+
+    const { data: existing, error: checkError } =
+      await db.from("subscription_payment_submissions")
+        .select("id")
+        .eq("seller_id", currentUser.id)
+        .eq("status", "pending")
+        .limit(1);
+
+    if (checkError) throw checkError;
+
+    if (existing?.length) {
+      throw new Error(
+        "A payment is already awaiting verification. Please check your Subscription page."
+      );
+    }
+
+    const payload = {
+      seller_id: currentUser.id,
+      subscription_plan: plan,
+      amount_usd: amount(),
+      payment_method: "mobile_money",
+      provider_name: provider,
+      transaction_reference: $("transactionReference").value.trim(),
+      payer_phone: "+231" + $("phone").value.trim(),
+      status: "pending"
+    };
+
+    const { error } =
+      await db.from("subscription_payment_submissions").insert(payload);
+
+    if (error) throw error;
+
+    showResult(
+      "Your payment submission has been received and is awaiting administrator verification. Your subscription will not activate until the payment is approved. You can track it on your Subscription page.",
+      "info"
+    );
+
+    button.textContent = "Submission Received";
+    button.disabled = true;
+
+  } catch (error) {
+    console.error("Subscription payment submission:", error);
+
+    showResult(
+      error.message || "Payment submission failed. Please try again.",
+      "error"
+    );
+
+    button.textContent =
+      "Submit $" + amount() + " USD for Verification";
+
+    button.disabled = !isReady();
+  }
+}
+
+document.querySelectorAll('[name="plan"],[name="method"]')
+  .forEach(el => {
+    el.addEventListener("change", () => {
+      clearResult();
+      updateSections();
+    });
+  });
+
+document.querySelectorAll('[name="provider"]')
+  .forEach(el => {
+    el.addEventListener("change", () => {
+      clearResult();
+
+      $("phone").placeholder =
+        selectedProvider() === "orange"
+          ? "Orange Money number"
+          : "Lonestar MTN number";
+
+      updateSections();
+    });
+  });
+
+["phone", "transactionReference"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    if (id === "phone") {
+      $(id).value = $(id).value.replace(/\D/g, "").slice(0, 9);
+    }
+
+    clearResult();
+    updateSections();
+  });
+});
+
+$("terms").addEventListener("change", updateSections);
+$("payButton").addEventListener("click", submitPayment);
+
+updateSections();
+initializeCheckout();
+</script>
+
+</body>
+</html>

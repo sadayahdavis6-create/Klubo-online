@@ -1,0 +1,1095 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#087f5b">
+    <meta name="description" content="Shop products from Liberian sellers on Klubo Online. Discover local products and place your order directly with sellers.">
+
+    <title>Seller Shop | Klubo Online</title>
+
+    <style>
+        :root {
+            --primary: #087f5b;
+            --primary-dark: #056647;
+            --primary-light: #e7f7ef;
+            --primary-soft: #f1faf5;
+            --background: #f6f8fa;
+            --surface: #ffffff;
+            --text: #15251f;
+            --muted: #718096;
+            --border: #e5ebe7;
+            --shadow-sm: 0 3px 12px rgba(15,40,30,.04);
+            --shadow-md: 0 12px 32px rgba(15,40,30,.08);
+            --shadow-lg: 0 20px 50px rgba(15,40,30,.12);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter,-apple-system,BlinkMacSystemFont,
+                "Segoe UI",Arial,Helvetica,sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button,input,select,textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+        /* HEADER */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255,255,255,.96);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-container {
+            max-width: 1320px;
+            margin: auto;
+            min-height: 76px;
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            font-size: 24px;
+            font-weight: 850;
+            letter-spacing: -1px;
+            color: var(--primary);
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg,var(--primary),var(--primary-dark));
+            color: white;
+            font-size: 21px;
+            font-weight: 900;
+            box-shadow: 0 6px 15px rgba(8,127,91,.2);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .marketplace-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 17px;
+            border-radius: 11px;
+            background: #f0f5f2;
+            color: #24382e;
+            font-size: 14px;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .marketplace-link:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        /* PAGE */
+
+        main {
+            width: 100%;
+            max-width: 1320px;
+            margin: auto;
+            padding: 35px 28px 80px;
+        }
+
+        /* SELLER HERO */
+
+        .shop-header {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 90% 10%,rgba(255,255,255,.15),transparent 35%),
+                linear-gradient(120deg,#087f5b 0%,#066c4c 55%,#034d38 100%);
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 48px;
+            margin-bottom: 45px;
+            box-shadow: 0 18px 40px rgba(5,102,71,.16);
+        }
+
+        .shop-header::before {
+            content: "";
+            position: absolute;
+            width: 330px;
+            height: 330px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            right: -90px;
+            top: -160px;
+        }
+
+        .shop-header::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 45px solid rgba(255,255,255,.05);
+            border-radius: 50%;
+            right: 100px;
+            bottom: -170px;
+        }
+
+        .shop-hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 760px;
+        }
+
+        .shop-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 50px;
+            background: rgba(255,255,255,.13);
+            border: 1px solid rgba(255,255,255,.16);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .shop-label::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #8ff0b7;
+        }
+
+        .shop-header h1 {
+            margin: 0;
+            font-size: clamp(30px,5vw,48px);
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            font-weight: 850;
+            overflow-wrap: anywhere;
+        }
+
+        .shop-header p {
+            color: rgba(255,255,255,.86);
+            font-size: 16px;
+            margin: 14px 0 0;
+            max-width: 620px;
+        }
+
+        #shopLocation {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        #shopLocation::before {
+            content: "⌖";
+            font-size: 18px;
+        }
+
+        /* PRODUCTS */
+
+        .products-section {
+            margin-top: 10px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 29px;
+            font-weight: 850;
+            letter-spacing: -.8px;
+        }
+
+        .section-heading p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .section-heading-left {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-caption {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 850;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        /* SEARCH AND FILTER TOOLBAR */
+
+        .shop-toolbar {
+            display: grid;
+            grid-template-columns: minmax(220px,1.6fr) minmax(150px,1fr) minmax(170px,1fr);
+            gap: 14px;
+            margin: 22px 0 16px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0 14px;
+            min-width: 0;
+            transition: .2s ease;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(8,127,91,.08);
+        }
+
+        .search-icon {
+            font-size: 23px;
+            color: #718096;
+        }
+
+        .search-box input {
+            width: 100%;
+            min-width: 0;
+            border: none;
+            outline: none;
+            box-shadow: none;
+            background: transparent;
+            padding: 14px 0;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            border: none;
+            box-shadow: none;
+        }
+
+        .shop-toolbar select {
+            width: 100%;
+            min-width: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 13px;
+            color: #24382e;
+            font-size: 14px;
+            outline: none;
+            transition: .2s ease;
+        }
+
+        .shop-toolbar select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(8,127,91,.08);
+        }
+
+        .product-count {
+            display: inline-flex;
+            align-items: center;
+            background: #e8f7f0;
+            color: #087f5b;
+            border-radius: 30px;
+            padding: 8px 14px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        /* PRODUCT GRID */
+
+        #shopProducts {
+            display: grid;
+            grid-template-columns: repeat(4,minmax(0,1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            min-width: 0;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: transform .25s ease,box-shadow .25s ease,border-color .25s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            border-color: #cce8da;
+            box-shadow: var(--shadow-md);
+        }
+
+        .product-card img {
+            display: block;
+            width: 100%;
+            height: 245px;
+            object-fit: cover;
+            background: #edf2ef;
+            transition: transform .35s ease;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.035);
+        }
+
+        .product-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .product-info h3 {
+            margin: 0 0 9px;
+            font-size: 17px;
+            line-height: 1.45;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .price {
+            color: var(--primary);
+            font-size: 23px;
+            font-weight: 850;
+            letter-spacing: -.5px;
+            margin: 5px 0 9px;
+        }
+
+        .stock {
+            color: #66756e;
+            font-size: 12px;
+            margin: 0 0 12px;
+        }
+
+        .product-category {
+            display: inline-block;
+            width: fit-content;
+            color: #087f5b;
+            background: #e8f7f0;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 8px 0;
+        }
+
+        .product-description {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0 0 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .product-info button {
+            width: 100%;
+            margin-top: auto;
+        }
+
+        /* BUTTONS */
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            background: linear-gradient(135deg,var(--primary),var(--primary-dark));
+            color: white;
+            padding: 14px 18px;
+            font-weight: 800;
+            font-size: 14px;
+            box-shadow: 0 5px 12px rgba(8,127,91,.12);
+            transition: transform .2s ease,box-shadow .2s ease,background .2s ease;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(8,127,91,.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #a8b5af;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid rgba(8,127,91,.3);
+            outline-offset: 3px;
+        }
+
+        /* EMPTY STATES */
+
+        .empty-message {
+            grid-column: 1/-1;
+            padding: 50px 25px;
+            text-align: center;
+            background: white;
+            border: 1px dashed #cbd8d0;
+            border-radius: 18px;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        /* ORDER PANEL */
+
+        .order-panel {
+            display: none;
+            max-width: 760px;
+            margin: 65px auto 0;
+            padding: 38px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .order-panel.show {
+            display: block;
+            animation: fadeIn .3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .order-panel h2 {
+            margin: 0 0 10px;
+            font-size: 28px;
+            letter-spacing: -.7px;
+            font-weight: 850;
+        }
+
+        .order-intro {
+            margin: 0 0 25px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        #selectedProduct {
+            margin: 0 0 25px;
+            padding: 18px;
+            border: 1px solid #d9eee2;
+            border-radius: 13px;
+            background: linear-gradient(135deg,#f0faf4,#e5f6ec);
+            color: var(--primary-dark);
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            color: #293b32;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        input,select,textarea {
+            display: block;
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dce5df;
+            border-radius: 11px;
+            background: #fff;
+            color: var(--text);
+            outline: none;
+            transition: border-color .2s ease,box-shadow .2s ease;
+        }
+
+        input::placeholder {
+            color: #a0aaa4;
+        }
+
+        input:focus,select:focus,textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(8,127,91,.09);
+        }
+
+        #sizeBox {
+            margin-top: 5px;
+        }
+
+        #orderTotal {
+            margin: 28px 0 15px;
+            padding: 20px;
+            background: var(--primary-soft);
+            border: 1px solid #d8eee1;
+            border-radius: 13px;
+            color: var(--primary-dark);
+            font-size: 18px;
+            font-weight: 850;
+            overflow-wrap: anywhere;
+        }
+
+        #submitOrder {
+            width: 100%;
+            min-height: 54px;
+            font-size: 15px;
+        }
+
+        #orderMessage {
+            margin: 18px 0 0;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #fff;
+            border-top: 1px solid var(--border);
+            padding: 35px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .footer-brand {
+            font-size: 18px;
+            font-weight: 850;
+            letter-spacing: -.5px;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        footer p {
+            margin: 5px 0;
+        }
+
+        .footer-bottom {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #9aa6a0;
+        }
+
+        /* TABLET */
+
+        @media(max-width:1050px) {
+            #shopProducts {
+                grid-template-columns: repeat(3,minmax(0,1fr));
+                gap: 18px;
+            }
+
+            .product-card img {
+                height: 220px;
+            }
+
+            .shop-header {
+                padding: 40px;
+            }
+        }
+
+        /* MOBILE */
+
+        @media(max-width:700px) {
+            .nav-container {
+                min-height: 66px;
+                padding: 12px 17px;
+            }
+
+            .brand {
+                font-size: 21px;
+                gap: 8px;
+            }
+
+            .brand-mark {
+                width: 35px;
+                height: 35px;
+                border-radius: 10px;
+                font-size: 18px;
+            }
+
+            .marketplace-link {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+
+            main {
+                padding: 23px 16px 55px;
+            }
+
+            .shop-header {
+                padding: 30px 24px;
+                margin-bottom: 35px;
+                border-radius: 19px;
+            }
+
+            .shop-header h1 {
+                font-size: 32px;
+                letter-spacing: -1px;
+            }
+
+            .shop-header p {
+                font-size: 14px;
+            }
+
+            .section-heading {
+                margin-bottom: 20px;
+            }
+
+            .section-heading h2 {
+                font-size: 24px;
+            }
+
+            .shop-toolbar {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .search-box {
+                grid-column: 1/-1;
+            }
+
+            .shop-toolbar select {
+                font-size: 13px;
+                padding: 12px 8px;
+            }
+
+            #shopProducts {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                gap: 13px;
+            }
+
+            .product-card {
+                border-radius: 13px;
+            }
+
+            .product-card img {
+                height: 175px;
+            }
+
+            .product-info {
+                padding: 13px;
+            }
+
+            .product-info h3 {
+                font-size: 15px;
+            }
+
+            .price {
+                font-size: 19px;
+            }
+
+            .stock {
+                font-size: 11px;
+            }
+
+            .product-info button {
+                padding: 12px 8px;
+                font-size: 12px;
+                border-radius: 9px;
+            }
+
+            .order-panel {
+                padding: 25px 19px;
+                margin-top: 40px;
+                border-radius: 17px;
+            }
+
+            .order-panel h2 {
+                font-size: 24px;
+            }
+
+            #orderTotal {
+                font-size: 16px;
+                padding: 17px;
+            }
+        }
+
+        /* SMALL PHONES */
+
+        @media(max-width:390px) {
+            .nav-container {
+                padding: 11px 12px;
+            }
+
+            .brand {
+                font-size: 18px;
+            }
+
+            .marketplace-link {
+                font-size: 11px;
+                padding: 9px 10px;
+            }
+
+            main {
+                padding-left: 11px;
+                padding-right: 11px;
+            }
+
+            .shop-header {
+                padding: 24px 18px;
+            }
+
+            .shop-header h1 {
+                font-size: 27px;
+            }
+
+            .shop-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                grid-column: auto;
+            }
+
+            #shopProducts {
+                gap: 10px;
+            }
+
+            .product-card img {
+                height: 145px;
+            }
+
+            .product-info {
+                padding: 10px;
+            }
+
+            .product-info h3 {
+                font-size: 14px;
+            }
+
+            .price {
+                font-size: 17px;
+            }
+
+            .product-info button {
+                font-size: 11px;
+                padding: 11px 5px;
+            }
+
+            .order-panel {
+                padding: 20px 14px;
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="nav-container">
+
+        <a class="brand" href="index.html" aria-label="Klubo Online marketplace">
+            <span class="brand-mark">K</span>
+            <span>Klubo Online</span>
+        </a>
+
+        <div class="nav-right">
+            <a class="marketplace-link" href="index.html">
+                <span aria-hidden="true">←</span>
+                Marketplace
+            </a>
+        </div>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- SELLER PROFILE -->
+
+    <section class="shop-header">
+        <div class="shop-hero-content">
+
+            <span class="shop-label">
+                Seller Storefront
+            </span>
+
+            <h1 id="shopName">
+                Loading shop...
+            </h1>
+
+            <p id="shopLocation">
+                Please wait while we load this seller.
+            </p>
+
+            <p id="shopDescription">
+                Discover products from this seller on Klubo Online.
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- PRODUCTS -->
+
+    <section class="products-section">
+
+        <div class="section-heading">
+            <div class="section-heading-left">
+
+                <span class="section-caption">
+                    Discover
+                </span>
+
+                <h2>Shop Products</h2>
+
+                <p>
+                    Explore products and order directly from this seller.
+                </p>
+
+            </div>
+        </div>
+
+        <!-- SEARCH / CATEGORY / SORT -->
+
+        <div class="shop-toolbar">
+
+            <div class="search-box">
+                <span class="search-icon" aria-hidden="true">⌕</span>
+
+                <input
+                    type="search"
+                    id="shopSearch"
+                    placeholder="Search products..."
+                    aria-label="Search products"
+                >
+            </div>
+
+            <select id="categoryFilter" aria-label="Filter by category">
+                <option value="">All Categories</option>
+            </select>
+
+            <select id="sortProducts" aria-label="Sort products">
+                <option value="newest">Newest Products</option>
+                <option value="name-asc">Name: A to Z</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+            </select>
+
+        </div>
+
+        <div
+            class="product-count"
+            id="productCount"
+            aria-live="polite"
+        >
+            Loading products...
+        </div>
+
+        <div id="shopProducts">
+
+            <div class="empty-message">
+                Loading products...
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ORDER FORM -->
+
+    <section class="order-panel" id="orderPanel">
+
+        <h2>Place Your Order</h2>
+
+        <p class="order-intro">
+            Complete your details below to submit your order
+            directly to this seller.
+        </p>
+
+        <form id="orderForm">
+
+            <input type="hidden" id="orderProductId">
+
+            <p id="selectedProduct"></p>
+
+            <label for="customerName">Full Name</label>
+
+            <input
+                id="customerName"
+                name="customerName"
+                type="text"
+                required
+                minlength="2"
+                maxlength="100"
+                autocomplete="name"
+                placeholder="Enter your full name"
+            >
+
+            <label for="customerPhone">Phone Number</label>
+
+            <input
+                id="customerPhone"
+                name="customerPhone"
+                type="tel"
+                required
+                maxlength="30"
+                autocomplete="tel"
+                placeholder="Enter your phone number"
+            >
+
+            <div id="sizeBox" style="display:none">
+
+                <label for="selectedSize">
+                    Select Product Size
+                </label>
+
+                <select
+                    id="selectedSize"
+                    name="selectedSize"
+                    required
+                >
+                    <option value="">Select a size</option>
+                </select>
+
+            </div>
+
+            <label for="orderQuantity">Quantity</label>
+
+            <input
+                id="orderQuantity"
+                name="quantity"
+                type="number"
+                min="1"
+                max="100"
+                value="1"
+                step="1"
+                required
+            >
+
+            <p id="orderTotal">
+                Estimated total will appear here.
+            </p>
+
+            <button id="submitOrder" type="submit">
+                Submit Order
+            </button>
+
+            <p
+                id="orderMessage"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+        </form>
+
+    </section>
+
+</main>
+
+
+<footer>
+
+    <div class="footer-brand">
+        Klubo Online
+    </div>
+
+    <p>
+        Connecting Liberian sellers with customers.
+    </p>
+
+    <p class="footer-bottom">
+        © <span id="footerYear"></span> Klubo Online.
+        All rights reserved.
+    </p>
+
+</footer>
+
+
+<script>
+    document.getElementById("footerYear").textContent =
+        new Date().getFullYear();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="shop.js"></script>
+
+</body>
+</html>

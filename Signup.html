@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087f5b">
+<title>Create Seller Account | Klubo Online</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: #f3f6fb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px 15px;
+}
+
+.container {
+  width: 100%;
+  max-width: 480px;
+  background: white;
+  padding: 35px 28px;
+  border-radius: 16px;
+  box-shadow: 0 8px 35px rgba(0,0,0,.08);
+}
+
+.logo {
+  text-align: center;
+  font-size: 27px;
+  font-weight: 800;
+  color: #087f5b;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+h2 {
+  text-align: center;
+  color: #172b4d;
+  font-size: 23px;
+  margin-bottom: 22px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  margin-bottom: 7px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d8dee8;
+  border-radius: 9px;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #087f5b;
+  box-shadow: 0 0 0 3px rgba(8,127,91,.1);
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  background: #087f5b;
+  border: none;
+  border-radius: 9px;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 5px;
+}
+
+button:hover {
+  background: #056647;
+}
+
+button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.message {
+  display: none;
+  padding: 13px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.success,
+.error,
+.info {
+  display: block;
+}
+
+.success {
+  background: #e8f7ee;
+  color: #176b39;
+}
+
+.error {
+  background: #fff0f0;
+  color: #b42318;
+}
+
+.info {
+  background: #eaf3ff;
+  color: #17508a;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.account-links {
+  text-align: center;
+  margin-top: 22px;
+  font-size: 14px;
+  color: #718096;
+  line-height: 2;
+}
+
+a {
+  color: #087f5b;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+@media(max-width:400px) {
+  .container {
+    padding: 28px 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">Klubo Online</div>
+
+  <p class="subtitle">
+    Create your seller account and start building your online business.
+  </p>
+
+  <h2 id="pageHeading">Create Seller Account</h2>
+
+  <div id="message" class="message" role="status" aria-live="polite"></div>
+
+  <form id="signupForm">
+
+    <div class="field">
+      <label for="fullName">Full Name</label>
+      <input type="text" id="fullName" autocomplete="name" required>
+    </div>
+
+    <div class="field">
+      <label for="phone">Phone Number</label>
+      <input type="tel" id="phone" autocomplete="tel" required>
+    </div>
+
+    <div class="field">
+      <label for="shopName">Shop Name</label>
+      <input type="text" id="shopName" required>
+    </div>
+
+    <div class="field">
+      <label for="location">Business Location</label>
+      <input type="text" id="location"
+             placeholder="Community, city or county" required>
+    </div>
+
+    <div class="field">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" autocomplete="email" required>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password"
+             minlength="8" autocomplete="new-password" required>
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">Confirm Password</label>
+      <input type="password" id="confirmPassword"
+             minlength="8" autocomplete="new-password" required>
+    </div>
+
+    <button type="submit" id="signupButton">
+      Create My Seller Account
+    </button>
+
+  </form>
+
+  <div class="account-links">
+    Already have a seller account?<br>
+    <a href="login.html">Log In</a>
+    <br><br>
+    <a href="index.html">← Back to Klubo Online</a>
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://jvvikokdhjzhqvjvppig.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false
+    }
+  }
+);
+
+const signupForm = document.getElementById("signupForm");
+const signupButton = document.getElementById("signupButton");
+const messageBox = document.getElementById("message");
+const pageHeading = document.getElementById("pageHeading");
+
+let completingProfile = false;
+
+function showMessage(message, type = "info") {
+  messageBox.textContent = message;
+  messageBox.className = "message " + type;
+}
+
+function setLoading(loading, text) {
+  signupButton.disabled = loading;
+  signupButton.textContent = loading
+    ? (text || "Please wait...")
+    : "Create My Seller Account";
+}
+
+function getSignupRedirectURL() {
+  return window.location.origin + window.location.pathname;
+}
+
+function createShopSlug(shopName) {
+  const base = shopName
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  const suffix = Math.random().toString(36).substring(2, 8);
+
+  return (base || "shop") + "-" + suffix;
+}
+
+function getUserProfile(user) {
+  const metadata = user.user_metadata || {};
+
+  return {
+    id: user.id,
+
+    // Database trigger expects "name".
+    name: metadata.name || metadata.full_name,
+
+    phone: metadata.phone,
+    shop_name: metadata.shop_name,
+    shop_slug: metadata.shop_slug,
+    location: metadata.location
+  };
+}
+
+async function redirectToDashboard(message) {
+  showMessage(message, "success");
+
+  signupForm.classList.add("hidden");
+  pageHeading.textContent = "Seller Account Ready";
+
+  setTimeout(() => {
+    window.location.replace("dashboard.html");
+  }, 1200);
+}
+
+// Ensure the seller profile exists.
+// New registrations normally have already been inserted by
+// the auth.users trigger in Supabase.
+async function completeSellerProfile(user) {
+  if (completingProfile) return;
+
+  completingProfile = true;
+
+  signupForm.classList.add("hidden");
+  pageHeading.textContent = "Completing Your Seller Account";
+  setLoading(true, "Setting Up Your Shop...");
+
+  try {
+    const profile = getUserProfile(user);
+
+    if (
+      !profile.name ||
+      !profile.phone ||
+      !profile.shop_name ||
+      !profile.location
+    ) {
+      throw new Error(
+        "Your registration details are incomplete. Please contact support."
+      );
+    }
+
+    // First check whether the database trigger already created it.
+    const { data: existingSeller, error: lookupError } = await db
+      .from("sellers")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (lookupError) throw lookupError;
+
+    if (existingSeller) {
+      await redirectToDashboard(
+        "Your seller profile is ready. Redirecting to your dashboard..."
+      );
+      return;
+    }
+
+    // Fallback for an authenticated account that has no seller row.
+    // This is not used when the auth trigger has already created it.
+    const { error: insertError } = await db
+      .from("sellers")
+      .insert({
+        id: user.id,
+        name: profile.name,
+        phone: profile.phone,
+        shop_name: profile.shop_name,
+        shop_slug: profile.shop_slug || createShopSlug(profile.shop_name),
+        location: profile.location
+      });
+
+    if (insertError) {
+      // Verify whether another process created the profile meanwhile.
+      const { data: verifySeller, error: verifyError } = await db
+        .from("sellers")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (verifyError) throw verifyError;
+      if (!verifySeller) throw insertError;
+    }
+
+    await redirectToDashboard(
+      "Your seller account is ready! Redirecting to your dashboard..."
+    );
+
+  } catch (error) {
+    console.error("Seller profile completion error:", error);
+
+    signupForm.classList.remove("hidden");
+    pageHeading.textContent = "Finish Setting Up Your Account";
+
+    showMessage(
+      "Your authentication account exists, but your seller profile could not be completed. " +
+      (error.message || "Please try again or contact support."),
+      "error"
+    );
+
+  } finally {
+    setLoading(false);
+    completingProfile = false;
+  }
+}
+
+// Registration
+signupForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  messageBox.className = "message";
+  messageBox.textContent = "";
+
+  const fullName = document.getElementById("fullName").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const shopName = document.getElementById("shopName").value.trim();
+  const location = document.getElementById("location").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password.length < 8) {
+    showMessage("Password must contain at least 8 characters.", "error");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("Your passwords do not match.", "error");
+    return;
+  }
+
+  const shopSlug = createShopSlug(shopName);
+
+  setLoading(true, "Creating Your Account...");
+
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: getSignupRedirectURL(),
+
+        // IMPORTANT:
+        // handle_new_seller() reads metadata.name.
+        // Include shop_slug because the trigger expects it too.
+        data: {
+          name: fullName,
+          full_name: fullName,
+          phone: phone,
+          shop_name: shopName,
+          shop_slug: shopSlug,
+          location: location
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("Supabase did not return a user.");
+    }
+
+    // If Supabase immediately returns a session, check profile.
+    if (data.session) {
+      await completeSellerProfile(data.user);
+      return;
+    }
+
+    // Email confirmation is required.
+    signupForm.classList.add("hidden");
+    pageHeading.textContent = "Confirm Your Email";
+
+    showMessage(
+      "Registration has started. Please open the confirmation email sent to " +
+      email +
+      ". After confirming, you will return here and your seller profile will be checked.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Signup error:", error);
+
+    signupForm.classList.remove("hidden");
+
+    showMessage(
+      error.message || "Unable to create your account. Please try again.",
+      "error"
+    );
+
+  } finally {
+    setLoading(false);
+  }
+});
+
+// Handle Supabase email confirmation callback and existing sessions.
+async function initializeSignupPage() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+
+  // PKCE email confirmation callback
+  if (code) {
+    signupForm.classList.add("hidden");
+    pageHeading.textContent = "Verifying Your Email";
+    setLoading(true, "Verifying...");
+
+    try {
+      const { data, error } = await db.auth.exchangeCodeForSession(code);
+
+      if (error) throw error;
+
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+
+      if (!data.user) {
+        throw new Error("Confirmation succeeded, but user information was unavailable.");
+      }
+
+      await completeSellerProfile(data.user);
+      return;
+
+    } catch (error) {
+      console.error("Email confirmation error:", error);
+
+      signupForm.classList.remove("hidden");
+      pageHeading.textContent = "Create Seller Account";
+
+      showMessage(
+        "We could not complete confirmation from this link. It may have expired or already been used. Please try logging in or request a new confirmation email.",
+        "error"
+      );
+
+      setLoading(false);
+      return;
+    }
+  }
+
+  // Existing authenticated session
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    console.error("Session lookup error:", error);
+    showMessage("Unable to check your session. Please refresh the page.", "error");
+    return;
+  }
+
+  if (data.session && data.session.user) {
+    const user = data.session.user;
+
+    const { data: seller, error: sellerError } = await db
+      .from("sellers")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (sellerError) {
+      console.error("Seller lookup error:", sellerError);
+      showMessage("Could not verify your seller profile. Please try again.", "error");
+      return;
+    }
+
+    if (seller) {
+      await redirectToDashboard(
+        "Your seller account is already active. Redirecting..."
+      );
+      return;
+    }
+
+    if (user.email_confirmed_at) {
+      await completeSellerProfile(user);
+    }
+  }
+}
+
+initializeSignupPage();
+</script>
+
+</body>
+</html>
