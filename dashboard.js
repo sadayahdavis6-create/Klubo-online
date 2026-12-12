@@ -1463,11 +1463,11 @@ function renderPaymentSubmissionStatus() {
     const status = latestPaymentSubmission.status;
 
     if (status === "pending") {
-        element.textContent = "Payment submitted. Awaiting administrator verification.";
+        element.textContent = "Payment request started. Awaiting provider confirmation.";
     } else if (status === "approved") {
-        element.textContent = "Payment approved.";
+        element.textContent = "Payment confirmed.";
     } else if (status === "rejected") {
-        element.textContent = "Payment rejected. Please review and submit again.";
+        element.textContent = "Payment was not completed. Please review the status before trying again.";
     } else {
         element.textContent = status || "Unknown";
     }
@@ -1478,113 +1478,13 @@ function renderPaymentSubmissionStatus() {
 }
 
 
-/* 33. SUBMIT SUBSCRIPTION PAYMENT */
+/* 33. SUBSCRIPTION PAYMENT STATUS
 
-async function submitSubscriptionPayment(event) {
-    event.preventDefault();
-
-    if (!currentUser) {
-        showMessage("Please log in before submitting payment.");
-        return;
-    }
-
-    const button = $("submitSubscriptionPayment");
-    const messageElement = $("subscriptionPaymentMessage");
-
-    setButtonLoading(button, true, "Submitting payment...");
-
-    try {
-        const selectedPlan = document.querySelector(
-            'input[name="subscriptionPlan"]:checked'
-        )?.value;
-
-        const paymentMethod = $("subscriptionPaymentMethod")?.value;
-        const providerName = $("subscriptionProvider")?.value.trim();
-        const transactionReference = $("subscriptionTransactionReference")?.value.trim();
-        const proofURL = $("subscriptionProofUrl")?.value.trim();
-
-        if (!["monthly", "yearly"].includes(selectedPlan)) {
-            throw new Error("Please select a subscription plan.");
-        }
-
-        if (!["mobile_money", "credit_debit_card"].includes(paymentMethod)) {
-            throw new Error("Please select a valid payment method.");
-        }
-
-        if (!providerName || !transactionReference) {
-            throw new Error("Enter your payment provider and transaction reference.");
-        }
-
-        if (latestPaymentSubmission?.status === "pending") {
-            throw new Error("You already have a payment awaiting verification.");
-        }
-
-        const amount = selectedPlan === "monthly" ? 15 : 75;
-
-        const submission = {
-            seller_id: currentUser.id,
-            subscription_plan: selectedPlan,
-            amount_usd: amount,
-            payment_method: paymentMethod,
-            provider_name: providerName,
-            transaction_reference: transactionReference,
-            proof_url: proofURL || null,
-            status: "pending"
-        };
-
-        const { data, error } = await db.from("subscription_payment_submissions")
-            .insert(submission)
-            .select()
-            .single();
-
-        if (error) throw error;
-
-        latestPaymentSubmission = data;
-        renderPaymentSubmissionStatus();
-
-        if (messageElement) {
-            messageElement.textContent = "Payment request received and awaiting verification.";
-        }
-
-        showMessage("Payment request submitted successfully. Activation requires administrator verification.");
-        $("subscriptionPaymentForm").reset();
-
-    } catch (error) {
-        console.error("Payment submission error:", error);
-
-        if (messageElement) {
-            messageElement.textContent = error.message || "Payment submission failed.";
-        }
-
-        showMessage(error.message || "Payment submission failed.");
-
-    } finally {
-        setButtonLoading(button, false);
-    }
-}
-
-if ($("subscriptionPaymentForm")) {
-    $("subscriptionPaymentForm").addEventListener("submit", submitSubscriptionPayment);
-}
-
-
-/* 34. SUBSCRIPTION PLAN PRICE BUTTON */
-
-document.querySelectorAll('input[name="subscriptionPlan"]').forEach(input => {
-    input.addEventListener("change", () => {
-        const selected = document.querySelector(
-            'input[name="subscriptionPlan"]:checked'
-        )?.value;
-
-        const amount = selected === "yearly" ? 75 : 15;
-
-        if ($("submitSubscriptionPayment")) {
-            $("submitSubscriptionPayment").textContent =
-                `Submit $${amount} Payment for Verification`;
-        }
-    });
-});
-
+   Payment initiation is handled only by subscription-checkout.html
+   through the secure create-subscription-payment Edge Function.
+   Do not collect transaction references or create manual payment rows
+   from the seller dashboard.
+*/
 
 /* 35. INITIALIZE DASHBOARD */
 
