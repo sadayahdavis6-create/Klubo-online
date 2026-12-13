@@ -415,12 +415,12 @@ const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1cQH2bCW3YdS-fIksacosA_sm-U-v3e";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
 const PRICES = Object.freeze({ monthly:6, yearly:100 });
-const DISPLAY_LRD_PER_USD = 162.8660; // CBL selling rate displayed Dec 11, 2026; indicative only.
+const DISPLAY_LRD_PER_USD = 162.8660; // CBL selling rate shown for Dec 11, 2026; indicative only.
 const selectedCurrency = () => $("mobileCurrency")?.value || "USD";
 const displayAmount = () => selectedMethod() === "mobile" && selectedCurrency() === "LRD" ? Math.round(amount()*DISPLAY_LRD_PER_USD) : amount();
 const formatSelectedAmount = () => selectedMethod() === "mobile" && selectedCurrency() === "LRD" ? "L$ " + displayAmount().toLocaleString("en-US") : "$" + amount().toFixed(2) + " USD";
-const $ = id => document.getElementById(id);
 
 const selectedPlan = () =>
   document.querySelector('[name="plan"]:checked')?.value || "monthly";
