@@ -376,7 +376,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th>SHOP</th><th>SELLER</th><th>PLAN</th><th>STATUS</th><th>PERIOD ENDS</th><th>COMPLIMENTARY ACCESS</th><th>ACTION</th>
+              <th>SHOP</th><th>SELLER</th><th>PLAN</th><th>STATUS</th><th>PERIOD ENDS</th><th>COMPLIMENTARY ACCESS</th><th>ADMIN SUBSCRIPTION CONTROL</th><th>FREE ACCESS</th>
             </tr></thead>
             <tbody id="subscriptionsTable">
               <tr><td colspan="7" class="empty">Open this section to load subscriptions.</td></tr>
@@ -882,20 +882,25 @@ function renderSubscriptions() {
   });
   const body = document.getElementById("subscriptionsTable");
   if(!filtered.length) {
-    body.innerHTML = '<tr><td colspan="7" class="empty">No subscription records found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="8" class="empty">No subscription records found.</td></tr>';
     return;
   }
   body.innerHTML = filtered.map(s => {
     const sub = s.subscription || {};
     const endDate = sub.current_period_ends_at || sub.grace_period_ends_at || sub.trial_ends_at;
     const freeAccess = s.complimentary_access === true;
+    const suspended = s.admin_subscription_cancelled === true;
     const accessAction = freeAccess
       ? `<button class="btn danger" type="button" onclick="changeComplimentaryAccess('${escapeHTML(s.id)}','revoke','${escapeHTML(s.shop_name || s.name)}')">Revoke Free Access</button>`
       : `<button class="btn success" type="button" onclick="changeComplimentaryAccess('${escapeHTML(s.id)}','grant','${escapeHTML(s.shop_name || s.name)}')">Grant Free Access</button>`;
+    const adminSubAction = suspended
+      ? `<button class="btn success" type="button" onclick="changeSellerSubscription('${escapeHTML(s.id)}','restore','${escapeHTML(s.shop_name || s.name)}')">Restore Subscription</button>`
+      : `<button class="btn danger" type="button" onclick="changeSellerSubscription('${escapeHTML(s.id)}','cancel','${escapeHTML(s.shop_name || s.name)}')">Cancel Subscription</button>`;
     return `
       <tr><td><strong>${escapeHTML(s.shop_name)}</strong></td><td>${escapeHTML(s.name)}</td>
-      <td>${escapeHTML(sub.plan || "—")}</td><td>${statusBadge(sub.status)}</td><td>${niceDate(endDate)}</td>
+      <td>${escapeHTML(sub.plan || "—")}</td><td>${statusBadge(suspended ? "cancelled_by_admin" : sub.status)}</td><td>${niceDate(endDate)}</td>
       <td>${freeAccess ? "Granted by Super Admin" : "Not granted"}</td>
+      <td>${currentRole === "super_admin" ? adminSubAction : "Super Admin only"}</td>
       <td>${currentRole === "super_admin" ? accessAction : "Super Admin only"}</td></tr>`;
   }).join("");
 }
@@ -909,6 +914,17 @@ async function changeComplimentaryAccess(sellerId, action, sellerLabel) {
     showMessage(grant ? "Complimentary access granted." : "Complimentary access revoked.");
     await loadSellers();
   } catch (error) { showMessage(error.message || "Could not update complimentary access.", "error"); }
+}
+
+async function changeSellerSubscription(sellerId, action, sellerLabel) {
+  if (currentRole !== "super_admin") { showMessage("Only the Super Administrator can change seller subscriptions.", "error"); return; }
+  const restore = action === "restore";
+  if (!confirm(restore ? "Restore subscription access for " + sellerLabel + "? The previous subscription dates and plan will be reinstated." : "Cancel subscription access immediately for " + sellerLabel + "? This does not refund a payment.")) return;
+  try {
+    await adminRequest(restore ? "restore_seller_subscription" : "cancel_seller_subscription", {seller_id:sellerId});
+    showMessage(restore ? "Seller subscription access restored." : "Seller subscription access cancelled.");
+    await loadSellers();
+  } catch (error) { showMessage(error.message || "Could not update subscription.", "error"); }
 }
 
 // ======================================================
