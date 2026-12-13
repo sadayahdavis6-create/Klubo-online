@@ -889,16 +889,17 @@ function renderSubscriptions() {
     const sub = s.subscription || {};
     const endDate = sub.current_period_ends_at || sub.grace_period_ends_at || sub.trial_ends_at;
     const freeAccess = s.complimentary_access === true;
-    const suspended = s.admin_subscription_cancelled === true;
+    const paused = s.admin_subscription_paused === true;
+    const freeAccess = s.complimentary_access === true;
     const accessAction = freeAccess
       ? `<button class="btn danger" type="button" onclick="changeComplimentaryAccess('${escapeHTML(s.id)}','revoke','${escapeHTML(s.shop_name || s.name)}')">Revoke Free Access</button>`
       : `<button class="btn success" type="button" onclick="changeComplimentaryAccess('${escapeHTML(s.id)}','grant','${escapeHTML(s.shop_name || s.name)}')">Grant Free Access</button>`;
-    const adminSubAction = suspended
-      ? `<button class="btn success" type="button" onclick="changeSellerSubscription('${escapeHTML(s.id)}','restore','${escapeHTML(s.shop_name || s.name)}')">Restore Subscription</button>`
-      : `<button class="btn danger" type="button" onclick="changeSellerSubscription('${escapeHTML(s.id)}','cancel','${escapeHTML(s.shop_name || s.name)}')">Cancel Subscription</button>`;
+    const adminSubAction = paused
+      ? `<button class="btn success" type="button" onclick="changeSellerSubscription('${escapeHTML(s.id)}','resume','${escapeHTML(s.shop_name || s.name)}')">Resume Trial / Subscription</button>`
+      : `<button class="btn danger" type="button" onclick="changeSellerSubscription('${escapeHTML(s.id)}','pause','${escapeHTML(s.shop_name || s.name)}')">Pause Trial / Subscription</button>`;
     return `
       <tr><td><strong>${escapeHTML(s.shop_name)}</strong></td><td>${escapeHTML(s.name)}</td>
-      <td>${escapeHTML(sub.plan || "—")}</td><td>${statusBadge(suspended ? "cancelled_by_admin" : sub.status)}</td><td>${niceDate(endDate)}</td>
+      <td>${escapeHTML(sub.plan || "—")}</td><td>${statusBadge(paused ? "paused_by_admin" : sub.status)}</td><td>${niceDate(endDate)}</td>
       <td>${freeAccess ? "Granted by Super Admin" : "Not granted"}</td>
       <td>${currentRole === "super_admin" ? adminSubAction : "Super Admin only"}</td>
       <td>${currentRole === "super_admin" ? accessAction : "Super Admin only"}</td></tr>`;
@@ -918,11 +919,11 @@ async function changeComplimentaryAccess(sellerId, action, sellerLabel) {
 
 async function changeSellerSubscription(sellerId, action, sellerLabel) {
   if (currentRole !== "super_admin") { showMessage("Only the Super Administrator can change seller subscriptions.", "error"); return; }
-  const restore = action === "restore";
-  if (!confirm(restore ? "Restore subscription access for " + sellerLabel + "? The previous subscription dates and plan will be reinstated." : "Cancel subscription access immediately for " + sellerLabel + "? This does not refund a payment.")) return;
+  const resume = action === "resume";
+  if (!confirm(resume ? "Resume " + sellerLabel + "'s paused trial/subscription from the saved remaining time?" : "Pause " + sellerLabel + "'s trial/subscription now? Their remaining trial/grace time will be frozen, not consumed.")) return;
   try {
-    await adminRequest(restore ? "restore_seller_subscription" : "cancel_seller_subscription", {seller_id:sellerId});
-    showMessage(restore ? "Seller subscription access restored." : "Seller subscription access cancelled.");
+    await adminRequest(resume ? "resume_seller_subscription" : "pause_seller_subscription", {seller_id:sellerId});
+    showMessage(resume ? "Seller subscription resumed with remaining time." : "Seller trial/subscription paused; remaining time preserved.");
     await loadSellers();
   } catch (error) { showMessage(error.message || "Could not update subscription.", "error"); }
 }
