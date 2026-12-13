@@ -376,10 +376,10 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
         <div class="table-wrap">
           <table>
             <thead><tr>
-              <th>SHOP</th><th>SELLER</th><th>PLAN</th><th>STATUS</th><th>PERIOD ENDS</th>
+              <th>SHOP</th><th>SELLER</th><th>PLAN</th><th>STATUS</th><th>PERIOD ENDS</th><th>COMPLIMENTARY ACCESS</th><th>ACTION</th>
             </tr></thead>
             <tbody id="subscriptionsTable">
-              <tr><td colspan="5" class="empty">Open this section to load subscriptions.</td></tr>
+              <tr><td colspan="7" class="empty">Open this section to load subscriptions.</td></tr>
             </tbody>
           </table>
         </div>
@@ -876,34 +876,39 @@ function renderSellers() {
 
 function renderSubscriptions() {
   const term = (document.getElementById("subscriptionSearch")?.value || "").toLowerCase();
-
   const filtered = sellersData.filter(s => {
     const sub = s.subscription || {};
-    return [s.name,s.shop_name,sub.plan,sub.status].some(v =>
-      String(v || "").toLowerCase().includes(term)
-    );
+    return [s.name,s.shop_name,sub.plan,sub.status].some(v => String(v || "").toLowerCase().includes(term));
   });
-
   const body = document.getElementById("subscriptionsTable");
-
   if(!filtered.length) {
-    body.innerHTML = '<tr><td colspan="5" class="empty">No subscription records found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="7" class="empty">No subscription records found.</td></tr>';
     return;
   }
-
   body.innerHTML = filtered.map(s => {
     const sub = s.subscription || {};
     const endDate = sub.current_period_ends_at || sub.grace_period_ends_at || sub.trial_ends_at;
-
+    const freeAccess = s.complimentary_access === true;
+    const accessAction = freeAccess
+      ? `<button class="btn danger" type="button" onclick="changeComplimentaryAccess('${escapeHTML(s.id)}','revoke','${escapeHTML(s.shop_name || s.name)}')">Revoke Free Access</button>`
+      : `<button class="btn success" type="button" onclick="changeComplimentaryAccess('${escapeHTML(s.id)}','grant','${escapeHTML(s.shop_name || s.name)}')">Grant Free Access</button>`;
     return `
-      <tr>
-        <td><strong>${escapeHTML(s.shop_name)}</strong></td>
-        <td>${escapeHTML(s.name)}</td>
-        <td>${escapeHTML(sub.plan || "—")}</td>
-        <td>${statusBadge(sub.status)}</td>
-        <td>${niceDate(endDate)}</td>
-      </tr>`;
+      <tr><td><strong>${escapeHTML(s.shop_name)}</strong></td><td>${escapeHTML(s.name)}</td>
+      <td>${escapeHTML(sub.plan || "—")}</td><td>${statusBadge(sub.status)}</td><td>${niceDate(endDate)}</td>
+      <td>${freeAccess ? "Granted by Super Admin" : "Not granted"}</td>
+      <td>${currentRole === "super_admin" ? accessAction : "Super Admin only"}</td></tr>`;
   }).join("");
+}
+
+async function changeComplimentaryAccess(sellerId, action, sellerLabel) {
+  if (currentRole !== "super_admin") { showMessage("Only the Super Administrator can change complimentary access.", "error"); return; }
+  const grant = action === "grant";
+  if (!confirm(grant ? "Grant ongoing free platform access to " + sellerLabel + "? You can revoke it later." : "Revoke administrator-granted free access for " + sellerLabel + "? Their normal trial or paid subscription may still allow access.")) return;
+  try {
+    await adminRequest(grant ? "grant_complimentary_access" : "revoke_complimentary_access", {seller_id:sellerId});
+    showMessage(grant ? "Complimentary access granted." : "Complimentary access revoked.");
+    await loadSellers();
+  } catch (error) { showMessage(error.message || "Could not update complimentary access.", "error"); }
 }
 
 // ======================================================
