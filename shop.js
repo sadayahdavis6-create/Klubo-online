@@ -66,6 +66,19 @@ const shopSlug = params.get("slug");
 // 4. HELPER FUNCTIONS
 // =====================================================
 
+function normalizeWhatsAppNumber(value) {
+    let digits = String(value || "").replace(/\D/g, "");
+
+    // Convert existing Liberian local numbers to international WhatsApp format.
+    if (digits.startsWith("231")) {
+        digits = digits.slice(3);
+    } else if (digits.startsWith("0")) {
+        digits = digits.slice(1);
+    }
+
+    return /^\d{9}$/.test(digits) ? "231" + digits : "";
+}
+
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -941,8 +954,7 @@ if (orderForm) {
             // WHATSAPP SELLER CONTACT
 
             if (seller.phone) {
-                const sellerPhone = String(seller.phone)
-                    .replace(/\D/g, "");
+                const sellerPhone = normalizeWhatsAppNumber(seller.phone);
 
                 if (sellerPhone) {
                     const message = encodeURIComponent(
@@ -977,6 +989,10 @@ if (orderForm) {
                         whatsappLink.textContent = "Open WhatsApp";
                         orderMessage.appendChild(whatsappLink);
                     }
+                } else {
+                    setOrderMessage(
+                        "Your order was submitted, but this seller's WhatsApp number is invalid. Please contact the seller through their shop."
+                    );
                 }
             }
 
