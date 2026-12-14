@@ -367,11 +367,65 @@ function createProductCard(product) {
         }
     });
 
-    actions.appendChild(shopButton);
-
+    const detailsButton = document.createElement("button");
+    detailsButton.type = "button";
+    detailsButton.className = "product-details-button";
+    detailsButton.textContent = "View Details";
+    detailsButton.addEventListener("click", () => showProductDetails(product));
+    imageWrapper.tabIndex = 0;
+    imageWrapper.setAttribute("role", "button");
+    imageWrapper.setAttribute("aria-label", "View details for " + (product.name || "product"));
+    imageWrapper.addEventListener("click", () => showProductDetails(product));
+    imageWrapper.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); showProductDetails(product); }
+    });
+    name.classList.add("product-card-title-link");
+    name.addEventListener("click", () => showProductDetails(product));
+    actions.append(detailsButton, shopButton);
     card.append(imageWrapper, info, actions);
 
     return card;
+}
+
+// Product details popup.
+function showProductDetails(product) {
+    const seller = getSeller(product);
+    let modal = document.getElementById("kluboProductDetailsModal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "kluboProductDetailsModal";
+        modal.className = "product-details-modal";
+        modal.innerHTML = '<div class="product-details-dialog" role="dialog" aria-modal="true" aria-labelledby="productDetailsTitle"><button type="button" class="product-details-close" aria-label="Close">×</button><div class="product-details-content"></div></div>';
+        document.body.appendChild(modal);
+        modal.addEventListener("click", event => { if (event.target === modal || event.target.closest(".product-details-close")) closeProductDetails(); });
+        document.addEventListener("keydown", event => { if (event.key === "Escape") closeProductDetails(); });
+    }
+    const content = modal.querySelector(".product-details-content");
+    const stock = getStockQuantity(product);
+    const stockText = stock === null ? "Availability not specified" : stock <= 0 ? "Out of stock" : stock + " available";
+    let sizes = product.size_stock || {};
+    if (typeof sizes === "string") { try { sizes = JSON.parse(sizes); } catch (_) { sizes = {}; } }
+    const sizeText = sizes && typeof sizes === "object" ? Object.entries(sizes).filter(([,q]) => Number(q) > 0).map(([s,q]) => s + " (" + q + ")").join(", ") : "";
+    content.innerHTML = '<div class="product-details-image"><img src="' + escapeHTML(product.photo_url || "https://placehold.co/700x700?text=Klubo+Online") + '" alt="' + escapeHTML(product.name || "Product") + '" onerror="this.src=\'https://placehold.co/700x700?text=Klubo+Online\'"></div>' +
+      '<div class="product-details-copy"><span class="product-category">' + escapeHTML(product.category || "General") + '</span><h2 id="productDetailsTitle">' + escapeHTML(product.name || "Unnamed product") + '</h2><p class="product-details-price">' + escapeHTML(formatPrice(product.price, product.currency)) + '</p><p class="product-details-stock">' + escapeHTML(stockText) + '</p><p class="product-details-description">' + escapeHTML(product.description || "The seller has not added a product description yet.") + '</p>' +
+      (sizeText ? '<p><strong>Available sizes:</strong> ' + escapeHTML(sizeText) + '</p>' : "") +
+      '<p><strong>Shop:</strong> ' + escapeHTML(seller.shop_name || seller.name || "Local Seller") + '</p><p><strong>Location:</strong> ' + escapeHTML(product.location || seller.location || "Liberia") + '</p><div class="product-details-actions"><button type="button" class="product-order-now" ' + (stock !== null && stock <= 0 ? "disabled" : "") + '>Order Now</button><button type="button" class="product-visit-shop">Visit Shop</button></div></div>';
+    modal.classList.add("open");
+    document.body.classList.add("product-modal-open");
+    modal.querySelector(".product-order-now").addEventListener("click", () => {
+        if (!seller.shop_slug) { alert("This seller shop page is not available yet."); return; }
+        window.location.href = "shop.html?slug=" + encodeURIComponent(seller.shop_slug) + "&product=" + encodeURIComponent(product.id) + "#shopProducts";
+    });
+    modal.querySelector(".product-visit-shop").addEventListener("click", () => {
+        if (!seller.shop_slug) { alert("This seller shop page is not available yet."); return; }
+        window.location.href = "shop.html?slug=" + encodeURIComponent(seller.shop_slug) + "#shopProducts";
+    });
+}
+
+function closeProductDetails() {
+    const modal = document.getElementById("kluboProductDetailsModal");
+    if (modal) modal.classList.remove("open");
+    document.body.classList.remove("product-modal-open");
 }
 
 
