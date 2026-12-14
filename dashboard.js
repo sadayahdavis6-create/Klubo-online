@@ -1248,11 +1248,48 @@ function renderActivitySummary() {
 
 /* 27A. RENDER ALL ANALYTICS - FIX FOR MISSING FUNCTION */
 
+function renderLowStockAlerts() {
+    const container = $("lowStockList");
+    if (!container) return;
+
+    const alerts = products
+        .map(product => ({ product, stock: getProductStock(product) }))
+        .filter(item => item.stock <= 5 || !item.product.available)
+        .sort((a, b) => a.stock - b.stock)
+        .slice(0, 8);
+
+    if (!alerts.length) {
+        container.innerHTML = `<p class="analytics-empty">All listed products have more than 5 units in stock. Great work!</p>`;
+        return;
+    }
+
+    container.innerHTML = alerts.map(({ product, stock }) => {
+        const outOfStock = stock <= 0 || !product.available;
+        const status = outOfStock ? "Out of stock / unavailable" : "Low stock";
+        return `
+            <div class="analytics-row inventory-alert-row ${outOfStock ? "out-of-stock" : ""}">
+                <div class="analytics-row-main">
+                    <strong>${escapeHTML(product.name || "Product")}</strong>
+                    <small>${status}</small>
+                    <button type="button" class="inventory-edit-button"
+                        onclick="editProduct('${String(product.id).replace(/'/g, "\\'")}')">
+                        Update inventory
+                    </button>
+                </div>
+                <div class="analytics-row-value">${stock} left</div>
+            </div>
+        `;
+    }).join("");
+}
+
+/* 27A. RENDER ALL ANALYTICS */
+
 function renderAnalytics() {
     renderSalesChart();
     renderBestSellers();
     renderRecentOrders();
     renderActivitySummary();
+    renderLowStockAlerts();
 }
 
 
