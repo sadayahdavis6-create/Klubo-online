@@ -498,6 +498,13 @@ async function loadShop() {
         populateCategories();
         renderProducts();
 
+        // Open the requested product order form when arriving from marketplace details.
+        const requestedProductId = params.get("product");
+        if (requestedProductId) {
+            const requestedProduct = products.find(item => String(item.id) === requestedProductId);
+            if (requestedProduct) openOrder(requestedProduct);
+        }
+
     } catch (error) {
         console.error("SHOP ERROR:", error);
 
