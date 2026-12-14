@@ -1814,3 +1814,37 @@ a {
 @media (prefers-reduced-motion: reduce) {
     .product-card, .product-image-wrap img, .visit-shop-button { transition: none; }
 }
+
+
+/* Shop directory results and clean marketplace presentation */
+.market-result-heading {
+    grid-column: 1 / -1;
+    margin: 14px 0 0;
+    padding: 10px 0 2px;
+    color: #173a60;
+    font-size: 15px;
+    font-weight: 800;
+}
+.shop-result-visual {
+    display: flex;
+    aspect-ratio: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eaf3fc, #dceafa);
+    color: #174b7b;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 900;
+    letter-spacing: .08em;
+}
+.shop-result-card .product-info h3 { min-height: auto; }
+.shop-result-card .product-actions { margin-top: auto; }
+.category-icon, .benefit-icon, .shopping-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+.category-icon { font-size: 16px; }
+@media (max-width: 700px) {
+    .market-result-heading { font-size: 13px; }
+}
