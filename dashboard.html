@@ -130,6 +130,24 @@
       font-size: 12px;
       margin: 8px 0;
     }
+    .inventory-alert-row .analytics-row-value {
+      color: #a64b13;
+    }
+    .inventory-alert-row.out-of-stock .analytics-row-value {
+      color: #b42318;
+    }
+    .inventory-edit-button {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 4px 9px;
+      border: 1px solid #d9e4f0;
+      border-radius: 7px;
+      background: #f7faff;
+      color: #1756a9;
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
     .activity-item {
       display: flex;
       justify-content: space-between;
@@ -453,6 +471,19 @@
             </div>
             <div id="activitySummary" class="activity-summary">
               <p class="analytics-empty">Business activity will appear here.</p>
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Inventory alerts</h3>
+                <p>Products with 5 or fewer units remaining</p>
+              </div>
+              <a href="#products">Manage products</a>
+            </div>
+            <div id="lowStockList" class="analytics-list" aria-live="polite">
+              <p class="analytics-empty">Your inventory status will appear here.</p>
             </div>
           </article>
 
