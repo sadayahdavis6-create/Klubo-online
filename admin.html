@@ -899,7 +899,6 @@ function renderSubscriptions() {
     const endDate = sub.current_period_ends_at || sub.grace_period_ends_at || sub.trial_ends_at;
     const freeAccess = s.complimentary_access === true;
     const paused = s.admin_subscription_paused === true;
-    const freeAccess = s.complimentary_access === true;
     const accessAction = freeAccess
       ? `<button class="btn danger" type="button" onclick="changeComplimentaryAccess('${escapeHTML(s.id)}','revoke','${escapeHTML(s.shop_name || s.name)}')">Revoke Free Access</button>`
       : `<button class="btn success" type="button" onclick="changeComplimentaryAccess('${escapeHTML(s.id)}','grant','${escapeHTML(s.shop_name || s.name)}')">Grant Free Access</button>`;
