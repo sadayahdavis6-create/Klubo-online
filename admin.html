@@ -559,27 +559,46 @@ function statusBadge(status) {
 // EDGE FUNCTION REQUEST
 // ======================================================
 
+function withAdminTimeout(promise, label, milliseconds = 15000) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(label + " timed out after 15 seconds. Check your internet connection and Supabase service, then reload.")),
+        milliseconds
+      );
+    })
+  ]).finally(() => clearTimeout(timer));
+}
+
 async function adminRequest(action,extra={}) {
-  const {data:{session},error:sessionError} = await db.auth.getSession();
+  const sessionResult = await withAdminTimeout(
+    db.auth.getSession(),
+    "Checking your login session"
+  );
+  const session = sessionResult?.data?.session;
+  const sessionError = sessionResult?.error;
 
   if(sessionError || !session) {
     throw new Error("Your login session has expired. Please sign in again.");
   }
 
-  const {data,error} = await db.functions.invoke("klubo-admin",{
-    body:{action,...extra}
-  });
+  const result = await withAdminTimeout(
+    db.functions.invoke("klubo-admin", { body:{action,...extra} }),
+    "Verifying administrator access"
+  );
+  const data = result?.data;
+  const error = result?.error;
 
   if(error) {
     let message = error.message || "Administrator request failed.";
-
     if(error.context && typeof error.context.json === "function") {
       try {
         const details = await error.context.json();
         if(details.error) message = details.error;
       } catch(e) {}
     }
-
     throw new Error(message);
   }
 
@@ -592,10 +611,18 @@ async function adminRequest(action,extra={}) {
 // ======================================================
 
 async function initializeAdmin() {
+  const roleBadge = document.getElementById("roleBadge");
   try {
-    const {data:{session},error} = await db.auth.getSession();
+    roleBadge.textContent = "CHECKING SESSION";
+    const sessionResult = await withAdminTimeout(
+      db.auth.getSession(),
+      "Checking your login session"
+    );
+    const session = sessionResult?.data?.session;
+    const sessionError = sessionResult?.error;
 
-    if(error || !session) {
+    if(sessionError) throw sessionError;
+    if(!session) {
       window.location.href = "login.html";
       return;
     }
@@ -604,37 +631,27 @@ async function initializeAdmin() {
     document.getElementById("sidebarEmail").textContent =
       currentUser.email || "Administrator";
 
-    // Ask the protected Edge Function to identify the current role.
+    roleBadge.textContent = "VERIFYING ACCESS";
     const roleData = await adminRequest("get_my_role");
-
-    // The protected Edge Function has already verified this account's role.
     currentRole = roleData.current_role || null;
 
     if(!currentRole) {
-      throw new Error(
-        "Your account role could not be verified. Check the klubo-admin Edge Function response."
-      );
+      throw new Error("The server did not return an administrator role.");
     }
 
-    document.getElementById("roleBadge").textContent =
+    roleBadge.textContent =
       currentRole === "super_admin" ? "SUPER ADMINISTRATOR" : "ADMINISTRATOR";
 
     const isSuperAdmin = currentRole === "super_admin";
-
-    // Only a confirmed Super Admin receives the management shortcut.
-    document.getElementById("adminShortcut").style.display =
-      isSuperAdmin ? "block" : "none";
-
-    document.getElementById("adminsNav").style.display =
-      isSuperAdmin ? "flex" : "none";
-
-    document.getElementById("addAdminPanel").style.display =
-      isSuperAdmin ? "block" : "none";
+    document.getElementById("adminShortcut").style.display = isSuperAdmin ? "block" : "none";
+    document.getElementById("adminsNav").style.display = isSuperAdmin ? "flex" : "none";
+    document.getElementById("addAdminPanel").style.display = isSuperAdmin ? "block" : "none";
 
     await loadOverview();
-
   } catch(error) {
-    showMessage(error.message,"error");
+    roleBadge.textContent = "ACCESS CHECK FAILED";
+    const message = error?.message || "An unexpected error occurred during administrator verification.";
+    showMessage(message,"error");
     console.error("Admin initialization error:",error);
   }
 }
