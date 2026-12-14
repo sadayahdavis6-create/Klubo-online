@@ -22,6 +22,7 @@ const searchInput = document.getElementById("searchInput");
 const searchButton = document.getElementById("searchButton");
 
 let products = [];
+let marketplaceShops = [];
 let selectedCategory = "";
 
 
@@ -210,6 +211,19 @@ async function loadProducts() {
             }
         }
 
+        // Load public seller names separately so customers can search for a shop
+        // even when the seller's products do not match the search phrase.
+        const { data: publicShops, error: publicShopError } = await db
+            .from("sellers")
+            .select("id, name, shop_name, shop_slug, location")
+            .order("shop_name", { ascending: true });
+        if (publicShopError) {
+            console.warn("Shop directory could not be loaded:", publicShopError);
+            marketplaceShops = Object.values(sellerMap);
+        } else {
+            marketplaceShops = publicShops || [];
+        }
+
         // Attach the seller information to each product.
         products = loadedProducts.map(product => ({
             ...product,
@@ -330,6 +344,7 @@ function createProductCard(product) {
         sellerName
     );
 
+    // Seller identity stays clear and clickable.
     // Visit shop
     const actions = document.createElement("div");
     actions.className = "product-actions";
@@ -343,7 +358,8 @@ function createProductCard(product) {
         if (seller.shop_slug) {
             window.location.href =
                 "shop.html?slug=" +
-                encodeURIComponent(seller.shop_slug);
+                encodeURIComponent(seller.shop_slug) +
+                "#shopProducts";
         } else {
             alert(
                 "This seller's shop page is not available yet."
@@ -361,72 +377,121 @@ function createProductCard(product) {
 
 // 9. DISPLAY PRODUCTS
 
-function displayProducts(items) {
+function createShopResultCard(seller) {
+    const card = document.createElement("article");
+    card.className = "product-card shop-result-card";
+
+    const visual = document.createElement("div");
+    visual.className = "shop-result-visual";
+    visual.textContent = "SHOP";
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const label = document.createElement("span");
+    label.className = "product-category";
+    label.textContent = "LOCAL BUSINESS";
+
+    const name = document.createElement("h3");
+    name.textContent = seller.shop_name || seller.name || "Local Shop";
+
+    const location = document.createElement("p");
+    location.className = "product-location";
+    location.textContent = seller.location || "Liberia";
+
+    const action = document.createElement("div");
+    action.className = "product-actions";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "visit-shop-button";
+    button.textContent = "Visit Shop";
+    button.addEventListener("click", () => {
+        if (!seller.shop_slug) {
+            alert("This shop page is not available yet.");
+            return;
+        }
+        window.location.href = "shop.html?slug=" +
+            encodeURIComponent(seller.shop_slug) + "#shopProducts";
+    });
+
+    info.append(label, name, location);
+    action.appendChild(button);
+    card.append(visual, info, action);
+    return card;
+}
+
+
+// 9. DISPLAY PRODUCTS AND SHOP MATCHES
+
+function displayProducts(items, shopMatches = []) {
     productGrid.innerHTML = "";
 
+    const hasSearch = Boolean((searchInput?.value || "").trim());
     if (productCount) {
-        productCount.textContent =
-            items.length +
-            (items.length === 1 ? " product" : " products");
+        const productLabel = items.length === 1 ? "product" : "products";
+        const shopLabel = shopMatches.length === 1 ? "shop" : "shops";
+        productCount.textContent = hasSearch
+            ? shopMatches.length + " " + shopLabel + " · " + items.length + " " + productLabel
+            : items.length + " " + productLabel;
     }
 
-    if (items.length === 0) {
+    if (shopMatches.length) {
+        const shopHeading = document.createElement("div");
+        shopHeading.className = "market-result-heading";
+        shopHeading.textContent = "Shops and businesses";
+        productGrid.appendChild(shopHeading);
+        shopMatches.forEach(seller => productGrid.appendChild(createShopResultCard(seller)));
+    }
+
+    if (items.length) {
+        if (shopMatches.length) {
+            const productHeading = document.createElement("div");
+            productHeading.className = "market-result-heading";
+            productHeading.textContent = "Matching products";
+            productGrid.appendChild(productHeading);
+        }
+        items.forEach(product => productGrid.appendChild(createProductCard(product)));
+    }
+
+    if (!items.length && !shopMatches.length) {
         const empty = document.createElement("div");
         empty.className = "empty-message";
-
         const heading = document.createElement("h3");
-        heading.textContent = "No products found";
-
+        heading.textContent = "No matches found";
         const message = document.createElement("p");
-        message.textContent =
-            "Try another search or explore a different category.";
-
+        message.textContent = "Try another product name, shop name, or business name.";
         empty.append(heading, message);
         productGrid.appendChild(empty);
-
-        return;
     }
-
-    items.forEach(product => {
-        productGrid.appendChild(createProductCard(product));
-    });
 }
 
 
 // 10. SEARCH AND CATEGORY FILTERING
 
 function searchProducts() {
-    const query = (searchInput?.value || "")
-        .toLowerCase()
-        .trim();
+    const query = (searchInput?.value || "").toLowerCase().trim();
 
     const filtered = products.filter(product => {
         const seller = getSeller(product);
-
         const searchableText = [
-            product.name,
-            product.category,
-            product.location,
-            product.description,
-            seller.shop_name,
-            seller.name,
-            seller.location
-        ]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase();
+            product.name, product.category, product.location,
+            product.description, seller.shop_name, seller.name, seller.location
+        ].filter(Boolean).join(" ").toLowerCase();
 
-        const matchesSearch = searchableText.includes(query);
-
+        const matchesSearch = !query || searchableText.includes(query);
         const matchesCategory =
             !selectedCategory ||
-            String(product.category || "").toLowerCase() ===
-            selectedCategory.toLowerCase();
-
+            String(product.category || "").toLowerCase() === selectedCategory.toLowerCase();
         return matchesSearch && matchesCategory;
     });
 
-    displayProducts(filtered);
+    const matchingShops = query
+        ? marketplaceShops.filter(seller => [
+            seller.shop_name, seller.name, seller.location
+        ].filter(Boolean).join(" ").toLowerCase().includes(query))
+        : [];
+
+    displayProducts(filtered, matchingShops);
 }
 
 
