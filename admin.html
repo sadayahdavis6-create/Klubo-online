@@ -605,18 +605,10 @@ async function initializeAdmin() {
       currentUser.email || "Administrator";
 
     // Ask the protected Edge Function to identify the current role.
-    const roleData = await adminRequest("list_admins");
+    const roleData = await adminRequest("get_my_role");
 
-    // Prefer the explicit current_role supplied by the Edge Function.
+    // The protected Edge Function has already verified this account's role.
     currentRole = roleData.current_role || null;
-
-    // Fallback: identify the current user in the returned administrator list.
-    if(!currentRole && Array.isArray(roleData.admins)) {
-      const myRecord = roleData.admins.find(
-        admin => admin.user_id === currentUser.id
-      );
-      if(myRecord) currentRole = myRecord.role;
-    }
 
     if(!currentRole) {
       throw new Error(
