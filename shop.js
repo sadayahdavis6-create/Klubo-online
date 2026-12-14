@@ -886,6 +886,13 @@ if (orderForm) {
         setSubmitButtonState(true, "Submitting...");
         setOrderMessage("Please wait while we submit your order...");
 
+        // Open a tab directly from the customer's submit action. Browsers
+        // often block WhatsApp tabs opened only after an asynchronous request.
+        let whatsappWindow = null;
+        if (seller.phone) {
+            whatsappWindow = window.open("about:blank", "_blank");
+        }
+
         try {
             const { data, error } = await db.rpc(
                 "place_marketplace_order",
@@ -958,11 +965,18 @@ if (orderForm) {
                         "https://wa.me/" + sellerPhone +
                         "?text=" + message;
 
-                    window.open(
-                        whatsappURL,
-                        "_blank",
-                        "noopener,noreferrer"
-                    );
+                    if (whatsappWindow) {
+                        whatsappWindow.opener = null;
+                        whatsappWindow.location.href = whatsappURL;
+                    } else if (orderMessage) {
+                        orderMessage.appendChild(document.createTextNode(" "));
+                        const whatsappLink = document.createElement("a");
+                        whatsappLink.href = whatsappURL;
+                        whatsappLink.target = "_blank";
+                        whatsappLink.rel = "noopener noreferrer";
+                        whatsappLink.textContent = "Open WhatsApp";
+                        orderMessage.appendChild(whatsappLink);
+                    }
                 }
             }
 
@@ -970,6 +984,9 @@ if (orderForm) {
             await loadShop();
 
         } catch (error) {
+            if (whatsappWindow && !whatsappWindow.closed) {
+                whatsappWindow.close();
+            }
             console.error("ORDER SUBMISSION ERROR:", error);
 
             setOrderMessage(
