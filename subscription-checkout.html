@@ -196,10 +196,7 @@ h2 {font-size:18px;margin-bottom:18px}
 
 </div>
 
-<div class="trial-note">
-<strong>New seller?</strong><br>
-Eligible first-time sellers may receive a 30-day free trial followed by a 3-day grace period. Trial eligibility and activation must be verified by Klubo Online before payment.
-</div>
+
 
 <div class="divider"></div>
 
@@ -280,14 +277,7 @@ Enter the 9 digits after Liberia's country code. Use the number registered to yo
 <p class="note" style="margin-top:8px">Enter the name registered to the selected Mobile Money wallet.</p>
 </div>
 
-<div class="field" style="margin-top:16px">
-<label for="mobileCurrency">Currency you want to pay in</label>
-<select id="mobileCurrency" required style="width:100%;padding:14px;border:1px solid #dce2ed;border-radius:10px;background:white">
-<option value="USD">US Dollar (USD)</option>
-<option value="LRD">Liberian Dollar (LRD)</option>
-</select>
-<p class="note" id="currencyConversionNote" style="margin-top:8px">USD subscription price. If LRD is selected, the estimated local amount is shown; the provider's confirmed amount/rate will govern payment.</p>
-</div>
+
 
 </div>
 </div>
@@ -301,33 +291,12 @@ Enter the 9 digits after Liberia's country code. Use the number registered to yo
   </div>
   <div class="card-preview-body">
     <p style="font-size:14px;line-height:1.6">
-      Pay your Klubo Online subscription with a supported credit or debit card.
-      When the payment provider is connected, you will continue to its secure
-      hosted page to enter your card details.
+      Pay your Klubo Online subscription using a supported credit or debit card.
+      Card details are entered only on the payment provider's secure checkout page.
     </p>
-
     <div class="card-brands">
       <span class="card-brand">VISA</span>
       <span class="card-brand">Mastercard</span>
-      <span class="card-brand">Other supported cards</span>
-    </div>
-
-    <div class="hosted-steps">
-      <div class="hosted-step"><span class="step-number">1</span><span><strong>Review your total</strong><br>The selected plan amount remains fixed.</span></div>
-      <div class="hosted-step"><span class="step-number">2</span><span><strong>Enter card details securely</strong><br>The provider's hosted checkout—not this page—will collect card details.</span></div>
-      <div class="hosted-step"><span class="step-number">3</span><span><strong>Return to Klubo Online</strong><br>Your subscription will activate only after server-side payment verification.</span></div>
-    </div>
-
-    <div class="gateway-notice">
-      <strong>Provider integration pending</strong>
-      This is a prepared checkout interface, not a live payment form.
-      It does not request or store card number, expiry date, or CVV.
-      No payment request is sent and no money is collected at this stage.
-    </div>
-
-    <div class="card-security">
-      <strong>Security:</strong> card information will be handled by the approved
-      payment provider's hosted page, not stored in Klubo Online's website or database.
     </div>
   </div>
 </div>
@@ -387,7 +356,7 @@ Continue securely using the selected payment method. Klubo Online will not ask y
 <div class="divider"></div>
 
 <p class="note">
-Your subscription gives you access to Klubo Online seller features. Shop activation and renewal are based on verified payment status.
+Your subscription gives you access to Klubo Online seller features.
 </p>
 
 <div class="divider"></div>
@@ -417,10 +386,7 @@ const SUPABASE_KEY = "sb_publishable_1cQH2bCW3YdS-fIksacosA_sm-U-v3e";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const PRICES = Object.freeze({ monthly:6, yearly:100 });
-const DISPLAY_LRD_PER_USD = 162.8660; // Indicative UI estimate; server/provider must use approved rate.
-const selectedCurrency = () => $("mobileCurrency")?.value || "USD";
-const displayAmount = () => selectedMethod() === "mobile" && selectedCurrency() === "LRD" ? Math.round(amount()*DISPLAY_LRD_PER_USD) : amount();
-const formatSelectedAmount = () => selectedMethod() === "mobile" && selectedCurrency() === "LRD" ? "L$ " + displayAmount().toLocaleString("en-US") : "$" + amount().toFixed(2) + " USD";
+const formatSelectedAmount = () => "$" + amount().toFixed(2) + " USD";
 
 const selectedPlan = () =>
   document.querySelector('[name="plan"]:checked')?.value || "monthly";
@@ -470,7 +436,7 @@ function updateSummary() {
 
   $("sumAmount").textContent = formatSelectedAmount();
   $("payButton").textContent = "Continue to Payment — " + formatSelectedAmount();
-  if ($("currencyConversionNote")) $("currencyConversionNote").textContent = selectedCurrency() === "LRD" ? "Estimated conversion at L$ " + DISPLAY_LRD_PER_USD.toFixed(4) + " per USD (not a live quote). Final LRD amount and exchange rate must be confirmed by the payment provider before you approve payment." : "You will pay the fixed subscription amount in US Dollars.";
+
 }
 
 function updateSections() {
@@ -586,9 +552,8 @@ async function submitPayment() {
     const requestBody = {
       plan,
       amount_usd: amount(),
-      currency: method === "mobile" ? selectedCurrency() : "USD",
-      amount_requested: method === "mobile" ? displayAmount() : amount(),
-      exchange_rate_lrd_per_usd: method === "mobile" && selectedCurrency() === "LRD" ? DISPLAY_LRD_PER_USD : null,
+      currency: "USD",
+      amount_requested: amount(),
       payment_method: method === "mobile" ? "mobile_money" : "credit_debit_card",
       provider_name: provider,
       payer_name: method === "mobile" ? $("payerName").value.trim() : null,
@@ -674,7 +639,7 @@ document.querySelectorAll('[name="provider"]')
     });
   });
 
-["phone", "payerName", "mobileCurrency"].forEach(id => {
+["phone", "payerName"].forEach(id => {
   $(id).addEventListener("input", () => {
     if (id === "phone") {
       $(id).value = $(id).value.replace(/\D/g, "").slice(0, 9);
