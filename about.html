@@ -79,6 +79,61 @@
       .footer-content{grid-template-columns:1fr 1fr}
     }
 
+
+    /* Klubo premium colour palette */
+    :root{
+      --primary:#123B5D;
+      --border:#DCE7EA;
+      --klubo-navy:#123B5D;
+      --klubo-teal:#087E83;
+      --klubo-mint:#E8F5F1;
+      --klubo-gold:#F2B84B;
+      --klubo-ink:#183247;
+      --klubo-muted:#526B78;
+      --klubo-paper:#F4F8F7;
+    }
+    body{background:var(--klubo-paper);color:var(--klubo-ink)}
+    .brand-wordmark{color:var(--klubo-navy)}
+    .brand-wordmark span{color:var(--klubo-teal)}
+    .about-hero{
+      background:linear-gradient(125deg,#103653 0%,#087E83 100%);
+      color:#fff;position:relative;overflow:hidden;
+      box-shadow:0 14px 36px rgba(18,59,93,.14)
+    }
+    .about-hero:after{
+      content:"";position:absolute;width:220px;height:220px;border-radius:50%;
+      right:-75px;bottom:-115px;border:28px solid rgba(255,255,255,.09);
+      pointer-events:none
+    }
+    .about-hero .eyebrow{color:#F7D58A}
+    .about-hero h1{color:#fff}
+    .about-hero p{color:#E5F4F2}
+    .about-section{
+      background:#fff;border:1px solid #DCE8E5;
+      box-shadow:0 8px 24px rgba(22,62,73,.045)
+    }
+    .about-section h2{color:var(--klubo-navy)}
+    .about-section p{color:var(--klubo-muted)}
+    .about-card{
+      background:linear-gradient(145deg,#F1F8F6,#F8FBFA);
+      border:1px solid #DDEBE6
+    }
+    .about-card h3{color:var(--klubo-teal)}
+    .founder-photo-wrap{
+      background:var(--klubo-mint);
+      border:4px solid #fff;
+      box-shadow:0 10px 28px rgba(8,126,131,.17)
+    }
+    .about-primary{background:var(--klubo-teal);color:#fff}
+    .about-primary:hover{background:#06686D}
+    .about-secondary{background:#FFF4D9;color:#704D0C}
+    .footer{background:linear-gradient(115deg,#102F49,#124F5A);color:#fff}
+    .footer-wordmark{color:#fff}
+    .footer-wordmark span{color:#F2C66D}
+    .footer-links a{color:#D0E4E3}
+    .footer-links a:hover{color:#F7D58A}
+    .footer-bottom{border-top-color:rgba(255,255,255,.18);color:#D0E4E3}
+
     /* Final responsive layout refinements */
     html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
     img{max-width:100%}
