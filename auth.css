@@ -145,3 +145,28 @@ form button:disabled {
         font-size: 23px;
     }
 }
+
+
+/* Klubo brand palette: navy, teal and warm gold */
+:root{
+  --klubo-navy:#123B5D;--klubo-teal:#087E83;--klubo-gold:#F2B84B;
+  --klubo-paper:#F4F8F7;--klubo-ink:#183247;--klubo-muted:#526B78;
+  --klubo-border:#DCE8E5;
+}
+body{background:linear-gradient(145deg,#F4F8F7,#EAF3F1);color:var(--klubo-ink)}
+header{background:#fff;border-bottom:1px solid var(--klubo-border);box-shadow:0 4px 18px rgba(18,59,93,.05)}
+header a{color:var(--klubo-teal)}
+.logo{color:var(--klubo-navy)}
+.logo span{color:var(--klubo-teal)}
+.auth-card{border:1px solid var(--klubo-border);border-radius:20px;box-shadow:0 16px 42px rgba(18,59,93,.09)}
+.auth-card h1{color:var(--klubo-navy)}
+.auth-card>p{color:var(--klubo-muted)}
+form label{color:var(--klubo-navy)}
+form input{border:1px solid var(--klubo-border);background:#FBFDFC;color:var(--klubo-ink);transition:border-color .2s,box-shadow .2s}
+form input:focus{border-color:var(--klubo-teal);box-shadow:0 0 0 3px rgba(8,126,131,.12)}
+form button{background:linear-gradient(120deg,var(--klubo-navy),var(--klubo-teal));box-shadow:0 7px 16px rgba(8,126,131,.16);transition:transform .2s,box-shadow .2s}
+form button:hover{background:var(--klubo-teal);transform:translateY(-1px);box-shadow:0 10px 20px rgba(8,126,131,.2)}
+.login-link a{color:var(--klubo-teal)}
+.auth-switch a,#forgotPasswordLink{color:var(--klubo-teal)!important}
+footer{color:var(--klubo-muted)}
+@media(max-width:480px){.auth-card{padding:23px 19px;border-radius:16px}.auth-container{padding:24px 13px}}
