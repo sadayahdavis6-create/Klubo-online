@@ -10,7 +10,7 @@
     <meta name="description" content="Discover and shop products from local sellers across Liberia on Klubo Online.">
     <meta name="theme-color" content="#102B50">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=about-fix-1">
 
     <!-- Logo styling -->
     <style>
@@ -44,6 +44,9 @@
                 height: 55px;
             }
         }
+    
+        .mobile-about-link { display: none; color: #12345A; font-size: 13px; font-weight: 700; white-space: nowrap; }
+        @media (max-width: 700px) { .mobile-about-link { display: inline-flex; align-items: center; padding: 8px 9px; border: 1px solid #dce5ef; border-radius: 8px; } .header-actions { gap: 7px; } .sell-button { padding: 9px 10px; } }
     </style>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -72,6 +75,7 @@
             </nav>
 
             <div class="header-actions">
+                <a href="about.html" class="mobile-about-link">About</a>
 
                 <a href="login.html" class="sell-button">
                     <span>+</span> Sell on Klubo
