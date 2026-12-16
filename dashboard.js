@@ -408,12 +408,64 @@ function collectSizeStock() {
 /* 9. PRODUCT IMAGE */
 
 let selectedImageFile = null;
+const MAX_SOURCE_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_STORED_IMAGE_SIZE = 1.8 * 1024 * 1024;
+const MAX_IMAGE_DIMENSION = 1600;
+
+async function compressProductImage(file) {
+    if (file.size <= MAX_STORED_IMAGE_SIZE) return file;
+
+    let bitmap;
+    try {
+        bitmap = await createImageBitmap(file);
+    } catch (error) {
+        throw new Error("This image could not be opened. Please choose another JPG, PNG, or WebP image.");
+    }
+
+    try {
+        const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Image compression is not supported by this browser.");
+        context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+        const encode = (quality, type = "image/webp") => new Promise(resolve => {
+            canvas.toBlob(resolve, type, quality);
+        });
+
+        let blob = await encode(0.86);
+        if (!blob) blob = await encode(0.82, "image/jpeg");
+        if (!blob) throw new Error("Could not compress this image. Please try another photo.");
+
+        for (const quality of [0.78, 0.70, 0.62, 0.54]) {
+            if (blob.size <= MAX_STORED_IMAGE_SIZE) break;
+            const next = await encode(quality, blob.type || "image/webp");
+            if (!next) break;
+            blob = next;
+        }
+
+        if (blob.size > MAX_STORED_IMAGE_SIZE) {
+            throw new Error("This photo is still too large after compression. Please choose a smaller image.");
+        }
+
+        const extension = blob.type === "image/jpeg" ? "jpg" : "webp";
+        return new File([blob], `product-${Date.now()}.${extension}`, {
+            type: blob.type,
+            lastModified: Date.now()
+        });
+    } finally {
+        bitmap.close();
+    }
+}
 
 if ($("productImage")) {
-    $("productImage").addEventListener("change", event => {
+    $("productImage").addEventListener("change", async event => {
         const file = event.target.files[0];
-        selectedImageFile = file || null;
         const preview = $("productImagePreview");
+        selectedImageFile = null;
 
         if (!file) {
             if (preview) preview.removeAttribute("src");
@@ -423,25 +475,39 @@ if ($("productImage")) {
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
             showMessage("Please select a JPG, PNG, or WebP image.");
             event.target.value = "";
-            selectedImageFile = null;
             return;
         }
 
-        if (file.size > 2 * 1024 * 1024) {
-            showMessage("Image size must not exceed 2MB.");
+        if (file.size > MAX_SOURCE_IMAGE_SIZE) {
+            showMessage("Product photos must be 5MB or smaller.");
             event.target.value = "";
-            selectedImageFile = null;
             return;
         }
 
-        if (preview) preview.src = URL.createObjectURL(file);
+        try {
+            showMessage("Preparing and compressing your product photo...");
+            selectedImageFile = await compressProductImage(file);
+            if (preview) {
+                if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+                const previewUrl = URL.createObjectURL(selectedImageFile);
+                preview.src = previewUrl;
+                preview.dataset.objectUrl = previewUrl;
+            }
+            const originalSize = (file.size / (1024 * 1024)).toFixed(2);
+            const finalSize = (selectedImageFile.size / (1024 * 1024)).toFixed(2);
+            showMessage(`Photo ready: ${originalSize}MB reduced to ${finalSize}MB.`);
+        } catch (error) {
+            selectedImageFile = null;
+            event.target.value = "";
+            showMessage(error.message || "Could not prepare this product photo.");
+        }
     });
 }
 
 async function uploadProductImage(file) {
     if (!file || !currentUser) return null;
 
-    const extension = file.name.split(".").pop().toLowerCase();
+    const extension = file.type === "image/jpeg" ? "jpg" : "webp";
     const filePath = `${currentUser.id}/${Date.now()}.${extension}`;
 
     const { error } = await db.storage
