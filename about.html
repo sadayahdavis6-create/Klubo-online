@@ -20,13 +20,13 @@
     .about-card{background:#F5F8FC;border:1px solid var(--border);border-radius:14px;padding:22px}
     .about-card h3{color:var(--primary);margin-bottom:8px}
     .founder-panel{display:grid;grid-template-columns:180px 1fr;gap:25px;align-items:center}
-    .founder-placeholder{height:180px;border-radius:16px;background:#EAF4FF;display:grid;place-items:center;color:#1764A1;font-size:52px;font-weight:800}
+    .founder-photo-wrap{width:100%;max-width:240px;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#EAF4FF;box-shadow:0 8px 24px rgba(16,43,80,.12)}\n    .founder-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%}
     .about-note{font-size:13px;color:#718096!important}
     .about-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
     .about-cta a{display:inline-block;padding:12px 18px;border-radius:9px;font-weight:700}
     .about-primary{background:#0875D1;color:#fff}
     .about-secondary{background:#EAF4FF;color:#12345A}
-    @media(max-width:650px){.about-grid{grid-template-columns:1fr}.founder-panel{grid-template-columns:1fr}.founder-placeholder{height:145px}}
+    @media(max-width:650px){.about-grid{grid-template-columns:1fr}.founder-panel{grid-template-columns:1fr}.founder-photo-wrap{max-width:210px}}
   
 
     *{box-sizing:border-box}
@@ -65,7 +65,7 @@
       .about-section{padding:22px 18px;margin-top:16px;border-radius:14px}
       .about-section h2{font-size:22px}
       .founder-panel{grid-template-columns:1fr;gap:16px}
-      .founder-placeholder{height:130px}
+      .founder-photo-wrap{max-width:190px}
       .footer-content{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
       .footer-brand{grid-column:1/-1}
       .footer{padding:32px 5% 18px}
@@ -140,12 +140,12 @@
   <section class="about-section" id="founder">
     <h2>Meet the Founder</h2>
     <div class="founder-panel">
-      <div class="founder-placeholder" aria-label="Founder photo placeholder"><span>SD</span><small>Founder profile</small></div>
+      <div class="founder-photo-wrap"><img class="founder-photo" src="klubo-founder.jpg" alt="Sadayah Isaac Davis, Founder and Chief Executive Officer of Klubo Online" loading="lazy"></div>
       <div>
         <h3 style="color:#12345A;font-size:22px">Sadayah Isaac Davis</h3>
         <p><strong>Founder &amp; Chief Executive Officer, Klubo Online</strong></p>
         <p>Sadayah Isaac Davis founded Klubo Online with the goal of using technology to make Liberian businesses easier to discover and connect with customers. His focus is on building a practical digital marketplace that supports local entrepreneurship and contributes to the growth of digital commerce in Liberia.</p>
-        <p class="about-note">A professional founder photograph and expanded biography can be added when approved for publication.</p>
+        
       </div>
     </div>
   </section>
