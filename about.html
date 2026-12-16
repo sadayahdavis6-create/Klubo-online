@@ -6,7 +6,7 @@
   <title>About Klubo Online | Our Story, Mission & Founder</title>
   <meta name="description" content="Learn about Klubo Online, a digital marketplace created with Liberia in mind. Discover our story, mission, vision and founder.">
   <meta name="theme-color" content="#102B50">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=about-layout-fix-2">
   <style>
     .about-page{max-width:1120px;width:90%;margin:38px auto 70px}
     .about-hero{background:linear-gradient(120deg,#102D52,#1764A1);color:#fff;border-radius:22px;padding:clamp(32px,6vw,70px);text-align:left}
@@ -27,6 +27,47 @@
     .about-primary{background:#0875D1;color:#fff}
     .about-secondary{background:#EAF4FF;color:#12345A}
     @media(max-width:650px){.about-grid{grid-template-columns:1fr}.founder-panel{grid-template-columns:1fr}.founder-placeholder{height:145px}}
+  
+    .about-page{box-sizing:border-box}
+    .about-page *{box-sizing:border-box}
+    .header .header-container{width:100%;max-width:1400px;min-height:76px;margin:auto;padding:10px 5%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .header .logo{display:inline-flex;align-items:center;min-width:0}
+    .header .logo img{display:block;max-width:145px;width:auto;height:auto;max-height:48px;object-fit:contain}
+    .header .main-nav{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,25px);flex-wrap:wrap}
+    .header .nav-link{display:inline-block;padding:8px 2px;text-decoration:none}
+    .header .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .about-page p{line-height:1.75}
+    .about-section{scroll-margin-top:90px}
+    .footer{background:#0B203A;color:#fff;margin-top:50px;padding:42px 5% 20px}
+    .footer-content{max-width:1120px;margin:auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:26px;padding-bottom:30px}
+    .footer .logo img{max-width:145px;max-height:48px;object-fit:contain}
+    .footer-links{display:flex;flex-direction:column;gap:10px}
+    .footer-links a{color:#B5C4D5;text-decoration:none}
+    .footer-bottom{max-width:1120px;margin:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#B5C4D5;font-size:12px}
+    @media(max-width:760px){
+      .header .header-container{justify-content:space-between;gap:10px;padding:10px 4%}
+      .header .main-nav{order:3;width:100%;justify-content:flex-start;gap:8px 18px;padding:7px 0 2px}
+      .header .nav-link{font-size:13px}
+      .header .logo img{max-width:118px;max-height:42px}
+      .header .sell-button,.header .account-link{font-size:12px}
+      .about-page{width:92%;margin:20px auto 42px}
+      .about-hero{border-radius:16px;padding:30px 22px}
+      .about-hero p{font-size:15px}
+      .about-section{padding:22px 18px;margin-top:16px;border-radius:14px}
+      .about-section h2{font-size:22px}
+      .founder-panel{grid-template-columns:1fr;gap:16px}
+      .founder-placeholder{height:130px}
+      .footer-content{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+      .footer-brand{grid-column:1/-1}
+      .footer{padding:32px 5% 18px}
+    }
+    @media(max-width:380px){
+      .header .sell-button{padding:8px 9px}
+      .header .logo img{max-width:98px}
+      .header .main-nav{gap:7px 13px}
+      .about-hero h1{font-size:32px}
+      .footer-content{grid-template-columns:1fr 1fr}
+    }
   </style>
 </head>
 <body>
