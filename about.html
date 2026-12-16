@@ -190,6 +190,32 @@
       .footer-content{grid-template-columns:1fr}
       .footer-brand{grid-column:auto}
     }
+
+    /* Subtle, smooth interactions */
+    .about-hero,.about-section,.about-card,.founder-photo-wrap,.about-cta a,
+    .header .nav-link,.footer-links a{
+      transition:transform .28s ease,box-shadow .28s ease,background-color .28s ease,
+      border-color .28s ease,color .28s ease,opacity .28s ease
+    }
+    .about-section{box-shadow:0 5px 18px rgba(22,62,73,.035)}
+    .about-section:hover{box-shadow:0 12px 28px rgba(22,62,73,.075)}
+    .about-card:hover{transform:translateY(-3px);box-shadow:0 9px 22px rgba(8,126,131,.09);border-color:#B9DAD1}
+    .about-cta a{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease}
+    .about-primary:hover,.about-secondary:hover{transform:translateY(-2px);box-shadow:0 7px 17px rgba(18,59,93,.14)}
+    .header .nav-link:hover{color:var(--klubo-teal)}
+    .founder-photo{transition:transform .45s ease}
+    .founder-photo-wrap:hover .founder-photo{transform:scale(1.025)}
+    .about-hero{background-size:140% 140%;animation:kluboHeroGlow 14s ease-in-out infinite alternate}
+    @keyframes kluboHeroGlow{from{background-position:0% 50%}to{background-position:100% 50%}}
+    a:focus-visible{outline:3px solid var(--klubo-gold);outline-offset:3px;border-radius:5px}
+    @media(hover:none){
+      .about-card:hover,.about-section:hover,.about-cta a:hover{transform:none;box-shadow:0 5px 18px rgba(22,62,73,.04)}
+      .founder-photo-wrap:hover .founder-photo{transform:none}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+    }
+
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
    
 /* Founder section visual refresh */
