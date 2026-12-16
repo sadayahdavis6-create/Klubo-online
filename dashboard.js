@@ -31,6 +31,30 @@ const productsTable = $("productsTable");
 const ordersTable = $("ordersTable");
 
 
+/* Dashboard table pagination */
+const DASHBOARD_PAGE_SIZE = 25;
+let productRowsVisible = DASHBOARD_PAGE_SIZE;
+let orderRowsVisible = DASHBOARD_PAGE_SIZE;
+
+function renderDashboardPager(table, pagerId, total, visible, onMore) {
+    let pager = document.getElementById(pagerId);
+    if (!pager) {
+        pager = document.createElement("div");
+        pager.id = pagerId;
+        pager.className = "dashboard-table-pager";
+        const host = table.parentElement;
+        host.insertAdjacentElement("afterend", pager);
+    }
+
+    const remaining = Math.max(0, total - visible);
+    pager.innerHTML = remaining > 0
+        ? `<span>Showing ${visible.toLocaleString()} of ${total.toLocaleString()}</span><button type="button" class="dashboard-load-more">Load more</button>`
+        : `<span>Showing ${visible.toLocaleString()} of ${total.toLocaleString()}</span>`;
+
+    const button = pager.querySelector("button");
+    if (button) button.addEventListener("click", onMore);
+}
+
 /* 3. HELPERS */
 
 function escapeHTML(value) {
@@ -582,12 +606,18 @@ function renderProducts() {
         return matchesSearch && matchesFilter;
     });
 
+    const visible = filtered.slice(0, productRowsVisible);
+    renderDashboardPager(productsTable, "productTablePager", filtered.length, visible.length, () => {
+        productRowsVisible += DASHBOARD_PAGE_SIZE;
+        renderProducts();
+    });
+
     if (!filtered.length) {
         productsTable.innerHTML = `<tr><td colspan="6">No products found.</td></tr>`;
         return;
     }
 
-    productsTable.innerHTML = filtered.map(product => {
+    productsTable.innerHTML = visible.map(product => {
         const stock = getProductStock(product);
         const availability = product.available ? "Available" : "Unavailable";
 
@@ -610,8 +640,8 @@ function renderProducts() {
     }).join("");
 }
 
-if ($("productSearch")) $("productSearch").addEventListener("input", renderProducts);
-if ($("productFilter")) $("productFilter").addEventListener("change", renderProducts);
+if ($("productSearch")) $("productSearch").addEventListener("input", () => { productRowsVisible = DASHBOARD_PAGE_SIZE; renderProducts(); });
+if ($("productFilter")) $("productFilter").addEventListener("change", () => { productRowsVisible = DASHBOARD_PAGE_SIZE; renderProducts(); });
 
 
 /* 12. PRODUCT FORM */
@@ -966,12 +996,18 @@ function renderOrders() {
         return matchesSearch && matchesFilter;
     });
 
+    const visible = filtered.slice(0, orderRowsVisible);
+    renderDashboardPager(ordersTable, "orderTablePager", filtered.length, visible.length, () => {
+        orderRowsVisible += DASHBOARD_PAGE_SIZE;
+        renderOrders();
+    });
+
     if (!filtered.length) {
         ordersTable.innerHTML = `<tr><td colspan="7">No orders found.</td></tr>`;
         return;
     }
 
-    ordersTable.innerHTML = filtered.map(order => {
+    ordersTable.innerHTML = visible.map(order => {
         const quantity = Number(order.quantity || 1);
         const total = getOrderTotal(order);
         const currency = getOrderCurrency(order);
@@ -1004,8 +1040,8 @@ function renderOrders() {
     }).join("");
 }
 
-if ($("orderSearch")) $("orderSearch").addEventListener("input", renderOrders);
-if ($("orderFilter")) $("orderFilter").addEventListener("change", renderOrders);
+if ($("orderSearch")) $("orderSearch").addEventListener("input", () => { orderRowsVisible = DASHBOARD_PAGE_SIZE; renderOrders(); });
+if ($("orderFilter")) $("orderFilter").addEventListener("change", () => { orderRowsVisible = DASHBOARD_PAGE_SIZE; renderOrders(); });
 
 
 /* 20. CONFIRM ORDER */
