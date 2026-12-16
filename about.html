@@ -6,7 +6,7 @@
   <title>About Klubo Online | Our Story, Mission & Founder</title>
   <meta name="description" content="Learn about Klubo Online, a digital marketplace created with Liberia in mind. Discover our story, mission, vision and founder.">
   <meta name="theme-color" content="#102B50">
-  <link rel="stylesheet" href="style.css?v=about-layout-fix-2">
+  
   <style>
     .about-page{max-width:1120px;width:90%;margin:38px auto 70px}
     .about-hero{background:linear-gradient(120deg,#102D52,#1764A1);color:#fff;border-radius:22px;padding:clamp(32px,6vw,70px);text-align:left}
@@ -28,6 +28,15 @@
     .about-secondary{background:#EAF4FF;color:#12345A}
     @media(max-width:650px){.about-grid{grid-template-columns:1fr}.founder-panel{grid-template-columns:1fr}.founder-placeholder{height:145px}}
   
+
+    *{box-sizing:border-box}
+    body{margin:0;background:#f5f7fb;color:#172b45;font-family:Arial,Helvetica,sans-serif;line-height:1.6;overflow-x:hidden}
+    a{text-decoration:none}
+    .brand-wordmark{display:inline-flex;align-items:center;gap:5px;font-size:22px;font-weight:900;letter-spacing:-.7px;color:#12345A;white-space:nowrap}
+    .brand-wordmark span{color:#0875D1}
+    .footer-wordmark{color:#fff}
+    .founder-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:42px;font-weight:900}
+    .founder-placeholder small{font-size:11px;font-weight:600;letter-spacing:.5px}
     .about-page{box-sizing:border-box}
     .about-page *{box-sizing:border-box}
     .header .header-container{width:100%;max-width:1400px;min-height:76px;margin:auto;padding:10px 5%;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
@@ -73,7 +82,7 @@
 <body>
 <header class="header">
   <div class="header-container">
-    <a href="index.html" class="logo"><img src="klubo.jpg" alt="Klubo Online Logo"></a>
+    <a href="index.html" class="brand-wordmark" aria-label="Klubo Online home"><span>KLUBO</span> ONLINE</a>
     <nav class="main-nav">
       <a href="index.html" class="nav-link">Home</a>
       <a href="index.html#categories" class="nav-link">Categories</a>
@@ -131,7 +140,7 @@
   <section class="about-section" id="founder">
     <h2>Meet the Founder</h2>
     <div class="founder-panel">
-      <div class="founder-placeholder" aria-label="Founder photo placeholder">SD</div>
+      <div class="founder-placeholder" aria-label="Founder photo placeholder"><span>SD</span><small>Founder profile</small></div>
       <div>
         <h3 style="color:#12345A;font-size:22px">Sadayah Isaac Davis</h3>
         <p><strong>Founder &amp; Chief Executive Officer, Klubo Online</strong></p>
@@ -160,7 +169,7 @@
 <footer class="footer">
   <div class="footer-content">
     <div class="footer-brand">
-      <a href="index.html" class="logo"><img src="klubo.jpg" alt="Klubo Online Logo"></a>
+      <a href="index.html" class="brand-wordmark footer-wordmark" aria-label="Klubo Online home"><span>KLUBO</span> ONLINE</a>
       <p>Liberia's marketplace for discovering products and connecting local sellers with customers.</p>
     </div>
     <div class="footer-links"><h3>Explore</h3><a href="index.html">Home</a><a href="index.html#marketplace">Marketplace</a><a href="about.html">About Klubo</a></div>
