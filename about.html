@@ -78,6 +78,64 @@
       .about-hero h1{font-size:32px}
       .footer-content{grid-template-columns:1fr 1fr}
     }
+
+    /* Final responsive layout refinements */
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    img{max-width:100%}
+    .header{width:100%;position:relative;z-index:5}
+    .header .header-container{width:100%;max-width:1200px}
+    .about-page{max-width:1120px}
+    .about-hero,.about-section,.about-card{min-width:0}
+    .about-hero p,.about-section p,.about-card p{overflow-wrap:anywhere}
+    .founder-photo-wrap{width:100%;height:auto;min-height:0;aspect-ratio:4/5}
+    .founder-photo{width:100%;height:100%;min-height:0;object-fit:cover}
+    .footer-links a{display:inline-block;min-height:28px}
+    @media(max-width:760px){
+      .header .header-container{display:flex;flex-wrap:wrap;align-items:center}
+      .header .logo,.header .brand-wordmark{flex:1 1 auto}
+      .header .header-actions{flex:0 1 auto;justify-content:flex-end}
+      .header .main-nav{display:flex;order:3;flex:1 0 100%;width:100%;overflow:visible;flex-wrap:wrap}
+      .about-page{width:min(92%,560px);margin:18px auto 36px}
+      .about-hero{padding:clamp(24px,7vw,34px) clamp(18px,5vw,26px);text-align:left}
+      .about-hero h1{font-size:clamp(30px,8vw,42px);overflow-wrap:anywhere}
+      .about-hero p{font-size:15px;line-height:1.65}
+      .about-section{padding:clamp(18px,5vw,24px);margin-top:14px}
+      .about-section h2{font-size:clamp(20px,5.5vw,24px);line-height:1.25}
+      .about-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+      .about-card{padding:18px}
+      .founder-panel{grid-template-columns:minmax(0,1fr);justify-items:start;gap:16px}
+      .founder-photo-wrap{width:min(68vw,230px);max-width:230px;aspect-ratio:4/5}
+      .founder-panel>div:last-child{width:100%;min-width:0}
+      .about-cta{display:grid;grid-template-columns:1fr;gap:10px}
+      .about-cta a{text-align:center;width:100%;padding:13px 16px}
+      .footer-content{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+      .footer-brand{grid-column:1/-1}
+      .footer-links{min-width:0;overflow-wrap:anywhere}
+      .footer-links h3{font-size:15px}
+      .footer-bottom{flex-direction:column;gap:4px}
+      .footer-bottom p{margin:4px 0}
+    }
+    @media(max-width:420px){
+      .header .header-container{padding:10px 4%;gap:8px}
+      .brand-wordmark{font-size:19px}
+      .header .header-actions{gap:6px}
+      .header .sell-button,.header .account-link{font-size:11px;padding:8px 9px}
+      .header .main-nav{gap:4px 14px}
+      .header .nav-link{font-size:12px;padding:6px 0}
+      .about-page{width:92%;margin-top:14px}
+      .about-hero{border-radius:14px}
+      .about-section{border-radius:12px}
+      .footer{padding:28px 5% 16px}
+      .footer-content{gap:20px 12px}
+    }
+    @media(max-width:340px){
+      .header .account-link{display:none}
+      .brand-wordmark{font-size:17px}
+      .header .sell-button{font-size:10px}
+      .footer-content{grid-template-columns:1fr}
+      .footer-brand{grid-column:auto}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   </style>
 </head>
 <body>
