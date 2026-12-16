@@ -1651,6 +1651,47 @@ function renderPaymentSubmissionStatus() {
    from the seller dashboard.
 */
 
+/* 34. WHATSAPP INVENTORY ALERT PREFERENCES */
+
+async function loadWhatsAppAlertPreferences() {
+    if (!currentUser) return;
+    const { data, error } = await db.from("seller_notification_preferences")
+        .select("whatsapp_inventory_alerts, whatsapp_phone")
+        .eq("seller_id", currentUser.id).maybeSingle();
+    if (error) { console.warn("WhatsApp preferences could not be loaded:", error.message); return; }
+    if ($("whatsappAlertsEnabled")) $("whatsappAlertsEnabled").checked = data?.whatsapp_inventory_alerts === true;
+    if ($("whatsappAlertPhone")) {
+        let digits = String(data?.whatsapp_phone || "").replace(/[^0-9]/g, "");
+        if (digits.startsWith("231")) digits = digits.slice(3);
+        $("whatsappAlertPhone").value = digits.slice(-9);
+    }
+}
+
+async function saveWhatsAppAlertPreferences(event) {
+    event.preventDefault();
+    if (!currentUser) return;
+    const enabled = $("whatsappAlertsEnabled")?.checked === true;
+    const digits = String($("whatsappAlertPhone")?.value || "").replace(/[^0-9]/g, "");
+    const message = $("whatsappAlertsMessage");
+    const button = $("saveWhatsappAlertsBtn");
+    if (enabled && digits.length !== 9) { if (message) message.textContent = "Enter a valid 9-digit Liberia WhatsApp number before enabling alerts."; return; }
+    if (button) { button.disabled = true; button.textContent = "Saving..."; }
+    const { error } = await db.from("seller_notification_preferences").upsert({
+        seller_id: currentUser.id,
+        whatsapp_inventory_alerts: enabled,
+        whatsapp_phone: enabled ? "+231" + digits : null,
+        consented_at: enabled ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString()
+    }, { onConflict: "seller_id" });
+    if (button) { button.disabled = false; button.textContent = "Save WhatsApp Preferences"; }
+    if (error) { console.error("WhatsApp preference save error:", error); if (message) message.textContent = "Could not save preferences. Please try again."; return; }
+    if (message) message.textContent = enabled
+        ? "Your consent and WhatsApp number have been saved. Automatic delivery will begin after Klubo connects its WhatsApp messaging provider."
+        : "WhatsApp inventory alerts are turned off.";
+}
+
+if ($("whatsappAlertsForm")) $("whatsappAlertsForm").addEventListener("submit", saveWhatsAppAlertPreferences);
+
 /* 35. INITIALIZE DASHBOARD */
 
 async function initializeDashboard() {
@@ -1666,7 +1707,8 @@ async function initializeDashboard() {
         loadProducts(),
         loadOrders(),
         loadSellerSubscription(),
-        loadShopViews()
+        loadShopViews(),
+        loadWhatsAppAlertPreferences()
     ]);
 
     updateInventoryFields();
