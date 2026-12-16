@@ -24,6 +24,10 @@ const searchButton = document.getElementById("searchButton");
 let products = [];
 let marketplaceShops = [];
 let selectedCategory = "";
+const MARKETPLACE_PAGE_SIZE = 40;
+let nextProductOffset = 0;
+let hasMoreProducts = true;
+let isLoadingMoreProducts = false;
 
 
 // 3. SELLER INFORMATION
@@ -131,139 +135,93 @@ function getStockStatus(product) {
 
 // 6. LOAD PRODUCTS AND SELLER INFORMATION
 
-async function loadProducts() {
-    if (!productGrid) {
-        console.error("Product grid not found.");
-        return;
+async function loadProducts(append = false) {
+    if (!productGrid || isLoadingMoreProducts) return;
+    if (!append) {
+        nextProductOffset = 0;
+        hasMoreProducts = true;
+        products = [];
+        productGrid.innerHTML = `
+            <div class="loading"><p>Loading products from Klubo Online...</p></div>
+        `;
+        if (productCount) productCount.textContent = "Please wait...";
     }
-
-    productGrid.innerHTML = `
-        <div class="loading">
-            <p>Loading products from Klubo Online...</p>
-        </div>
-    `;
-
-    if (productCount) {
-        productCount.textContent = "Please wait...";
-    }
+    isLoadingMoreProducts = true;
+    const loadButton = document.getElementById("loadMoreProductsButton");
+    if (loadButton) { loadButton.disabled = true; loadButton.textContent = "Loading..."; }
 
     try {
-        // First, retrieve all publicly visible available products.
+        const from = nextProductOffset;
+        const to = from + MARKETPLACE_PAGE_SIZE - 1;
         const { data: productData, error: productError } = await db
             .from("products")
             .select(`
-                id,
-                name,
-                price,
-                currency,
-                photo_url,
-                description,
-                category,
-                location,
-                available,
-                seller_id,
-                inventory_type,
-                stock_quantity,
-                size_stock,
-                created_at
+                id, name, price, currency, photo_url, description, category,
+                location, available, seller_id, inventory_type,
+                stock_quantity, size_stock, created_at
             `)
             .eq("available", true)
-            .order("created_at", { ascending: false });
+            .order("created_at", { ascending: false })
+            .range(from, to);
 
-        if (productError) {
-            throw productError;
-        }
-
+        if (productError) throw productError;
         const loadedProducts = productData || [];
+        hasMoreProducts = loadedProducts.length === MARKETPLACE_PAGE_SIZE;
+        nextProductOffset += loadedProducts.length;
 
-        // Retrieve the seller profiles separately.
-        const sellerIds = [
-            ...new Set(
-                loadedProducts
-                    .map(product => product.seller_id)
-                    .filter(Boolean)
-            )
-        ];
-
+        const sellerIds = [...new Set(loadedProducts.map(p => p.seller_id).filter(Boolean))];
         let sellerMap = {};
-
-        if (sellerIds.length > 0) {
+        if (sellerIds.length) {
             const { data: sellerData, error: sellerError } = await db
                 .from("sellers")
-                .select(`
-                    id,
-                    name,
-                    shop_name,
-                    shop_slug,
-                    location
-                `)
+                .select("id, name, shop_name, shop_slug, location")
                 .in("id", sellerIds);
-
-            if (sellerError) {
-                console.warn(
-                    "Seller information could not be loaded:",
-                    sellerError
-                );
-            } else {
-                (sellerData || []).forEach(seller => {
-                    sellerMap[seller.id] = seller;
-                });
-            }
+            if (sellerError) console.warn("Seller information could not be loaded:", sellerError);
+            else (sellerData || []).forEach(seller => { sellerMap[seller.id] = seller; });
         }
 
-        // Load public seller names separately so customers can search for a shop
-        // even when the seller's products do not match the search phrase.
-        const { data: publicShops, error: publicShopError } = await db
-            .from("sellers")
-            .select("id, name, shop_name, shop_slug, location")
-            .order("shop_name", { ascending: true });
-        if (publicShopError) {
-            console.warn("Shop directory could not be loaded:", publicShopError);
-            marketplaceShops = Object.values(sellerMap);
-        } else {
-            marketplaceShops = publicShops || [];
+        if (!append) {
+            const { data: publicShops, error: publicShopError } = await db
+                .from("sellers")
+                .select("id, name, shop_name, shop_slug, location")
+                .order("shop_name", { ascending: true });
+            if (publicShopError) {
+                console.warn("Shop directory could not be loaded:", publicShopError);
+                marketplaceShops = Object.values(sellerMap);
+            } else marketplaceShops = publicShops || [];
         }
 
-        // Attach the seller information to each product.
-        products = loadedProducts.map(product => ({
+        const pageProducts = loadedProducts.map(product => ({
             ...product,
             sellers: sellerMap[product.seller_id] || {}
-        }));
-
-        // Hide products with zero stock.
-        // Products with legacy inventory remain visible.
-        products = products.filter(product => {
+        })).filter(product => {
             const stock = getStockQuantity(product);
             return stock === null || stock > 0;
         });
 
-        displayProducts(products);
-
+        products = append ? products.concat(pageProducts) : pageProducts;
+        searchProducts();
         console.log("Klubo marketplace loaded:", products.length, "products.");
-
     } catch (error) {
         console.error("Product loading error:", error);
-
-        productGrid.innerHTML = `
-            <div class="empty-message">
-                <h3>Unable to load products</h3>
-                <p>${escapeHTML(error.message || "Please try again.")}</p>
-                <button id="retryProductsButton" type="button">
-                    Try Again
-                </button>
-            </div>
-        `;
-
-        if (productCount) {
-            productCount.textContent = "Products unavailable";
+        if (!append) {
+            productGrid.innerHTML = `
+                <div class="empty-message">
+                    <h3>Unable to load products</h3>
+                    <p>${escapeHTML(error.message || "Please try again.")}</p>
+                    <button id="retryProductsButton" type="button">Try Again</button>
+                </div>`;
+            if (productCount) productCount.textContent = "Products unavailable";
+            document.getElementById("retryProductsButton")?.addEventListener("click", () => loadProducts(false));
+        } else if (productCount) {
+            productCount.textContent = "Could not load more products. Please try again.";
         }
-
-        document
-            .getElementById("retryProductsButton")
-            ?.addEventListener("click", loadProducts);
+    } finally {
+        isLoadingMoreProducts = false;
+        const button = document.getElementById("loadMoreProductsButton");
+        if (button) { button.disabled = false; button.textContent = "Load More Products"; }
     }
 }
-
 
 // 7. SAFE TEXT DISPLAY
 
@@ -505,6 +463,18 @@ function displayProducts(items, shopMatches = []) {
             productGrid.appendChild(productHeading);
         }
         items.forEach(product => productGrid.appendChild(createProductCard(product)));
+    }
+
+    if (hasMoreProducts) {
+        const loadMoreWrap = document.createElement("div");
+        loadMoreWrap.className = "marketplace-load-more";
+        const loadMore = document.createElement("button");
+        loadMore.id = "loadMoreProductsButton";
+        loadMore.type = "button";
+        loadMore.textContent = "Load More Products";
+        loadMore.addEventListener("click", () => loadProducts(true));
+        loadMoreWrap.appendChild(loadMore);
+        productGrid.appendChild(loadMoreWrap);
     }
 
     if (!items.length && !shopMatches.length) {
