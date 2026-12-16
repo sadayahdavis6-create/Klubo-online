@@ -773,6 +773,28 @@
           </div>
         </form>
 
+        <section class="form-panel" style="margin-top:20px">
+          <h3>WhatsApp Inventory Alerts</h3>
+          <p style="margin:8px 0 16px;color:#64748b;line-height:1.6">Choose whether Klubo may send you WhatsApp alerts when a product is running low or becomes unavailable. This setting only saves your consent and number; automatic WhatsApp delivery will be enabled after the messaging provider is connected.</p>
+          <form id="whatsappAlertsForm">
+            <div class="form-group">
+              <label for="whatsappAlertPhone">WhatsApp number</label>
+              <input id="whatsappAlertPhone" type="tel" inputmode="numeric" placeholder="9-digit Liberia number (e.g. 088123456)" maxlength="9">
+              <small>Enter the 9 digits after +231. Use a WhatsApp number you can receive messages on.</small>
+            </div>
+            <div class="form-group" style="margin-top:14px">
+              <label style="display:flex;align-items:flex-start;gap:10px">
+                <input id="whatsappAlertsEnabled" type="checkbox" style="width:auto;margin-top:4px">
+                <span>I agree to receive Klubo Online WhatsApp inventory alerts. I can turn this off at any time.</span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="primary-button" id="saveWhatsappAlertsBtn">Save WhatsApp Preferences</button>
+            </div>
+            <p id="whatsappAlertsMessage" role="status" aria-live="polite" style="margin-top:10px"></p>
+          </form>
+        </section>
+
         <div class="share-shop">
           <div>
             <h3>Your Public Shop</h3>
