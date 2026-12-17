@@ -241,11 +241,14 @@
                     <option value="">All categories</option>
                 </select>
             </label>
-            <label class="marketplace-filter">
-                <span>Location</span>
-                <select id="locationFilter" aria-label="Filter by location">
-                    <option value="">All Liberia</option>
-                </select>
+            <label class="marketplace-filter location-search-filter">
+                <span>Search by location</span>
+                <input id="locationSearch" type="search" list="locationSuggestions" placeholder="Type your town or area..." aria-label="Search products by seller location" autocomplete="off">
+                <datalist id="locationSuggestions">
+                    <option value="Water Side"></option>
+                    <option value="Red Light"></option>
+                </datalist>
+                <small>Suggestions include Water Side and Red Light.</small>
             </label>
             <label class="marketplace-filter">
                 <span>Sort by</span>
