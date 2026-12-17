@@ -145,7 +145,7 @@ async function loadProducts(append = false) {
         hasMoreProducts = true;
         products = [];
         productGrid.innerHTML = `
-            <div class="loading"><p>Loading products from mamaKlubo.com...</p></div>
+            <div class="loading"><p>Loading products from maKlubo.com...</p></div>
         `;
         if (productCount) productCount.textContent = "Please wait...";
     }
