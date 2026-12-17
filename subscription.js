@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateAmount() {
-    const amount = selectedPlan === "yearly" ? 100 : 6;
+    const amount = selectedPlan === "yearly" ? 100 : 7;
 
     if ($("summaryPlan"))
       $("summaryPlan").textContent =
