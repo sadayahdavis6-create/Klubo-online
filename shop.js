@@ -1,6 +1,6 @@
 
 /* =====================================================
-   KLUBO ONLINE - SELLER SHOP
+   MAKLUBO.COM - SELLER SHOP
    Seller Information | Products | Search | Filtering
    Sorting | Inventory | Orders | WhatsApp | Shop Views
 ===================================================== */
@@ -53,7 +53,7 @@ const productCount = document.getElementById("productCount");
 // =====================================================
 
 let seller = null;
-let sellerIsKluboVerified = false;
+let sellerIsmaKluboVerified = false;
 let products = [];
 let selectedProduct = null;
 let orderSubmitted = false;
@@ -238,7 +238,7 @@ async function recordShopView() {
         // Count one visit from this browser for each shop every 24 hours.
         // Unlike sessionStorage, localStorage survives page navigation,
         // refreshes, and closing/reopening the browser.
-        const storageKey = "klubo_shop_view_24h_" + seller.id;
+        const storageKey = "maklubo_shop_view_24h_" + seller.id;
         const now = Date.now();
         const twentyFourHours = 24 * 60 * 60 * 1000;
         let previousView = 0;
@@ -412,7 +412,7 @@ async function loadShop() {
             shopNameElement.textContent = "Loading shop...";
         }
 
-        showMessage("Connecting to Klubo Online...");
+        showMessage("Connecting to mamaKlubo.com...");
 
         // Load seller information using the shop URL slug.
         const { data: sellerData, error: sellerError } = await db
@@ -455,7 +455,7 @@ async function loadShop() {
         // policy as a fallback so visitors can still see the badge.
         let publicVerified = false;
         const { data: rpcVerified, error: rpcError } = await db
-            .rpc("is_klubo_verified_seller", { p_seller_id: seller.id });
+            .rpc("is_maklubo_verified_seller", { p_seller_id: seller.id });
         if (!rpcError) {
             publicVerified = rpcVerified === true;
         } else {
@@ -472,7 +472,7 @@ async function loadShop() {
             publicVerified = !boostError && Boolean(activeBoost && activeBoost.length);
             if (boostError) console.warn("Public active promotion check failed:", boostError.message);
         }
-        sellerIsKluboVerified = publicVerified;
+        sellerIsmaKluboVerified = publicVerified;
 
         let verifiedBadge = document.getElementById("shopVerifiedBadge");
         if (!verifiedBadge && shopNameElement) {
@@ -482,10 +482,10 @@ async function loadShop() {
             shopNameElement.insertAdjacentElement("afterend", verifiedBadge);
         }
         if (verifiedBadge) {
-            verifiedBadge.textContent = "✓ Klubo Verified Seller";
-            verifiedBadge.hidden = !sellerIsKluboVerified;
-            verifiedBadge.style.display = sellerIsKluboVerified ? "inline-flex" : "none";
-            verifiedBadge.setAttribute("aria-label", sellerIsKluboVerified ? "This seller is Klubo Verified" : "");
+            verifiedBadge.textContent = "✓ maKlubo Verified Seller";
+            verifiedBadge.hidden = !sellerIsmaKluboVerified;
+            verifiedBadge.style.display = sellerIsmaKluboVerified ? "inline-flex" : "none";
+            verifiedBadge.setAttribute("aria-label", sellerIsmaKluboVerified ? "This seller is maKlubo Verified" : "");
             verifiedBadge.setAttribute("role", "status");
         }
 
@@ -504,7 +504,7 @@ async function loadShop() {
 
         if (shopDescriptionElement) {
             shopDescriptionElement.textContent = seller.bio ||
-                "Discover products from " + (seller.shop_name || seller.name || "this seller") + " on Klubo Online.";
+                "Discover products from " + (seller.shop_name || seller.name || "this seller") + " on mamaKlubo.com.";
         }
         renderSellerProfile();
 
@@ -587,7 +587,7 @@ function renderSellerProfile() {
         photo.onerror = function(){ this.onerror=null; this.src="https://placehold.co/112x112?text=Seller"; };
     }
     if (name) name.textContent = seller.name || seller.shop_name || "Seller";
-    if (bio) bio.textContent = seller.bio || "Discover products from this seller on Klubo Online.";
+    if (bio) bio.textContent = seller.bio || "Discover products from this seller on mamaKlubo.com.";
 }
 
 // =====================================================
@@ -630,7 +630,7 @@ function renderProducts() {
         const img = document.createElement("img");
 
         img.src = product.photo_url ||
-            "https://placehold.co/400x300?text=Klubo+Online";
+            "https://placehold.co/400x300?text=maKlubo+Online";
 
         img.alt = product.name || "Product";
         img.loading = "lazy";
@@ -644,11 +644,11 @@ function renderProducts() {
         imageWrap.className = "shop-product-image-wrap";
         imageWrap.appendChild(img);
 
-        if (sellerIsKluboVerified) {
+        if (sellerIsmaKluboVerified) {
             const verified = document.createElement("span");
-            verified.className = "klubo-verified-name-badge shop-product-verified";
-            verified.innerHTML = '<span aria-hidden="true">✓</span> Klubo Verified';
-            verified.setAttribute("aria-label", "Product from a Klubo Verified seller");
+            verified.className = "maklubo-verified-name-badge shop-product-verified";
+            verified.innerHTML = '<span aria-hidden="true">✓</span> maKlubo Verified';
+            verified.setAttribute("aria-label", "Product from a maKlubo Verified seller");
             imageWrap.appendChild(verified);
         }
 
@@ -1029,7 +1029,7 @@ if (orderForm) {
                 if (sellerPhone) {
                     const message = encodeURIComponent(
                         "Hello " + (seller.shop_name || "Seller") +
-                        ", I just submitted an order on Klubo Online.\n\n" +
+                        ", I just submitted an order on mamaKlubo.com.\n\n" +
                         "Product: " + selectedProduct.name + "\n" +
                         "Unit Price: " +
                         money(result.unit_price ?? selectedProduct.price, orderCurrency) + "\n" +
