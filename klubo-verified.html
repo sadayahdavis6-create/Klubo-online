@@ -3,74 +3,99 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b5d">
 <title>Klubo Online | Klubo Verified</title>
 <style>
-:root{--navy:#123b5d;--teal:#087e83;--gold:#f2b84b;--muted:#64748b;--line:#e2e8f0}
-*{box-sizing:border-box}body{margin:0;background:#f4f8f8;color:#173047;font-family:Arial,sans-serif;line-height:1.55}.wrap{max-width:780px;margin:32px auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-size:20px;font-weight:900;color:var(--navy)}a{color:var(--teal);font-weight:700;text-decoration:none}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 36px #123b5d0c}.badge{display:inline-flex;align-items:center;gap:7px;background:#e5f5f1;color:#087e83;padding:8px 13px;border-radius:30px;font-weight:800}.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}.plan{border:2px solid var(--line);border-radius:15px;padding:18px;cursor:pointer}.plan:has(input:checked){border-color:var(--teal);background:#f0faf8}.plan input{accent-color:var(--teal)}.price{font-size:32px;font-weight:900;color:var(--navy);margin:8px 0}.muted{color:var(--muted)}button{border:0;border-radius:10px;padding:13px 18px;font-weight:800;background:var(--teal);color:white;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.notice{background:#fff8e8;border:1px solid #f2dfb4;padding:15px;border-radius:12px;margin-top:18px;color:#76551c}.status{margin-top:18px;padding:12px;border-radius:10px;background:#f2f6f8}@media(max-width:560px){.plans{grid-template-columns:1fr}.panel{padding:20px}.top{align-items:flex-start;flex-direction:column}}
+:root{--navy:#123b5d;--teal:#087e83;--gold:#f2b84b;--muted:#64748b;--line:#e2e8f0;--bg:#f3f7f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#173047;font-family:Arial,Helvetica,sans-serif;line-height:1.55}input,button{font:inherit}.wrap{max-width:1000px;margin:28px auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-size:21px;font-weight:900;color:var(--navy);letter-spacing:.3px}a{color:var(--teal);font-weight:700;text-decoration:none}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:20px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:19px;padding:25px;box-shadow:0 12px 36px #123b5d0c}.badge{display:inline-flex;align-items:center;gap:7px;background:#e5f5f1;color:var(--teal);padding:8px 13px;border-radius:30px;font-weight:800}.muted,.hint{color:var(--muted)}h1{font-size:29px;line-height:1.2;margin:17px 0 10px}h2{font-size:18px;margin:22px 0 12px}.plans,.methods,.providers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.choice{display:block;position:relative}.choice input{position:absolute;opacity:0}.choice-card{display:block;border:1.5px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;height:100%;transition:.15s}.choice input:checked+.choice-card{border:2px solid var(--teal);background:#f0faf8;box-shadow:0 0 0 2px #087e8310}.choice input:focus-visible+.choice-card{outline:3px solid #087e8355;outline-offset:3px}.price{font-size:31px;font-weight:900;color:var(--navy);margin:7px 0}.method-card,.provider-card{display:flex;align-items:center;gap:12px;min-height:68px;font-weight:800}.method-icon{font-size:23px;background:#f0f4f7;border-radius:10px;padding:9px}.provider-title{font-size:14px}.provider-sub{font-size:12px;color:var(--muted);margin-top:3px}.orange{font-weight:900;color:#f47721;font-size:17px}.mtn{font-weight:900;background:#ffcc00;color:#111;padding:8px;border-radius:50%;font-size:13px}.divider{height:1px;background:var(--line);margin:23px 0}.section{margin-top:20px}.field{margin:15px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}.field input{width:100%;padding:13px;border:1px solid #d6dee8;border-radius:10px}.phone{display:flex;border:1px solid #d6dee8;border-radius:10px;overflow:hidden}.prefix{padding:12px;background:#f1f4f7;border-right:1px solid var(--line);font-weight:800}.phone input{border:0;border-radius:0;min-width:0}.card-info,.notice{border:1px solid #f0dfb5;background:#fff9e9;color:#72551c;border-radius:12px;padding:15px;font-size:13px;line-height:1.6}.card-brands{display:flex;gap:8px;margin:12px 0}.card-brands span{border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-weight:900;font-size:12px;color:#475569;background:#fff}.summary-line{display:flex;justify-content:space-between;gap:12px;margin:13px 0;font-size:14px}.summary-line span{color:var(--muted)}.summary-line strong{text-align:right}.total{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}.total strong{font-size:25px;color:var(--navy)}.status{padding:13px;border-radius:10px;background:#f1f5f9;color:#334155;font-size:13px;margin-top:15px}.pay{width:100%;border:0;border-radius:11px;background:var(--teal);color:white;padding:15px;font-weight:800;margin-top:18px;opacity:.55;cursor:not-allowed}.small{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{margin:14px auto}.panel{padding:19px}}@media(max-width:480px){.plans,.methods,.providers{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}h1{font-size:25px}}
 </style>
 </head>
 <body><main class="wrap">
 <div class="top"><div class="brand">KLUBO ONLINE</div><a href="dashboard.html">← Back to Seller Dashboard</a></div>
+<div class="layout">
 <section class="panel">
 <span class="badge">✓ KLUBO VERIFIED</span>
 <h1>Help more buyers discover your products</h1>
 <p class="muted">Klubo Verified is an optional product-visibility promotion. Active promotions receive priority placement in marketplace browsing and search results. It does not guarantee sales or a specific number of views.</p>
-<h2>Choose your promotion period</h2>
+<h2>1. Choose your promotion period</h2>
 <div class="plans">
-<label class="plan"><input type="radio" name="boostPlan" value="monthly" checked><h3>Monthly</h3><div class="price">$10</div><div class="muted">USD · 30 days</div></label>
-<label class="plan"><input type="radio" name="boostPlan" value="yearly"><h3>Yearly</h3><div class="price">$120</div><div class="muted">USD · 12 months</div></label>
+<label class="choice"><input type="radio" name="boostPlan" value="monthly" checked><span class="choice-card"><strong>Monthly</strong><div class="price">$10</div><span class="hint">USD · 30 days</span></span></label>
+<label class="choice"><input type="radio" name="boostPlan" value="yearly"><span class="choice-card"><strong>Yearly</strong><div class="price">$120</div><span class="hint">USD · 12 months</span></span></label>
 </div>
+<div class="divider"></div>
+<h2>2. Choose how you want to pay</h2>
+<div class="methods">
+<label class="choice"><input type="radio" name="boostMethod" value="mobile" checked><span class="choice-card method-card"><span class="method-icon">📱</span>Mobile Money</span></label>
+<label class="choice"><input type="radio" name="boostMethod" value="card"><span class="choice-card method-card"><span class="method-icon">💳</span>Credit / Debit Card</span></label>
+</div>
+<div id="mobileSection" class="section">
+<h2>3. Select your Mobile Money provider</h2>
+<div class="providers">
+<label class="choice"><input type="radio" name="boostProvider" value="orange"><span class="choice-card provider-card"><span class="orange">orange</span><span><span class="provider-title">Orange Money</span><div class="provider-sub">Liberia mobile wallet</div></span></span></label>
+<label class="choice"><input type="radio" name="boostProvider" value="lonestar"><span class="choice-card provider-card"><span class="mtn">MTN</span><span><span class="provider-title">Lonestar Cell MTN</span><div class="provider-sub">Mobile Money</div></span></span></label>
+</div>
+<div id="walletFields" hidden>
+<div class="field"><label for="walletPhone">Mobile Money number</label><div class="phone"><span class="prefix">+231</span><input id="walletPhone" type="tel" inputmode="numeric" maxlength="9" placeholder="9-digit wallet number"></div><p class="small">Enter the 9 digits after +231. Use the number registered to your wallet.</p></div>
+<div class="field"><label for="walletName">Wallet account holder name</label><input id="walletName" type="text" maxlength="100" placeholder="Name registered to the wallet"></div>
+</div>
+</div>
+<div id="cardSection" class="section" hidden>
+<h2>3. Credit / Debit Card</h2>
+<div class="card-info"><strong>Secure card payment</strong><p>Visa and Mastercard will be supported through a secure hosted payment page. Klubo Online will never ask you to enter your full card number or CVV directly on this website.</p><div class="card-brands"><span>VISA</span><span>Mastercard</span></div></div>
+</div>
+<div class="divider"></div>
 <div id="sellerBoostStatus" class="status" role="status">Checking your Klubo Verified status…</div>
-<div id="boostStatus" class="status" role="status">Select a plan to view its price. Payment activation is not available yet.</div>
-<button id="boostPay" type="button" disabled>Payment Not Yet Available</button>
-<div class="notice"><strong>Payment setup in progress.</strong><br>Klubo Online has not connected its approved live payment provider yet. No payment will be collected, and no promotion will start until payment can be securely verified. Do not send money to a personal number or account for this feature.</div>
+<div class="notice" style="margin-top:15px"><strong>Payment setup in progress.</strong><br>Klubo Online has not connected its approved live payment provider yet. You can select your preferred payment method above, but no payment will be collected and no promotion will start until payment can be securely verified. Do not send money to a personal number or account.</div>
+<button class="pay" type="button" disabled>Payments Not Yet Available</button>
+<p class="small">Your selected plan and payment preference are for review only. No payment request has been submitted.</p>
 </section>
+<aside class="panel">
+<h2>Promotion summary</h2>
+<div class="summary-line"><span>Promotion</span><strong>Klubo Verified</strong></div>
+<div class="summary-line"><span>Period</span><strong id="sumPeriod">Monthly · 30 days</strong></div>
+<div class="summary-line"><span>Payment method</span><strong id="sumMethod">Mobile Money</strong></div>
+<div class="summary-line"><span>Provider</span><strong id="sumProvider">Not selected</strong></div>
+<div class="total"><div class="summary-line"><span>Total</span><strong id="sumAmount">$10 USD</strong></div></div>
+<p class="small">Promotion begins only after the payment provider confirms a successful payment and Klubo verifies it on the server.</p>
+</aside>
+</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
-const SUPABASE_KEY = "sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-async function loadSellerBoostStatus(){
-  const status = document.getElementById("sellerBoostStatus");
-  try {
-    const {data:{session},error:sessionError} = await db.auth.getSession();
-    if(sessionError) throw sessionError;
-    if(!session){
-      status.textContent = "Sign in to view your promotion status. You can still review the plans below.";
-      return;
-    }
-    const {data:boost,error} = await db
-      .from("seller_visibility_boosts")
-      .select("plan,status,starts_at,ends_at")
-      .eq("seller_id",session.user.id)
-      .maybeSingle();
-    if(error) throw error;
-    if(!boost){
-      status.textContent = "Your shop does not have an active Klubo Verified promotion.";
-      return;
-    }
-    const end = boost.ends_at ? new Date(boost.ends_at).toLocaleDateString() : "Not set";
-    if(boost.status === "active" && new Date(boost.ends_at) > new Date()){
-      status.textContent = "✓ Your Klubo Verified promotion is active (" + boost.plan + "). Ends: " + end + ".";
-    } else if(boost.status === "pending"){
-      status.textContent = "Your promotion request is pending. It will not start until payment is securely verified.";
-    } else if(boost.status === "expired"){
-      status.textContent = "Your previous Klubo Verified promotion expired on " + end + ".";
-    } else {
-      status.textContent = "Promotion status: " + boost.status + ".";
-    }
-  } catch(error) {
-    console.error("Could not load Klubo Verified status:",error);
-    status.textContent = "We could not load your promotion status right now. Please refresh the page.";
-  }
+"use strict";
+const SUPABASE_URL="https://jvvikokdhjzhqvjvppig.supabase.co";
+const SUPABASE_KEY="sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const checked=name=>document.querySelector('[name="'+name+'"]:checked')?.value||"";
+function update(){
+ const plan=checked("boostPlan")||"monthly",method=checked("boostMethod")||"mobile",provider=checked("boostProvider");
+ $("mobileSection").hidden=method!=="mobile";
+ $("cardSection").hidden=method!=="card";
+ $("walletFields").hidden=method!=="mobile"||!provider;
+ $("sumPeriod").textContent=plan==="monthly"?"Monthly · 30 days":"Yearly · 12 months";
+ $("sumAmount").textContent=plan==="monthly"?"$10 USD":"$120 USD";
+ $("sumMethod").textContent=method==="mobile"?"Mobile Money":"Credit / Debit Card";
+ $("sumProvider").textContent=method==="card"?"Hosted card checkout":provider==="orange"?"Orange Money":provider==="lonestar"?"Lonestar Cell MTN":"Not selected";
 }
-
-const planInputs=[...document.querySelectorAll('[name="boostPlan"]')];
-const statusBox=document.getElementById('boostStatus');
-function update(){const plan=planInputs.find(input=>input.checked)?.value||'monthly';statusBox.textContent=plan==='monthly'?'Selected: $10 USD for 30 days.':'Selected: $120 USD for 12 months.';}
-planInputs.forEach(input=>input.addEventListener('change',update));
+document.querySelectorAll('[name="boostPlan"],[name="boostMethod"],[name="boostProvider"]').forEach(el=>el.addEventListener("change",update));
+$("walletPhone").addEventListener("input",()=>{$("walletPhone").value=$("walletPhone").value.replace(/\D/g,"").slice(0,9)});
+async function loadSellerBoostStatus(){
+ const status=$("sellerBoostStatus");
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){status.textContent="Sign in to view your promotion status. You can review the plans and payment methods below.";return;}
+  const {data:boost,error}=await db.from("seller_visibility_boosts").select("plan,status,starts_at,ends_at").eq("seller_id",session.user.id).maybeSingle();
+  if(error)throw error;
+  if(!boost){status.textContent="Your shop does not have an active Klubo Verified promotion.";return;}
+  const end=boost.ends_at?new Date(boost.ends_at).toLocaleDateString():"Not set";
+  if(boost.status==="active"&&new Date(boost.ends_at)>new Date())status.textContent="✓ Your Klubo Verified promotion is active ("+boost.plan+"). Ends: "+end+".";
+  else if(boost.status==="pending")status.textContent="Your promotion request is pending verification. It will not start until payment is securely confirmed.";
+  else if(boost.status==="expired")status.textContent="Your previous Klubo Verified promotion expired on "+end+".";
+  else status.textContent="Promotion status: "+boost.status+".";
+ }catch(error){console.error("Could not load Klubo Verified status:",error);status.textContent="We could not load your promotion status right now. Please refresh the page.";}
+}
 update();
 loadSellerBoostStatus();
 </script>
