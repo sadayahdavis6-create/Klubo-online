@@ -203,6 +203,7 @@ async function loadProducts(append = false) {
             .gt("ends_at", nowIso);
         if (boostError) console.warn("Verified status could not be loaded:", boostError.message);
         verifiedSellerIds = new Set((activeBoosts || []).map(item => item.seller_id));
+        const boostedSellerIds = verifiedSellerIds;
 
         marketplaceShops = marketplaceShops.map(shop => ({
             ...shop,
