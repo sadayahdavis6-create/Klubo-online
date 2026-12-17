@@ -482,7 +482,8 @@ async function loadShop() {
             shopNameElement.insertAdjacentElement("afterend", verifiedBadge);
         }
         if (verifiedBadge) {
-            verifiedBadge.textContent = "✓ maKlubo Verified Seller";
+            verifiedBadge.textContent = "✓";
+            verifiedBadge.title = "maKlubo Verified Seller";
             verifiedBadge.hidden = !sellerIsmaKluboVerified;
             verifiedBadge.style.display = sellerIsmaKluboVerified ? "inline-flex" : "none";
             verifiedBadge.setAttribute("aria-label", sellerIsmaKluboVerified ? "This seller is maKlubo Verified" : "");
@@ -647,8 +648,9 @@ function renderProducts() {
         if (sellerIsmaKluboVerified) {
             const verified = document.createElement("span");
             verified.className = "maklubo-verified-name-badge shop-product-verified";
-            verified.innerHTML = '<span aria-hidden="true">✓</span> maKlubo Verified';
+            verified.innerHTML = '<span aria-hidden="true">✓</span>';
             verified.setAttribute("aria-label", "Product from a maKlubo Verified seller");
+            verified.title = "maKlubo Verified";
             imageWrap.appendChild(verified);
         }
 
