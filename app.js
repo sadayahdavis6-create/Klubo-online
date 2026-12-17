@@ -214,7 +214,7 @@ async function loadProducts(append = false) {
 
         const pageProducts = loadedProducts.map(product => ({
             ...product,
-            sellers: sellerMap[product.seller_id] || {},
+            sellers: { ...(sellerMap[product.seller_id] || {}), klubo_verified: boostedSellerIds.has(product.seller_id) },
             klubo_verified: boostedSellerIds.has(product.seller_id)
         })).filter(product => {
             const stock = getStockQuantity(product);
@@ -406,11 +406,14 @@ function showProductDetails(product) {
     const content = modal.querySelector(".product-details-content");
     const stock = getStockQuantity(product);
     const stockText = stock === null ? "Availability not specified" : stock <= 0 ? "Out of stock" : stock + " available";
+    const verifiedSellerBadge = seller.klubo_verified
+      ? '<span class="klubo-detail-verified"><span aria-hidden="true">✓</span> Klubo Verified Seller</span>'
+      : "";
     let sizes = product.size_stock || {};
     if (typeof sizes === "string") { try { sizes = JSON.parse(sizes); } catch (_) { sizes = {}; } }
     const sizeText = sizes && typeof sizes === "object" ? Object.entries(sizes).filter(([,q]) => Number(q) > 0).map(([s,q]) => s + " (" + q + ")").join(", ") : "";
     content.innerHTML = '<div class="product-details-image"><img src="' + escapeHTML(product.photo_url || "https://placehold.co/700x700?text=Klubo+Online") + '" alt="' + escapeHTML(product.name || "Product") + '" onerror="this.src=\'https://placehold.co/700x700?text=Klubo+Online\'"></div>' +
-      '<div class="product-details-copy"><span class="product-category">' + escapeHTML(product.category || "General") + '</span><h2 id="productDetailsTitle">' + escapeHTML(product.name || "Unnamed product") + '</h2><p class="product-details-price">' + escapeHTML(formatPrice(product.price, product.currency)) + '</p><p class="product-details-stock">' + escapeHTML(stockText) + '</p><p class="product-details-description">' + escapeHTML(product.description || "The seller has not added a product description yet.") + '</p>' +
+      '<div class="product-details-copy">' + verifiedSellerBadge + '<span class="product-category">' + escapeHTML(product.category || "General") + '</span><h2 id="productDetailsTitle">' + escapeHTML(product.name || "Unnamed product") + '</h2><p class="product-details-price">' + escapeHTML(formatPrice(product.price, product.currency)) + '</p><p class="product-details-stock">' + escapeHTML(stockText) + '</p><p class="product-details-description">' + escapeHTML(product.description || "The seller has not added a product description yet.") + '</p>' +
       (sizeText ? '<p><strong>Available sizes:</strong> ' + escapeHTML(sizeText) + '</p>' : "") +
       '<p><strong>Shop:</strong> ' + escapeHTML(seller.shop_name || seller.name || "Local Seller") + '</p><p><strong>Location:</strong> ' + escapeHTML(product.location || seller.location || "Liberia") + '</p><div class="product-details-actions"><button type="button" class="product-order-now" ' + (stock !== null && stock <= 0 ? "disabled" : "") + '>Order Now</button><button type="button" class="product-visit-shop">Visit Shop</button></div></div>';
     modal.classList.add("open");
