@@ -225,47 +225,51 @@ async function recordShopView() {
     if (!seller?.id) return;
 
     try {
-        const { data: authData, error: authError } =
-            await db.auth.getUser();
+        const { data: authData, error: authError } = await db.auth.getUser();
 
         if (authError) {
             console.warn("Could not verify visitor:", authError.message);
         }
 
-        // Do not count the seller viewing their own shop.
-        if (authData?.user?.id === seller.id) {
-            return;
-        }
+        // A seller visiting their own shop must not increase their views.
+        if (authData?.user?.id === seller.id) return;
 
-        const storageKey = "klubo_shop_view_" + seller.id;
+        // Count one visit from this browser for each shop every 24 hours.
+        // Unlike sessionStorage, localStorage survives page navigation,
+        // refreshes, and closing/reopening the browser.
+        const storageKey = "klubo_shop_view_24h_" + seller.id;
+        const now = Date.now();
+        const twentyFourHours = 24 * 60 * 60 * 1000;
+        let previousView = 0;
 
         try {
-            if (sessionStorage.getItem(storageKey)) {
-                return;
-            }
-        } catch (error) {
-            console.warn("Session storage unavailable:", error);
+            previousView = Number(localStorage.getItem(storageKey) || 0);
+        } catch (storageError) {
+            console.warn("Persistent view tracking unavailable:", storageError);
+            try {
+                previousView = Number(sessionStorage.getItem(storageKey) || 0);
+            } catch (_) {}
         }
 
-        const { error } = await db
-            .from("shop_views")
-            .insert({
-                seller_id: seller.id
-            });
+        if (previousView && now - previousView < twentyFourHours) return;
+
+        const { error } = await db.from("shop_views").insert({
+            seller_id: seller.id
+        });
 
         if (error) {
             console.error("SHOP VIEW ERROR:", error.message);
             return;
         }
 
+        // Save the marker only after the database confirms the view.
         try {
-            sessionStorage.setItem(storageKey, "recorded");
-        } catch (error) {
-            console.warn("Could not save session:", error);
+            localStorage.setItem(storageKey, String(now));
+        } catch (storageError) {
+            try { sessionStorage.setItem(storageKey, String(now)); } catch (_) {}
         }
 
-        console.log("Shop view recorded successfully.");
-
+        console.log("Shop view recorded (one per browser per shop every 24 hours).");
     } catch (error) {
         console.error("SHOP VIEW TRACKING ERROR:", error);
     }
