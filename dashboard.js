@@ -1,5 +1,5 @@
 /* =====================================================
-   KLUBO ONLINE - SELLER DASHBOARD
+   MAKLUBO.COM - SELLER DASHBOARD
 ===================================================== */
 
 /* 1. SUPABASE CONFIGURATION */
@@ -1797,7 +1797,7 @@ async function saveWhatsAppAlertPreferences(event) {
     if (button) { button.disabled = false; button.textContent = "Save WhatsApp Preferences"; }
     if (error) { console.error("WhatsApp preference save error:", error); if (message) message.textContent = "Could not save preferences. Please try again."; return; }
     if (message) message.textContent = enabled
-        ? "Your consent and WhatsApp number have been saved. Automatic delivery will begin after Klubo connects its WhatsApp messaging provider."
+        ? "Your consent and WhatsApp number have been saved. Automatic delivery will begin after maKlubo connects its WhatsApp messaging provider."
         : "WhatsApp inventory alerts are turned off.";
 }
 
