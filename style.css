@@ -2360,3 +2360,8 @@ body.product-modal-open{overflow:hidden}
 
 /* Ensure the public verified badge is visible when the shop script confirms it. */
 .shop-header #shopVerifiedBadge:not([hidden]) { display:inline-flex !important; visibility:visible !important; opacity:1 !important; position:relative; z-index:5; }
+
+
+/* Category dropdown filter */
+#categoryFilter { min-width: 0; }
+@media (max-width:700px) { .marketplace-filter { flex: 1 1 calc(50% - 8px); } }
