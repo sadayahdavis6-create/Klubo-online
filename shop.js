@@ -412,7 +412,7 @@ async function loadShop() {
             shopNameElement.textContent = "Loading shop...";
         }
 
-        showMessage("Connecting to mamaKlubo.com...");
+        showMessage("Connecting to maKlubo.com...");
 
         // Load seller information using the shop URL slug.
         const { data: sellerData, error: sellerError } = await db
@@ -505,7 +505,7 @@ async function loadShop() {
 
         if (shopDescriptionElement) {
             shopDescriptionElement.textContent = seller.bio ||
-                "Discover products from " + (seller.shop_name || seller.name || "this seller") + " on mamaKlubo.com.";
+                "Discover products from " + (seller.shop_name || seller.name || "this seller") + " on maKlubo.com.";
         }
         renderSellerProfile();
 
@@ -588,7 +588,7 @@ function renderSellerProfile() {
         photo.onerror = function(){ this.onerror=null; this.src="https://placehold.co/112x112?text=Seller"; };
     }
     if (name) name.textContent = seller.name || seller.shop_name || "Seller";
-    if (bio) bio.textContent = seller.bio || "Discover products from this seller on mamaKlubo.com.";
+    if (bio) bio.textContent = seller.bio || "Discover products from this seller on maKlubo.com.";
 }
 
 // =====================================================
@@ -1031,7 +1031,7 @@ if (orderForm) {
                 if (sellerPhone) {
                     const message = encodeURIComponent(
                         "Hello " + (seller.shop_name || "Seller") +
-                        ", I just submitted an order on mamaKlubo.com.\n\n" +
+                        ", I just submitted an order on maKlubo.com.\n\n" +
                         "Product: " + selectedProduct.name + "\n" +
                         "Unit Price: " +
                         money(result.unit_price ?? selectedProduct.price, orderCurrency) + "\n" +
