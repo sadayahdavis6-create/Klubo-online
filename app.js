@@ -24,6 +24,8 @@ const searchButton = document.getElementById("searchButton");
 let products = [];
 let marketplaceShops = [];
 let selectedCategory = "";
+let selectedLocation = "";
+let selectedSort = "recommended";
 const MARKETPLACE_PAGE_SIZE = 16;
 let nextProductOffset = 0;
 let hasMoreProducts = true;
@@ -524,7 +526,9 @@ function searchProducts() {
         const matchesCategory =
             !selectedCategory ||
             String(product.category || "").toLowerCase() === selectedCategory.toLowerCase();
-        return matchesSearch && matchesCategory;
+        const productLocation = String(product.location || seller.location || "").trim().toLowerCase();
+        const matchesLocation = !selectedLocation || productLocation === selectedLocation;
+        return matchesSearch && matchesCategory && matchesLocation;
     });
 
     const matchingShops = query
@@ -532,6 +536,18 @@ function searchProducts() {
             seller.shop_name, seller.name, seller.location
         ].filter(Boolean).join(" ").toLowerCase().includes(query))
         : [];
+
+    if (selectedSort === "newest") {
+        filtered.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    } else if (selectedSort === "price-low") {
+        filtered.sort((a,b) => Number(a.price || 0) - Number(b.price || 0));
+    } else if (selectedSort === "price-high") {
+        filtered.sort((a,b) => Number(b.price || 0) - Number(a.price || 0));
+    } else if (selectedSort === "name") {
+        filtered.sort((a,b) => String(a.name || "").localeCompare(String(b.name || "")));
+    } else {
+        filtered.sort((a,b) => Number(Boolean(b.klubo_verified)) - Number(Boolean(a.klubo_verified)) || new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    }
 
     displayProducts(filtered, matchingShops);
 }
@@ -577,6 +593,54 @@ document.querySelectorAll(".category").forEach(button => {
 });
 
 
-// 13. START MARKETPLACE
+// 13. MARKETPLACE FILTER CONTROLS
+const locationFilter = document.getElementById("locationFilter");
+const sortProducts = document.getElementById("sortProducts");
+const clearFiltersButton = document.getElementById("clearMarketplaceFilters");
+
+function updateLocationOptions() {
+    if (!locationFilter) return;
+    const current = selectedLocation;
+    const locations = [...new Set(products.map(product => {
+        const seller = getSeller(product);
+        return String(product.location || seller.location || "").trim();
+    }).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    locationFilter.innerHTML = '<option value="">All Liberia</option>';
+    locations.forEach(location => {
+        const option = document.createElement("option");
+        option.value = location.toLowerCase();
+        option.textContent = location;
+        locationFilter.appendChild(option);
+    });
+    locationFilter.value = locations.some(location => location.toLowerCase() === current) ? current : "";
+    selectedLocation = locationFilter.value;
+}
+
+locationFilter?.addEventListener("change", () => {
+    selectedLocation = locationFilter.value;
+    searchProducts();
+});
+sortProducts?.addEventListener("change", () => {
+    selectedSort = sortProducts.value;
+    searchProducts();
+});
+clearFiltersButton?.addEventListener("click", () => {
+    selectedCategory = "";
+    selectedLocation = "";
+    selectedSort = "recommended";
+    if (searchInput) searchInput.value = "";
+    if (locationFilter) locationFilter.value = "";
+    if (sortProducts) sortProducts.value = "recommended";
+    document.querySelectorAll(".category").forEach(item => item.classList.remove("active"));
+    searchProducts();
+});
+
+const originalSearchProducts = searchProducts;
+searchProducts = function() {
+    updateLocationOptions();
+    return originalSearchProducts();
+};
+
+// 14. START MARKETPLACE
 
 loadProducts();
