@@ -1,4 +1,4 @@
-/* Klubo Online platform analytics.
+/* mamaKlubo.com platform analytics.
    Records anonymous browser sessions and authenticated activity through a
    restricted Supabase RPC. No names, phone numbers, or email addresses are
    sent to analytics. */
@@ -7,7 +7,7 @@
 
   const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
   const SUPABASE_KEY = "sb_publishable_1cQH2bCW3YdS-fIksacosA_sm-U-v3e";
-  const SESSION_KEY = "klubo_analytics_session_v2";
+  const SESSION_KEY = "maklubo_analytics_session_v2";
   const SESSION_MAX_AGE = 30 * 60 * 1000;
   const HEARTBEAT_MS = 60 * 1000;
 
@@ -39,20 +39,20 @@
     lastEventAt = now;
 
     try {
-      const { error } = await db.rpc("klubo_track_platform_view", {
+      const { error } = await db.rpc("maklubo_track_platform_view", {
         p_session_id: getSessionId(),
         p_page_path: location.pathname.slice(0, 500),
         p_event_type: eventType
       });
-      if (error) console.warn("Klubo analytics event was not recorded:", error.message);
+      if (error) console.warn("maKlubo analytics event was not recorded:", error.message);
     } catch (error) {
-      console.warn("Klubo analytics could not connect:", error);
+      console.warn("maKlubo analytics could not connect:", error);
     }
   }
 
   async function start() {
     if (!window.supabase || !window.supabase.createClient) {
-      console.warn("Klubo analytics: Supabase client library is not available.");
+      console.warn("maKlubo analytics: Supabase client library is not available.");
       return;
     }
 
