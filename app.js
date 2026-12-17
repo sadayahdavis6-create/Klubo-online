@@ -588,6 +588,10 @@ function searchProducts() {
         ? marketplaceShops.filter(seller => [
             seller.shop_name, seller.name, seller.location
         ].filter(Boolean).join(" ").toLowerCase().includes(query))
+            .sort((a, b) =>
+                Number(Boolean(b.klubo_verified)) - Number(Boolean(a.klubo_verified)) ||
+                String(a.shop_name || a.name || "").localeCompare(String(b.shop_name || b.name || ""))
+            )
         : [];
 
     if (selectedSort === "newest") {
