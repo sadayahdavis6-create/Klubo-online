@@ -418,7 +418,9 @@ async function loadShop() {
                 phone,
                 shop_name,
                 shop_slug,
-                location
+                location,
+                bio,
+                profile_photo_url
             `)
             .eq("shop_slug", shopSlug)
             .maybeSingle();
@@ -458,11 +460,10 @@ async function loadShop() {
         }
 
         if (shopDescriptionElement) {
-            shopDescriptionElement.textContent =
-                "Discover products from " +
-                (seller.shop_name || seller.name || "this seller") +
-                " on Klubo Online.";
+            shopDescriptionElement.textContent = seller.bio ||
+                "Discover products from " + (seller.shop_name || seller.name || "this seller") + " on Klubo Online.";
         }
+        renderSellerProfile();
 
         // Load only products belonging to this seller.
         showMessage("Loading products...");
@@ -531,6 +532,20 @@ async function loadShop() {
     }
 }
 
+
+function renderSellerProfile() {
+    const photo = document.getElementById("publicSellerPhoto");
+    const name = document.getElementById("publicSellerName");
+    const bio = document.getElementById("publicSellerBio");
+    if (!seller) return;
+    if (photo) {
+        photo.src = seller.profile_photo_url || "https://placehold.co/112x112?text=Seller";
+        photo.alt = (seller.name || seller.shop_name || "Seller") + " profile photo";
+        photo.onerror = function(){ this.onerror=null; this.src="https://placehold.co/112x112?text=Seller"; };
+    }
+    if (name) name.textContent = seller.name || seller.shop_name || "Seller";
+    if (bio) bio.textContent = seller.bio || "Discover products from this seller on Klubo Online.";
+}
 
 // =====================================================
 // 8. DISPLAY PRODUCTS
