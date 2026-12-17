@@ -451,20 +451,42 @@ async function loadShop() {
 
         seller = sellerData;
 
-        // Public server-side verification check (works for visitors without login).
-        const { data: publicVerified, error: publicVerifiedError } = await db
+        // Check public verification. Use RPC first, then the public active-boost
+        // policy as a fallback so visitors can still see the badge.
+        let publicVerified = false;
+        const { data: rpcVerified, error: rpcError } = await db
             .rpc("is_klubo_verified_seller", { p_seller_id: seller.id });
-        sellerIsKluboVerified = !publicVerifiedError && publicVerified === true;
-        if (publicVerifiedError) {
-            console.warn("Public Klubo Verified status could not be loaded:", publicVerifiedError.message);
+        if (!rpcError) {
+            publicVerified = rpcVerified === true;
+        } else {
+            console.warn("Verification RPC unavailable; checking public active promotion:", rpcError.message);
+            const now = new Date().toISOString();
+            const { data: activeBoost, error: boostError } = await db
+                .from("seller_visibility_boosts")
+                .select("id")
+                .eq("seller_id", seller.id)
+                .eq("status", "active")
+                .lte("starts_at", now)
+                .gt("ends_at", now)
+                .limit(1);
+            publicVerified = !boostError && Boolean(activeBoost && activeBoost.length);
+            if (boostError) console.warn("Public active promotion check failed:", boostError.message);
         }
+        sellerIsKluboVerified = publicVerified;
 
-        const verifiedBadge = document.getElementById("shopVerifiedBadge");
+        let verifiedBadge = document.getElementById("shopVerifiedBadge");
+        if (!verifiedBadge && shopNameElement) {
+            verifiedBadge = document.createElement("span");
+            verifiedBadge.id = "shopVerifiedBadge";
+            verifiedBadge.className = "shop-verified-badge";
+            shopNameElement.insertAdjacentElement("afterend", verifiedBadge);
+        }
         if (verifiedBadge) {
-            verifiedBadge.hidden = !sellerIsKluboVerified;
             verifiedBadge.textContent = "✓ Klubo Verified Seller";
+            verifiedBadge.hidden = !sellerIsKluboVerified;
             verifiedBadge.style.display = sellerIsKluboVerified ? "inline-flex" : "none";
             verifiedBadge.setAttribute("aria-label", sellerIsKluboVerified ? "This seller is Klubo Verified" : "");
+            verifiedBadge.setAttribute("role", "status");
         }
 
         await recordShopView();
