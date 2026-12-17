@@ -795,6 +795,32 @@
           </form>
         </section>
 
+        <section class="form-panel" id="sellerProfilePanel" style="margin-top:20px">
+          <h3>Seller Profile</h3>
+          <p style="margin:8px 0 18px;color:#64748b;line-height:1.6">Introduce yourself to customers. Your photo and story will appear at the top of your public shop.</p>
+          <form id="sellerProfileForm">
+            <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px">
+              <img id="sellerProfilePreview" src="https://placehold.co/120x120?text=Your+Photo" alt="Seller profile preview" style="width:112px;height:112px;border-radius:50%;object-fit:cover;border:3px solid #e2eceb;background:#f1f8f6">
+              <div class="form-group" style="flex:1;min-width:220px">
+                <label for="sellerProfilePhoto">Profile Photo</label>
+                <input id="sellerProfilePhoto" type="file" accept="image/jpeg,image/png,image/webp">
+                <small>JPG, PNG or WebP · Maximum 3MB.</small>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="sellerProfileName">Your Display Name</label>
+              <input id="sellerProfileName" type="text" maxlength="100" placeholder="Your name or business representative">
+            </div>
+            <div class="form-group" style="margin-top:14px">
+              <label for="sellerProfileBio">About You / Your Business</label>
+              <textarea id="sellerProfileBio" rows="4" maxlength="500" placeholder="Tell buyers what you sell and what makes your shop special."></textarea>
+              <small>Up to 500 characters.</small>
+            </div>
+            <div class="form-actions"><button type="submit" class="primary-button" id="saveSellerProfileBtn">Save Seller Profile</button></div>
+            <p id="sellerProfileMessage" role="status" aria-live="polite" style="margin-top:10px"></p>
+          </form>
+        </section>
+
         <div class="share-shop">
           <div>
             <h3>Your Public Shop</h3>
