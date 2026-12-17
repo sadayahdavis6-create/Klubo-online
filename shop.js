@@ -53,6 +53,7 @@ const productCount = document.getElementById("productCount");
 // =====================================================
 
 let seller = null;
+let sellerIsKluboVerified = false;
 let products = [];
 let selectedProduct = null;
 let orderSubmitted = false;
@@ -450,6 +451,22 @@ async function loadShop() {
 
         seller = sellerData;
 
+        // A shop is Verified only while its paid visibility promotion is active.
+        const { data: activeBoost, error: activeBoostError } = await db
+            .from("seller_visibility_boosts")
+            .select("id")
+            .eq("seller_id", seller.id)
+            .eq("status", "active")
+            .gt("ends_at", new Date().toISOString())
+            .limit(1);
+        if (activeBoostError) {
+            console.warn("Klubo Verified status could not be loaded:", activeBoostError.message);
+        }
+        sellerIsKluboVerified = !activeBoostError && Boolean(activeBoost && activeBoost.length);
+
+        const verifiedBadge = document.getElementById("shopVerifiedBadge");
+        if (verifiedBadge) verifiedBadge.hidden = !sellerIsKluboVerified;
+
         await recordShopView();
 
         // Display seller information.
@@ -600,6 +617,13 @@ function renderProducts() {
             this.onerror = null;
             this.src = "https://placehold.co/400x300?text=No+Image";
         };
+
+        if (sellerIsKluboVerified) {
+            const verified = document.createElement("span");
+            verified.className = "shop-product-verified";
+            verified.textContent = "✓ From a Klubo Verified Shop";
+            card.appendChild(verified);
+        }
 
         const info = document.createElement("div");
         info.className = "product-info";
