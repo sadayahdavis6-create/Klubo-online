@@ -1120,6 +1120,71 @@ function renderPayments() {
   }).join("");
 }
 
+
+ // ======================================================
+ // KLUBO VERIFIED PROMOTIONS
+ // ======================================================
+
+ async function loadVisibilityBoosts() {
+   const body = document.getElementById("visibilityBoostsTable");
+   body.innerHTML = '<tr><td colspan="8" class="loader">Loading seller promotions...</td></tr>';
+   try {
+     const data = await adminRequest("list_visibility_boosts");
+     visibilityBoostsData = Array.isArray(data.boosts) ? data.boosts : [];
+     renderVisibilityBoosts();
+   } catch(error) {
+     body.innerHTML = '<tr><td colspan="8" class="empty">' + escapeHTML(error.message) + '</td></tr>';
+     showMessage(error.message || "Could not load Klubo Verified promotions.", "error");
+   }
+ }
+
+ function renderVisibilityBoosts() {
+   const term = (document.getElementById("boostSearch")?.value || "").toLowerCase();
+   const filtered = visibilityBoostsData.filter(b =>
+     [b.shop_name,b.seller_name,b.plan,b.status,b.seller_phone].some(v => String(v || "").toLowerCase().includes(term))
+   );
+   const body = document.getElementById("visibilityBoostsTable");
+   const count = document.getElementById("boostRecordCount");
+   if (count) count.textContent = "(" + filtered.length + ")";
+   if (!filtered.length) {
+     body.innerHTML = '<tr><td colspan="8" class="empty">No Klubo Verified promotion records found.</td></tr>';
+     return;
+   }
+   body.innerHTML = filtered.map(b => {
+     const expired = b.status === "active" && b.ends_at && new Date(b.ends_at).getTime() <= Date.now();
+     const shownStatus = expired ? "expired" : b.status;
+     const amount = b.plan === "monthly" ? 10 : b.plan === "yearly" ? 120 : "—";
+     const canCancel = currentRole === "super_admin" && ["pending","active"].includes(b.status) && !expired;
+     const action = canCancel
+       ? '<button class="btn danger" type="button" onclick="cancelVisibilityBoost(\'' + escapeHTML(b.seller_id) + '\',\'' + escapeHTML(b.shop_name || b.seller_name || "seller") + '\')">Cancel Promotion</button>'
+       : '<span class="muted">—</span>';
+     return '<tr>' +
+       '<td><strong>' + escapeHTML(b.shop_name || "Unknown shop") + '</strong><br>' + escapeHTML(b.seller_name || "") + '<br><span class="muted">' + escapeHTML(b.seller_phone || "") + '</span></td>' +
+       '<td>' + escapeHTML(b.plan || "—") + '</td>' +
+       '<td>' + (amount === "—" ? "—" : "$" + amount + " USD") + '</td>' +
+       '<td>' + statusBadge(shownStatus) + '</td>' +
+       '<td>' + niceDate(b.starts_at) + '</td>' +
+       '<td>' + niceDate(b.ends_at) + '</td>' +
+       '<td>' + (b.payment_submission_id ? escapeHTML(b.payment_submission_id) : "No linked payment") + '</td>' +
+       '<td>' + action + '</td></tr>';
+   }).join("");
+ }
+
+ async function cancelVisibilityBoost(sellerId, shopName) {
+   if (currentRole !== "super_admin") {
+     showMessage("Only the Super Administrator can cancel promotions.", "error");
+     return;
+   }
+   if (!confirm("Cancel the Klubo Verified promotion for " + shopName + "? This will remove its marketplace priority.")) return;
+   try {
+     await adminRequest("cancel_visibility_boost", {seller_id:sellerId});
+     showMessage("Promotion cancelled. Its verified marketplace priority has been removed.");
+     await loadVisibilityBoosts();
+   } catch(error) {
+     showMessage(error.message || "Could not cancel the promotion.", "error");
+   }
+ }
+
 // ======================================================
 // ADMINISTRATOR MANAGEMENT
 // ======================================================
