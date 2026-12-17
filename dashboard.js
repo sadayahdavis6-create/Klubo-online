@@ -339,46 +339,92 @@ if ($("sellerProfilePhoto")) $("sellerProfilePhoto").addEventListener("change", 
 });
 async function saveSellerProfile(event) {
     event.preventDefault();
-    if (!currentUser || !sellerProfile) return;
-    const displayName = $("sellerProfileName").value.trim();
-    const bio = $("sellerProfileBio").value.trim();
-    const button = $("saveSellerProfileBtn");
+
     const message = $("sellerProfileMessage");
-    if (!displayName) { message.textContent = "Please enter the name buyers should see."; return; }
-    if (button) { button.disabled = true; button.textContent = "Saving..."; }
-    message.textContent = "Saving your profile...";
+    const button = $("saveSellerProfileBtn");
+    const displayName = $("sellerProfileName")?.value.trim() || "";
+    const bio = $("sellerProfileBio")?.value.trim() || "";
+
+    if (!currentUser) {
+        if (message) message.textContent = "Your login session has expired. Please sign in again.";
+        return;
+    }
+    if (!displayName) {
+        if (message) message.textContent = "Please enter the name buyers should see.";
+        $("sellerProfileName")?.focus();
+        return;
+    }
+    if (bio.length > 500) {
+        if (message) message.textContent = "Your description must be 500 characters or fewer.";
+        return;
+    }
+
+    if (button) { button.disabled = true; button.textContent = "Saving profile..."; }
+    if (message) message.textContent = "Saving your seller profile...";
+
+    let uploadedPath = null;
     try {
-        let photoUrl = sellerProfile.profile_photo_url || null;
-        let newPath = null;
-        if (selectedSellerProfilePhoto) {
-            const ext = selectedSellerProfilePhoto.type === "image/png" ? "png" : selectedSellerProfilePhoto.type === "image/webp" ? "webp" : "jpg";
-            newPath = currentUser.id + "/" + Date.now() + "." + ext;
-            const {error: uploadError} = await db.storage.from("seller-profiles").upload(newPath, selectedSellerProfilePhoto, {
-                cacheControl:"3600", upsert:false, contentType:selectedSellerProfilePhoto.type
-            });
-            if (uploadError) throw uploadError;
-            photoUrl = db.storage.from("seller-profiles").getPublicUrl(newPath).data.publicUrl;
+        // Ensure the seller row exists before updating it.
+        if (!sellerProfile) {
+            const loaded = await loadSellerProfile();
+            if (!loaded || !sellerProfile) throw new Error("Your seller account could not be loaded. Refresh and try again.");
         }
-        const {data,error} = await db.from("sellers").update({
-            name:displayName, bio, profile_photo_url:photoUrl
-        }).eq("id",currentUser.id).select().single();
-        if (error) throw error;
-        const oldUrl = sellerProfile.profile_photo_url;
-        sellerProfile = data;
+
+        let photoUrl = sellerProfile.profile_photo_url || null;
+        if (selectedSellerProfilePhoto) {
+            const extension = selectedSellerProfilePhoto.type === "image/png" ? "png" :
+                selectedSellerProfilePhoto.type === "image/webp" ? "webp" : "jpg";
+            uploadedPath = currentUser.id + "/" + Date.now() + "." + extension;
+
+            const { error: uploadError } = await db.storage.from("seller-profiles").upload(
+                uploadedPath,
+                selectedSellerProfilePhoto,
+                { cacheControl: "3600", upsert: false, contentType: selectedSellerProfilePhoto.type }
+            );
+            if (uploadError) throw new Error("Photo upload failed: " + uploadError.message);
+
+            photoUrl = db.storage.from("seller-profiles").getPublicUrl(uploadedPath).data.publicUrl;
+        }
+
+        // Do not request a returned row here; the seller's own UPDATE policy is sufficient.
+        const { error: updateError } = await db.from("sellers").update({
+            name: displayName,
+            bio: bio,
+            profile_photo_url: photoUrl
+        }).eq("id", currentUser.id);
+
+        if (updateError) throw new Error("Profile update failed: " + updateError.message);
+
+        const oldPhotoUrl = sellerProfile.profile_photo_url;
+        sellerProfile = {
+            ...sellerProfile,
+            name: displayName,
+            bio: bio,
+            profile_photo_url: photoUrl
+        };
         selectedSellerProfilePhoto = null;
-        $("sellerProfilePhoto").value = "";
+        if ($("sellerProfilePhoto")) $("sellerProfilePhoto").value = "";
         displaySellerInfo();
-        message.textContent = "Profile saved! Buyers can now see it when they open your shop.";
-        if (newPath && oldUrl) {
+
+        if (message) message.textContent = "Saved successfully. Your public shop profile has been updated.";
+
+        if (uploadedPath && oldPhotoUrl) {
             try {
                 const marker = "/storage/v1/object/public/seller-profiles/";
-                const oldPath = decodeURIComponent(oldUrl.split(marker)[1] || "");
-                if (oldPath.startsWith(currentUser.id + "/")) await db.storage.from("seller-profiles").remove([oldPath]);
-            } catch (cleanupError) { console.warn("Old profile photo cleanup skipped:",cleanupError); }
+                const oldPath = decodeURIComponent(oldPhotoUrl.split(marker)[1] || "");
+                if (oldPath && oldPath.startsWith(currentUser.id + "/")) {
+                    await db.storage.from("seller-profiles").remove([oldPath]);
+                }
+            } catch (cleanupError) {
+                console.warn("Previous profile photo cleanup skipped:", cleanupError);
+            }
         }
     } catch (error) {
-        console.error("Seller profile save error:",error);
-        message.textContent = "Could not save profile: " + (error.message || "Please try again.");
+        console.error("Seller profile save error:", error);
+        if (uploadedPath) {
+            try { await db.storage.from("seller-profiles").remove([uploadedPath]); } catch (_) {}
+        }
+        if (message) message.textContent = error.message || "Could not save your profile. Please try again.";
     } finally {
         if (button) { button.disabled = false; button.textContent = "Save Seller Profile"; }
     }
