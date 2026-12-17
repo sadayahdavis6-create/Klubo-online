@@ -304,6 +304,7 @@
       <a href="#orders" class="top-nav-link">▤ Orders</a>
       <a href="subscription.html" class="top-nav-link">💳 Subscription</a>
       <a href="admin.html" class="top-nav-link" id="adminDashboardLink" hidden>🛡️ Admin Dashboard</a>
+      <a href="#seller-profile" class="top-nav-link">👤 Seller Profile</a>
       <a href="#shop-settings" class="top-nav-link">⚙ Shop Settings</a>
       <a href="index.html" class="top-nav-link">🌐 Marketplace</a>
 
@@ -795,7 +796,27 @@
           </form>
         </section>
 
-        <section class="form-panel" id="sellerProfilePanel" style="margin-top:20px">
+section>
+
+        <div class="share-shop">
+          <div>
+            <h3>Your Public Shop</h3>
+            <p id="shopLinkText">Your shop link will appear here.</p>
+          </div>
+          <button type="button" id="copyShopLink" class="secondary-button">Copy Shop Link</button>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="seller-profile" class="dashboard-section">
+      <div class="section-heading">
+        <div>
+          <h2>Seller Profile</h2>
+          <p>This is the public introduction buyers will see when they visit your shop.</p>
+        </div>
+      </div>
+            <section class="form-panel" id="sellerProfilePanel">
           <h3>Seller Profile</h3>
           <p style="margin:8px 0 18px;color:#64748b;line-height:1.6">Introduce yourself to customers. Your photo and story will appear at the top of your public shop.</p>
           <form id="sellerProfileForm">
@@ -819,16 +840,7 @@
             <div class="form-actions"><button type="submit" class="primary-button" id="saveSellerProfileBtn">Save Seller Profile</button></div>
             <p id="sellerProfileMessage" role="status" aria-live="polite" style="margin-top:10px"></p>
           </form>
-        </section>
-
-        <div class="share-shop">
-          <div>
-            <h3>Your Public Shop</h3>
-            <p id="shopLinkText">Your shop link will appear here.</p>
-          </div>
-          <button type="button" id="copyShopLink" class="secondary-button">Copy Shop Link</button>
-        </div>
-      </div>
+        </
     </section>
 
     <footer class="dashboard-footer">
