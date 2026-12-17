@@ -194,15 +194,29 @@ async function loadProducts(append = false) {
             } else marketplaceShops = publicShops || [];
         }
 
-        const nowIso = new Date().toISOString();
-        const { data: activeBoosts, error: boostError } = await db
-            .from("seller_visibility_boosts")
-            .select("seller_id")
-            .eq("status", "active")
-            .lte("starts_at", nowIso)
-            .gt("ends_at", nowIso);
-        if (boostError) console.warn("Verified status could not be loaded:", boostError.message);
-        verifiedSellerIds = new Set((activeBoosts || []).map(item => item.seller_id));
+        // Public visitors cannot read seller_visibility_boosts directly.
+        // Ask the security-definer RPC for each seller's public verified status.
+        const publicSellerIds = [...new Set([
+            ...Object.keys(sellerMap),
+            ...marketplaceShops.map(shop => shop.id),
+            ...loadedProducts.map(product => product.seller_id)
+        ].filter(Boolean))];
+
+        const verificationResults = await Promise.all(publicSellerIds.map(async sellerId => {
+            const { data, error } = await db.rpc(
+                "is_klubo_verified_seller",
+                { p_seller_id: sellerId }
+            );
+            if (error) {
+                console.warn("Could not check Klubo verification for seller:", sellerId, error.message);
+                return [sellerId, false];
+            }
+            return [sellerId, data === true];
+        }));
+
+        verifiedSellerIds = new Set(
+            verificationResults.filter(([, isVerified]) => isVerified).map(([sellerId]) => sellerId)
+        );
         const boostedSellerIds = verifiedSellerIds;
 
         marketplaceShops = marketplaceShops.map(shop => ({
