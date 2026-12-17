@@ -233,6 +233,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
   <button class="nav-btn" data-page="subscriptions">◷ Subscriptions</button>
   <button class="nav-btn" data-page="payments">▣ Payment History</button>
   <button class="nav-btn" data-page="visibility">✓ Klubo Verified</button>
+  <button class="nav-btn" data-page="verified-payments">▣ Verified Payments</button>
 
   <!-- Visible navigation; page access is still role-protected in JavaScript -->
   <button class="nav-btn" data-page="admins" id="adminsNav">
@@ -483,6 +484,18 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       </div>
     </section>
 
+    <!-- KLUBO VERIFIED PAYMENT REQUESTS -->
+    <section class="page" id="page-verified-payments">
+      <div class="page-heading"><div><h1>Klubo Verified Payment Requests</h1><p>Monitor $10 monthly and $120 yearly promotion payment requests.</p></div>
+      <button class="btn" type="button" onclick="loadKluboVerifiedPayments()">↻ Refresh</button></div>
+      <div class="info-note">These are payment requests, not confirmed payments. Until a provider's secure API and webhook are connected, requests remain unpayable and promotions must not be activated. Never approve a payment from a screenshot or customer message.</div>
+      <div class="panel"><div class="panel-head"><h3>Payment Requests <span id="verifiedPaymentCount" class="muted">(—)</span></h3>
+      <input class="search" id="verifiedPaymentSearch" placeholder="Search shop, reference, provider or status..." oninput="renderKluboVerifiedPayments()"></div>
+      <div class="table-wrap"><table><thead><tr>
+      <th>SHOP / SELLER</th><th>PLAN</th><th>AMOUNT</th><th>METHOD / PROVIDER</th><th>WALLET</th><th>REFERENCE</th><th>STATUS</th><th>CREATED / EXPIRES</th><th>VERIFIED / FAILURE</th>
+      </tr></thead><tbody id="verifiedPaymentsTable"><tr><td colspan="9" class="empty">Open this section to load payment requests.</td></tr></tbody></table></div></div>
+    </section>
+
     <!-- ADMINISTRATORS -->
     <section class="page" id="page-admins">
       <div class="page-heading">
@@ -575,6 +588,7 @@ let currentRole = null;
 let sellersData = [];
 let paymentsData = [];
 let visibilityBoostsData = [];
+let kluboVerifiedPaymentsData = [];
 let adminsData = [];
 let messageTimer = null;
 
@@ -584,6 +598,7 @@ const titles = {
   subscriptions:"Subscription Management",
   payments:"Subscription Payment History",
   visibility:"Klubo Verified Promotions",
+  "verified-payments":"Klubo Verified Payment Requests",
   admins:"Administrator Management"
 };
 
@@ -753,6 +768,7 @@ function showPage(name) {
   if(name === "sellers" || name === "subscriptions") loadSellers();
   if(name === "payments") loadPayments();
   if(name === "visibility") loadVisibilityBoosts();
+  if(name === "verified-payments") loadKluboVerifiedPayments();
   if(name === "admins") loadAdmins();
 }
 
@@ -1124,6 +1140,52 @@ function renderPayments() {
  // ======================================================
  // KLUBO VERIFIED PROMOTIONS
  // ======================================================
+
+ async function loadKluboVerifiedPayments() {
+   const body = document.getElementById("verifiedPaymentsTable");
+   body.innerHTML = '<tr><td colspan="9" class="loader">Loading payment requests...</td></tr>';
+   try {
+     const data = await adminRequest("list_klubo_verified_payments");
+     kluboVerifiedPaymentsData = Array.isArray(data.payments) ? data.payments : [];
+     renderKluboVerifiedPayments();
+   } catch(error) {
+     body.innerHTML = '<tr><td colspan="9" class="empty">' + escapeHTML(error.message) + '</td></tr>';
+     showMessage(error.message || "Could not load Klubo Verified payment requests.", "error");
+   }
+ }
+
+ function renderKluboVerifiedPayments() {
+   const term = (document.getElementById("verifiedPaymentSearch")?.value || "").toLowerCase();
+   const filtered = kluboVerifiedPaymentsData.filter(p =>
+     [p.shop_name,p.seller_name,p.seller_phone,p.plan,p.payment_method,p.provider_name,p.payer_name,p.payer_phone,p.transaction_reference,p.status,p.failure_code,p.failure_message]
+       .some(v => String(v || "").toLowerCase().includes(term))
+   );
+   const body = document.getElementById("verifiedPaymentsTable");
+   const count = document.getElementById("verifiedPaymentCount");
+   if (count) count.textContent = "(" + filtered.length + ")";
+   if (!filtered.length) {
+     body.innerHTML = '<tr><td colspan="9" class="empty">No Klubo Verified payment requests found.</td></tr>';
+     return;
+   }
+   body.innerHTML = filtered.map(p => {
+     const method = p.payment_method === "mobile_money" ? "Mobile Money" : "Credit / Debit Card";
+     const wallet = p.payment_method === "mobile_money"
+       ? escapeHTML(p.payer_name || "—") + '<br><span class="muted">' + escapeHTML(p.payer_phone || "") + '</span>'
+       : "Hosted card checkout";
+     const provider = p.provider_name || (p.payment_method === "credit_debit_card" ? "Card provider pending" : "—");
+     const created = p.created_at ? niceDate(p.created_at) : "—";
+     const expires = p.expires_at ? niceDate(p.expires_at) : "—";
+     const verified = p.verified_at ? niceDate(p.verified_at) : "Not verified";
+     const failure = p.failure_message || p.failure_code || "";
+     return '<tr>' +
+       '<td><strong>' + escapeHTML(p.shop_name || "Unknown shop") + '</strong><br>' + escapeHTML(p.seller_name || "") + '<br><span class="muted">' + escapeHTML(p.seller_phone || "") + '</span></td>' +
+       '<td>' + escapeHTML(p.plan || "—") + '</td><td><strong>$' + Number(p.amount_usd || 0).toFixed(2) + ' USD</strong></td>' +
+       '<td>' + escapeHTML(method) + '<br><span class="muted">' + escapeHTML(provider) + '</span></td>' +
+       '<td>' + wallet + '</td><td><strong>' + escapeHTML(p.transaction_reference || "—") + '</strong></td>' +
+       '<td>' + statusBadge(p.status) + '</td><td>' + created + '<br><span class="muted">Expires: ' + expires + '</span></td>' +
+       '<td>' + verified + (failure ? '<br><span style="color:#b91c1c">' + escapeHTML(failure) + '</span>' : '') + '</td></tr>';
+   }).join("");
+ }
 
  async function loadVisibilityBoosts() {
    const body = document.getElementById("visibilityBoostsTable");
