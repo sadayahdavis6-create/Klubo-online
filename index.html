@@ -234,33 +234,25 @@
 
         </div>
 
-        <div class="marketplace-toolbar" aria-label="Filter and sort marketplace products">
-            <label class="marketplace-filter">
-                
-                <select id="categoryFilter" aria-label="Filter by category">
-                    <option value="">All categories</option>
-                </select>
-            </label>
-            <label class="marketplace-filter location-search-filter">
-                
-                <input id="locationSearch" type="search" list="locationSuggestions" placeholder="Type your town or area..." aria-label="Search products by seller location" autocomplete="off">
+        <div class="marketplace-toolbar" aria-label="Marketplace filters">
+            <select id="categoryFilter" aria-label="Filter by category" class="marketplace-quick-select">
+                <option value="">All categories</option>
+            </select>
+            <div class="location-search-filter">
+                <input id="locationSearch" type="search" list="locationSuggestions" placeholder="Search by location..." aria-label="Search products by seller location" autocomplete="off">
                 <datalist id="locationSuggestions">
                     <option value="Water Side"></option>
                     <option value="Red Light"></option>
                 </datalist>
-                
-            </label>
-            <label class="marketplace-filter">
-                
-                <select id="sortProducts" aria-label="Sort products">
-                    <option value="recommended">Recommended</option>
-                    <option value="newest">Newest first</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
-                    <option value="name">Product name</option>
-                </select>
-            </label>
-            <button type="button" id="clearMarketplaceFilters" class="clear-marketplace-filters">Clear filters</button>
+            </div>
+            <select id="sortProducts" aria-label="Sort products" class="marketplace-quick-select">
+                <option value="recommended">Recommended</option>
+                <option value="newest">Newest first</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="name">Product name</option>
+            </select>
+            <button type="button" id="clearMarketplaceFilters" class="clear-marketplace-filters">Clear</button>
         </div>
 
         <div id="productGrid" class="product-grid">
