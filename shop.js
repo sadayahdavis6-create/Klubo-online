@@ -457,6 +457,7 @@ async function loadShop() {
             .select("id")
             .eq("seller_id", seller.id)
             .eq("status", "active")
+            .lte("starts_at", new Date().toISOString())
             .gt("ends_at", new Date().toISOString())
             .limit(1);
         if (activeBoostError) {
@@ -618,11 +619,16 @@ function renderProducts() {
             this.src = "https://placehold.co/400x300?text=No+Image";
         };
 
+        const imageWrap = document.createElement("div");
+        imageWrap.className = "shop-product-image-wrap";
+        imageWrap.appendChild(img);
+
         if (sellerIsKluboVerified) {
             const verified = document.createElement("span");
-            verified.className = "shop-product-verified";
-            verified.textContent = "✓ From a Klubo Verified Shop";
-            card.appendChild(verified);
+            verified.className = "klubo-verified-name-badge shop-product-verified";
+            verified.innerHTML = '<span aria-hidden="true">✓</span> Klubo Verified';
+            verified.setAttribute("aria-label", "Product from a Klubo Verified seller");
+            imageWrap.appendChild(verified);
         }
 
         const info = document.createElement("div");
@@ -673,7 +679,7 @@ function renderProducts() {
             button
         );
 
-        card.append(img, info);
+        card.append(imageWrap, info);
         shopProducts.appendChild(card);
     });
 }
