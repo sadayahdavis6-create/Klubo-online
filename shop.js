@@ -451,31 +451,20 @@ async function loadShop() {
 
         seller = sellerData;
 
-        // A shop is Verified only while its paid visibility promotion is active.
-        const { data: activeBoost, error: activeBoostError } = await db
-            .from("seller_visibility_boosts")
-            .select("id")
-            .eq("seller_id", seller.id)
-            .eq("status", "active")
-            .lte("starts_at", new Date().toISOString())
-            .gt("ends_at", new Date().toISOString())
-            .limit(1);
-        if (activeBoostError) {
-            console.warn("Klubo Verified status could not be loaded:", activeBoostError.message);
+        // Public server-side verification check (works for visitors without login).
+        const { data: publicVerified, error: publicVerifiedError } = await db
+            .rpc("is_klubo_verified_seller", { p_seller_id: seller.id });
+        sellerIsKluboVerified = !publicVerifiedError && publicVerified === true;
+        if (publicVerifiedError) {
+            console.warn("Public Klubo Verified status could not be loaded:", publicVerifiedError.message);
         }
-        sellerIsKluboVerified = !activeBoostError && Boolean(activeBoost && activeBoost.length);
 
         const verifiedBadge = document.getElementById("shopVerifiedBadge");
         if (verifiedBadge) {
             verifiedBadge.hidden = !sellerIsKluboVerified;
             verifiedBadge.textContent = "✓ Klubo Verified Seller";
-            if (sellerIsKluboVerified) {
-                verifiedBadge.style.setProperty("display", "inline-flex", "important");
-                verifiedBadge.setAttribute("aria-label", "This seller is Klubo Verified");
-            } else {
-                verifiedBadge.style.removeProperty("display");
-                verifiedBadge.removeAttribute("aria-label");
-            }
+            verifiedBadge.style.display = sellerIsKluboVerified ? "inline-flex" : "none";
+            verifiedBadge.setAttribute("aria-label", sellerIsKluboVerified ? "This seller is Klubo Verified" : "");
         }
 
         await recordShopView();
