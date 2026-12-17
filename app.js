@@ -23,6 +23,7 @@ const searchButton = document.getElementById("searchButton");
 
 let products = [];
 let marketplaceShops = [];
+let verifiedSellerIds = new Set();
 let selectedCategory = "";
 let selectedLocation = "";
 let selectedSort = "recommended";
@@ -193,13 +194,21 @@ async function loadProducts(append = false) {
             } else marketplaceShops = publicShops || [];
         }
 
+        marketplaceShops = marketplaceShops.map(shop => ({
+            ...shop,
+            klubo_verified: verifiedSellerIds.has(shop.id)
+        }));
+
+        const nowIso = new Date().toISOString();
         const { data: activeBoosts, error: boostError } = await db
             .from("seller_visibility_boosts")
             .select("seller_id")
             .eq("status", "active")
-            .gt("ends_at", new Date().toISOString());
+            .lte("starts_at", nowIso)
+            .gt("ends_at", nowIso);
         if (boostError) console.warn("Verified promotion status could not be loaded:", boostError.message);
-        const boostedSellerIds = new Set((activeBoosts || []).map(item => item.seller_id));
+        verifiedSellerIds = new Set((activeBoosts || []).map(item => item.seller_id));
+        const boostedSellerIds = verifiedSellerIds;
 
         const pageProducts = loadedProducts.map(product => ({
             ...product,
@@ -308,10 +317,23 @@ function createProductCard(product) {
     location.textContent =
         product.location || seller.location || "Liberia";
 
+    const sellerLine = document.createElement("div");
+    sellerLine.className = "product-seller-line";
+
     const sellerName = document.createElement("p");
     sellerName.className = "product-seller";
     sellerName.textContent =
         seller.shop_name || seller.name || "Local Seller";
+
+    if (product.klubo_verified) {
+        const sellerBadge = document.createElement("span");
+        sellerBadge.className = "klubo-verified-name-badge";
+        sellerBadge.innerHTML = '<span aria-hidden="true">✓</span> Verified';
+        sellerBadge.setAttribute("aria-label", "Klubo Verified seller");
+        sellerLine.append(sellerName, sellerBadge);
+    } else {
+        sellerLine.appendChild(sellerName);
+    }
 
     info.append(
         category,
@@ -319,7 +341,7 @@ function createProductCard(product) {
         price,
         stock,
         location,
-        sellerName
+        sellerLine
     );
 
     // Seller identity stays clear and clickable.
@@ -427,6 +449,17 @@ function createShopResultCard(seller) {
     const name = document.createElement("h3");
     name.textContent = seller.shop_name || seller.name || "Local Shop";
 
+    const shopIdentity = document.createElement("div");
+    shopIdentity.className = "shop-result-identity";
+    shopIdentity.appendChild(name);
+    if (seller.klubo_verified) {
+        const badge = document.createElement("span");
+        badge.className = "klubo-verified-name-badge";
+        badge.innerHTML = '<span aria-hidden="true">✓</span> Verified';
+        badge.setAttribute("aria-label", "Klubo Verified seller");
+        shopIdentity.appendChild(badge);
+    }
+
     const location = document.createElement("p");
     location.className = "product-location";
     location.textContent = seller.location || "Liberia";
@@ -446,7 +479,7 @@ function createShopResultCard(seller) {
             encodeURIComponent(seller.shop_slug) + "#shopProducts";
     });
 
-    info.append(label, name, location);
+    info.append(label, shopIdentity, location);
     action.appendChild(button);
     card.append(visual, info, action);
     return card;
