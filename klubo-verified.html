@@ -87,14 +87,31 @@ async function loadSellerBoostStatus(){
   const {data:{session},error:sessionError}=await db.auth.getSession();
   if(sessionError)throw sessionError;
   if(!session){status.textContent="Sign in to view your promotion status. You can review the plans and payment methods below.";return;}
-  const {data:boost,error}=await db.from("seller_visibility_boosts").select("plan,status,starts_at,ends_at").eq("seller_id",session.user.id).maybeSingle();
+  const {data:boosts,error}=await db.from("seller_visibility_boosts")
+   .select("plan,status,starts_at,ends_at,created_at")
+   .eq("seller_id",session.user.id)
+   .order("created_at",{ascending:false})
+   .limit(10);
   if(error)throw error;
-  if(!boost){status.textContent="Your shop does not have an active Klubo Verified promotion.";return;}
-  const end=boost.ends_at?new Date(boost.ends_at).toLocaleDateString():"Not set";
-  if(boost.status==="active"&&new Date(boost.ends_at)>new Date())status.textContent="✓ Your Klubo Verified promotion is active ("+boost.plan+"). Ends: "+end+".";
-  else if(boost.status==="pending")status.textContent="Your promotion request is pending verification. It will not start until payment is securely confirmed.";
-  else if(boost.status==="expired")status.textContent="Your previous Klubo Verified promotion expired on "+end+".";
-  else status.textContent="Promotion status: "+boost.status+".";
+  const records=boosts||[];
+  const now=Date.now();
+  const active=records.find(item=>item.status==="active"&&item.ends_at&&new Date(item.ends_at).getTime()>now&&(!item.starts_at||new Date(item.starts_at).getTime()<=now));
+  const pending=records.find(item=>["pending","awaiting_provider","initiated"].includes(item.status));
+  const latest=records[0];
+  const endDate=item=>item?.ends_at?new Date(item.ends_at):null;
+  if(active){
+   const end=endDate(active)?.toLocaleDateString()||"Not set";
+   const plan=active.plan==="yearly"?"Yearly ($120 USD)":active.plan==="monthly"?"Monthly ($10 USD)":active.plan;
+   status.textContent="✓ Your Klubo Verified promotion is active ("+plan+"). Ends: "+end+".";
+  }else if(pending){
+   status.textContent="Your promotion payment is awaiting provider confirmation. Your promotion will start only after payment is securely verified.";
+  }else if(latest&&latest.status==="active"&&endDate(latest)&&endDate(latest).getTime()<=now){
+   status.textContent="Your previous Klubo Verified promotion expired on "+endDate(latest).toLocaleDateString()+".";
+  }else if(!records.length){
+   status.textContent="Your shop does not have an active Klubo Verified promotion.";
+  }else{
+   status.textContent="Latest promotion status: "+String(latest.status||"unavailable")+".";
+  }
  }catch(error){console.error("Could not load Klubo Verified status:",error);status.textContent="We could not load your promotion status right now. Please refresh the page.";}
 }
 $("preparePayment").addEventListener("click", async () => {
