@@ -20,16 +20,58 @@
 <label class="plan"><input type="radio" name="boostPlan" value="monthly" checked><h3>Monthly</h3><div class="price">$10</div><div class="muted">USD · 30 days</div></label>
 <label class="plan"><input type="radio" name="boostPlan" value="yearly"><h3>Yearly</h3><div class="price">$120</div><div class="muted">USD · 12 months</div></label>
 </div>
+<div id="sellerBoostStatus" class="status" role="status">Checking your Klubo Verified status…</div>
 <div id="boostStatus" class="status" role="status">Select a plan to view its price. Payment activation is not available yet.</div>
 <button id="boostPay" type="button" disabled>Payment Not Yet Available</button>
 <div class="notice"><strong>Payment setup in progress.</strong><br>Klubo Online has not connected its approved live payment provider yet. No payment will be collected, and no promotion will start until payment can be securely verified. Do not send money to a personal number or account for this feature.</div>
 </section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
+const SUPABASE_KEY = "sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function loadSellerBoostStatus(){
+  const status = document.getElementById("sellerBoostStatus");
+  try {
+    const {data:{session},error:sessionError} = await db.auth.getSession();
+    if(sessionError) throw sessionError;
+    if(!session){
+      status.textContent = "Sign in to view your promotion status. You can still review the plans below.";
+      return;
+    }
+    const {data:boost,error} = await db
+      .from("seller_visibility_boosts")
+      .select("plan,status,starts_at,ends_at")
+      .eq("seller_id",session.user.id)
+      .maybeSingle();
+    if(error) throw error;
+    if(!boost){
+      status.textContent = "Your shop does not have an active Klubo Verified promotion.";
+      return;
+    }
+    const end = boost.ends_at ? new Date(boost.ends_at).toLocaleDateString() : "Not set";
+    if(boost.status === "active" && new Date(boost.ends_at) > new Date()){
+      status.textContent = "✓ Your Klubo Verified promotion is active (" + boost.plan + "). Ends: " + end + ".";
+    } else if(boost.status === "pending"){
+      status.textContent = "Your promotion request is pending. It will not start until payment is securely verified.";
+    } else if(boost.status === "expired"){
+      status.textContent = "Your previous Klubo Verified promotion expired on " + end + ".";
+    } else {
+      status.textContent = "Promotion status: " + boost.status + ".";
+    }
+  } catch(error) {
+    console.error("Could not load Klubo Verified status:",error);
+    status.textContent = "We could not load your promotion status right now. Please refresh the page.";
+  }
+}
+
 const planInputs=[...document.querySelectorAll('[name="boostPlan"]')];
 const statusBox=document.getElementById('boostStatus');
 function update(){const plan=planInputs.find(input=>input.checked)?.value||'monthly';statusBox.textContent=plan==='monthly'?'Selected: $10 USD for 30 days.':'Selected: $120 USD for 12 months.';}
 planInputs.forEach(input=>input.addEventListener('change',update));
 update();
+loadSellerBoostStatus();
 </script>
 </body></html>
