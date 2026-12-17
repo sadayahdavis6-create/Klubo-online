@@ -2356,3 +2356,7 @@ body.product-modal-open{overflow:hidden}
  color:#168a45; border:1px solid #bce8ca; font-size:12px; font-weight:850;
 }
 .klubo-detail-verified span { display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; background:#168a45; color:#fff; }
+
+
+/* Ensure the public verified badge is visible when the shop script confirms it. */
+.shop-header #shopVerifiedBadge:not([hidden]) { display:inline-flex !important; visibility:visible !important; opacity:1 !important; position:relative; z-index:5; }
