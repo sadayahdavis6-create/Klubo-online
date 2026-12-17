@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
-<title>maKlubo.com | Admin Center</title>
+<title>mamamaKlubo.com | Admin Center</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="analytics.js" defer></script>
@@ -222,7 +222,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
 <!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
   <a href="index.html" class="brand">
-    <img src="mamaklubo.jpg" alt="maKlubo.com Logo" onerror="this.style.display='none'">
+    <img src="mamaklubo.jpg" alt="mamamaKlubo.com Logo" onerror="this.style.display='none'">
     <div>mamaKlubo <span>Online</span></div>
   </a>
 
@@ -232,7 +232,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
   <button class="nav-btn" data-page="sellers">♙ Sellers</button>
   <button class="nav-btn" data-page="subscriptions">◷ Subscriptions</button>
   <button class="nav-btn" data-page="payments">▣ Payment History</button>
-  <button class="nav-btn" data-page="visibility">✓ maKlubo Verified</button>
+  <button class="nav-btn" data-page="visibility">✓ mamaKlubo Verified</button>
   <button class="nav-btn" data-page="verified-payments">▣ Verified Payments</button>
 
   <!-- Visible navigation; page access is still role-protected in JavaScript -->
@@ -266,7 +266,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       <div class="page-heading">
         <div>
           <h1>Dashboard Overview</h1>
-          <p>Monitor the activity and performance of maKlubo.com.</p>
+          <p>Monitor the activity and performance of mamamaKlubo.com.</p>
         </div>
         <button class="btn" type="button" onclick="loadOverview()">↻ Refresh</button>
       </div>
@@ -293,23 +293,6 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
           <strong id="activeSubscriptions">—</strong>
         </div>
       </div>
-
-
-      <section class="panel" id="marketplaceProductCountPanel" style="display:none;margin-bottom:20px">
-        <div class="panel-head">
-          <div><h3>Marketplace Product Count</h3><p class="muted" style="font-size:12px;margin-top:4px">Control whether visitors can see the total number of listed products on the marketplace.</p></div>
-          <button class="btn secondary" type="button" onclick="loadMarketplaceProductCountSettings()">↻ Refresh</button>
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
-          <div><small class="muted">Total available products on the website</small><h2 id="adminMarketplaceProductTotal" style="margin:5px 0">—</h2></div>
-          <label for="showMarketplaceProductCount" style="display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer">
-            <input id="showMarketplaceProductCount" type="checkbox" style="width:19px;height:19px;accent-color:#087e83">
-            Show total on marketplace
-          </label>
-        </div>
-        <p class="muted" id="marketplaceProductCountHelp" style="font-size:12px;margin-top:12px">Only the Super Administrator can change this setting.</p>
-        <button class="btn" id="saveMarketplaceProductCount" type="button" onclick="saveMarketplaceProductCountSettings()" style="margin-top:10px">Save Marketplace Display</button>
-      </section>
 
       <section class="panel" id="platformUsagePanel" style="display:none">
         <div class="panel-head">
@@ -348,7 +331,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
           <div><small class="muted">Registered Accounts</small><h2 id="registeredUsers">—</h2></div>
         </div>
         <p class="muted" style="margin:12px 0 0;font-size:13px">
-          Traffic statistics count visits to pages where maKlubo.com analytics is installed. Active means a page view within the last 30 minutes.
+          Traffic statistics count visits to pages where mamamaKlubo.com analytics is installed. Active means a page view within the last 30 minutes.
         </p>
       </div>
 
@@ -475,7 +458,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
     <section class="page" id="page-visibility">
       <div class="page-heading">
         <div>
-          <h1>maKlubo Verified Promotions</h1>
+          <h1>mamaKlubo Verified Promotions</h1>
           <p>Review seller promotion periods and monitor their payment-linked status.</p>
         </div>
         <button class="btn" type="button" onclick="loadVisibilityBoosts()">↻ Refresh</button>
@@ -516,7 +499,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
 
     <!-- KLUBO VERIFIED PAYMENT REQUESTS -->
     <section class="page" id="page-verified-payments">
-      <div class="page-heading"><div><h1>maKlubo Verified Payment Requests</h1><p>Monitor $10 monthly and $120 yearly promotion payment requests.</p></div>
+      <div class="page-heading"><div><h1>mamaKlubo Verified Payment Requests</h1><p>Monitor $10 monthly and $120 yearly promotion payment requests.</p></div>
       <button class="btn" type="button" onclick="loadmamaKluboVerifiedPayments()">↻ Refresh</button></div>
       <div class="info-note">These are payment requests, not confirmed payments. Until a provider's secure API and webhook are connected, requests remain unpayable and promotions must not be activated. Never approve a payment from a screenshot or customer message.</div>
       <div class="panel"><div class="panel-head"><h3>Payment Requests <span id="verifiedPaymentCount" class="muted">(—)</span></h3>
@@ -531,21 +514,21 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       <div class="page-heading">
         <div>
           <h1>Administrator Management</h1>
-          <p>Manage who can access the maKlubo.com Admin Center.</p>
+          <p>Manage who can access the mamamaKlubo.com Admin Center.</p>
         </div>
         <button class="btn" type="button" onclick="loadAdmins()">↻ Refresh</button>
       </div>
 
       <div class="admin-intro">
         <h2>Manage Your Admin Team</h2>
-        <p>Add trusted team members to help manage maKlubo.com.
+        <p>Add trusted team members to help manage mamamaKlubo.com.
         You can view administrator accounts and revoke access when necessary.</p>
       </div>
 
       <div class="info-note">
         <strong>Security information:</strong>
         Only the Super Administrator can add or remove administrators.
-        The person must already have a registered maKlubo.com account.
+        The person must already have a registered mamamaKlubo.com account.
         Regular administrators cannot access this management section.
       </div>
 
@@ -554,7 +537,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
           <div>
             <h3>Add a New Administrator</h3>
             <p class="muted" style="font-size:12px;margin-top:6px">
-              Enter the email address associated with an existing maKlubo.com account.
+              Enter the email address associated with an existing mamamaKlubo.com account.
             </p>
           </div>
         </div>
@@ -569,7 +552,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
         </form>
 
         <p class="admin-hint">
-          The person must register and create a maKlubo.com account before you can grant administrator access.
+          The person must register and create a mamamaKlubo.com account before you can grant administrator access.
           Adding someone here does not create a new user account.
         </p>
       </div>
@@ -598,7 +581,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
     </section>
   </div>
 
-  <footer>maKlubo.com Administration Center · Secure access required</footer>
+  <footer>mamamaKlubo.com Administration Center · Secure access required</footer>
 </main>
 </div>
 
@@ -627,8 +610,8 @@ const titles = {
   sellers:"Seller Management",
   subscriptions:"Subscription Management",
   payments:"Subscription Payment History",
-  visibility:"maKlubo Verified Promotions",
-  "verified-payments":"maKlubo Verified Payment Requests",
+  visibility:"mamaKlubo Verified Promotions",
+  "verified-payments":"mamaKlubo Verified Payment Requests",
   admins:"Administrator Management"
 };
 
@@ -699,7 +682,7 @@ async function adminRequest(action,extra={}) {
   }
 
   const result = await withAdminTimeout(
-    db.functions.invoke("klubo-admin", { body:{action,...extra} }),
+    db.functions.invoke("mamaklubo-admin", { body:{action,...extra} }),
     "Verifying administrator access"
   );
   const data = result?.data;
@@ -914,61 +897,6 @@ async function loadPlatformAnalytics() {
   }
 }
 
-
-// MARKETPLACE PRODUCT COUNT DISPLAY — SUPER ADMIN ONLY
-async function loadMarketplaceProductCountSettings() {
-  if (currentRole !== "super_admin") return;
-  const panel = document.getElementById("marketplaceProductCountPanel");
-  if (panel) panel.style.display = "block";
-  const total = document.getElementById("adminMarketplaceProductTotal");
-  const toggle = document.getElementById("showMarketplaceProductCount");
-  if (total) total.textContent = "Loading…";
-  try {
-    const [{ data: setting, error: settingError }, { count, error: countError }] = await Promise.all([
-      db.from("marketplace_display_settings").select("show_product_count").eq("setting_key", "marketplace").maybeSingle(),
-      db.from("products").select("id", { count: "exact", head: true }).eq("available", true)
-    ]);
-    if (settingError) throw settingError;
-    if (countError) throw countError;
-    if (total) total.textContent = Number(count || 0).toLocaleString();
-    if (toggle) toggle.checked = setting?.show_product_count === true;
-  } catch (error) {
-    console.error("Marketplace product count settings failed:", error);
-    if (total) total.textContent = "Unavailable";
-    showMessage(error.message || "Could not load marketplace display settings.", "error");
-  }
-}
-
-async function saveMarketplaceProductCountSettings() {
-  if (currentRole !== "super_admin") {
-    showMessage("Only the Super Administrator can change this setting.", "error");
-    return;
-  }
-  const toggle = document.getElementById("showMarketplaceProductCount");
-  const button = document.getElementById("saveMarketplaceProductCount");
-  if (!toggle || !button) return;
-  button.disabled = true;
-  button.textContent = "Saving…";
-  try {
-    const { error } = await db.from("marketplace_display_settings").upsert({
-      setting_key: "marketplace",
-      show_product_count: toggle.checked,
-      updated_at: new Date().toISOString()
-    }, { onConflict: "setting_key" });
-    if (error) throw error;
-    showMessage(toggle.checked
-      ? "Marketplace product total will now be visible to visitors."
-      : "Marketplace product total is now hidden from visitors.");
-    await loadMarketplaceProductCountSettings();
-  } catch (error) {
-    console.error("Saving marketplace product count setting failed:", error);
-    showMessage(error.message || "Could not save marketplace display setting.", "error");
-  } finally {
-    button.disabled = false;
-    button.textContent = "Save Marketplace Display";
-  }
-}
-
 async function loadOverview() {
   const metricIds = [
     "totalSellers", "totalSubscriptions", "pendingPayments",
@@ -1008,7 +936,6 @@ async function loadOverview() {
 
     const tasks = [loadPlatformAnalytics(), loadSellers()];
     if (currentRole === "super_admin") {
-      tasks.push(loadMarketplaceProductCountSettings());
       const usagePanel = document.getElementById("platformUsagePanel");
       if (usagePanel) usagePanel.style.display = "block";
       tasks.push(loadPlatformUsage());
@@ -1231,12 +1158,12 @@ function renderPayments() {
    const body = document.getElementById("verifiedPaymentsTable");
    body.innerHTML = '<tr><td colspan="9" class="loader">Loading payment requests...</td></tr>';
    try {
-     const data = await adminRequest("list_klubo_verified_payments");
+     const data = await adminRequest("list_mamaklubo_verified_payments");
      mamakluboVerifiedPaymentsData = Array.isArray(data.payments) ? data.payments : [];
      rendermamaKluboVerifiedPayments();
    } catch(error) {
      body.innerHTML = '<tr><td colspan="9" class="empty">' + escapeHTML(error.message) + '</td></tr>';
-     showMessage(error.message || "Could not load maKlubo Verified payment requests.", "error");
+     showMessage(error.message || "Could not load mamaKlubo Verified payment requests.", "error");
    }
  }
 
@@ -1250,7 +1177,7 @@ function renderPayments() {
    const count = document.getElementById("verifiedPaymentCount");
    if (count) count.textContent = "(" + filtered.length + ")";
    if (!filtered.length) {
-     body.innerHTML = '<tr><td colspan="9" class="empty">No maKlubo Verified payment requests found.</td></tr>';
+     body.innerHTML = '<tr><td colspan="9" class="empty">No mamaKlubo Verified payment requests found.</td></tr>';
      return;
    }
    body.innerHTML = filtered.map(p => {
@@ -1286,7 +1213,7 @@ function renderPayments() {
      document.getElementById("verifiedReportMeasuredAt").textContent = data.measured_at ? new Date(data.measured_at).toLocaleString() : "—";
    } catch(error) {
      ids.forEach(id => { const el=document.getElementById(id); if(el) el.textContent="—"; });
-     showMessage(error.message || "Could not load the maKlubo Verified performance report.", "error");
+     showMessage(error.message || "Could not load the mamaKlubo Verified performance report.", "error");
    }
  }
 
@@ -1299,7 +1226,7 @@ function renderPayments() {
      renderVisibilityBoosts();
    } catch(error) {
      body.innerHTML = '<tr><td colspan="8" class="empty">' + escapeHTML(error.message) + '</td></tr>';
-     showMessage(error.message || "Could not load maKlubo Verified promotions.", "error");
+     showMessage(error.message || "Could not load mamaKlubo Verified promotions.", "error");
    }
  }
 
@@ -1312,7 +1239,7 @@ function renderPayments() {
    const count = document.getElementById("boostRecordCount");
    if (count) count.textContent = "(" + filtered.length + ")";
    if (!filtered.length) {
-     body.innerHTML = '<tr><td colspan="8" class="empty">No maKlubo Verified promotion records found.</td></tr>';
+     body.innerHTML = '<tr><td colspan="8" class="empty">No mamaKlubo Verified promotion records found.</td></tr>';
      return;
    }
    body.innerHTML = filtered.map(b => {
@@ -1340,7 +1267,7 @@ function renderPayments() {
      showMessage("Only the Super Administrator can cancel promotions.", "error");
      return;
    }
-   if (!confirm("Cancel the maKlubo Verified promotion for " + shopName + "? This will remove its marketplace priority.")) return;
+   if (!confirm("Cancel the mamaKlubo Verified promotion for " + shopName + "? This will remove its marketplace priority.")) return;
    try {
      await adminRequest("cancel_visibility_boost", {boost_id:boostId});
      showMessage("Promotion cancelled. Its verified marketplace priority has been removed.");
