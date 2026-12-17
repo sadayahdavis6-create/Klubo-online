@@ -234,6 +234,26 @@
 
         </div>
 
+        <div class="marketplace-toolbar" aria-label="Filter and sort marketplace products">
+            <label class="marketplace-filter">
+                <span>Location</span>
+                <select id="locationFilter" aria-label="Filter by location">
+                    <option value="">All Liberia</option>
+                </select>
+            </label>
+            <label class="marketplace-filter">
+                <span>Sort by</span>
+                <select id="sortProducts" aria-label="Sort products">
+                    <option value="recommended">Recommended</option>
+                    <option value="newest">Newest first</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="name">Product name</option>
+                </select>
+            </label>
+            <button type="button" id="clearMarketplaceFilters" class="clear-marketplace-filters">Clear filters</button>
+        </div>
+
         <div id="productGrid" class="product-grid">
 
             <div class="loading">
