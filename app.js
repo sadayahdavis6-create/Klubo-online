@@ -194,11 +194,6 @@ async function loadProducts(append = false) {
             } else marketplaceShops = publicShops || [];
         }
 
-        marketplaceShops = marketplaceShops.map(shop => ({
-            ...shop,
-            klubo_verified: verifiedSellerIds.has(shop.id)
-        }));
-
         const nowIso = new Date().toISOString();
         const { data: activeBoosts, error: boostError } = await db
             .from("seller_visibility_boosts")
@@ -206,9 +201,15 @@ async function loadProducts(append = false) {
             .eq("status", "active")
             .lte("starts_at", nowIso)
             .gt("ends_at", nowIso);
-        if (boostError) console.warn("Verified promotion status could not be loaded:", boostError.message);
+        if (boostError) console.warn("Verified status could not be loaded:", boostError.message);
         verifiedSellerIds = new Set((activeBoosts || []).map(item => item.seller_id));
-        const boostedSellerIds = verifiedSellerIds;
+
+        marketplaceShops = marketplaceShops.map(shop => ({
+            ...shop,
+            klubo_verified: verifiedSellerIds.has(shop.id)
+        }));
+
+        // Apply the verified status to every product from that seller.
 
         const pageProducts = loadedProducts.map(product => ({
             ...product,
@@ -286,7 +287,7 @@ function createProductCard(product) {
         const verified = document.createElement("span");
         verified.className = "klubo-verified-badge";
         verified.textContent = "✓ Klubo Verified";
-        verified.style.cssText = "position:absolute;top:10px;left:10px;background:#087e83;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;z-index:2";
+        verified.style.cssText = "position:absolute;top:10px;right:10px;background:#087e83;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;z-index:2";
         imageWrapper.style.position = "relative";
         imageWrapper.appendChild(verified);
     }
@@ -330,6 +331,7 @@ function createProductCard(product) {
         sellerBadge.className = "klubo-verified-name-badge";
         sellerBadge.innerHTML = '<span aria-hidden="true">✓</span> Verified';
         sellerBadge.setAttribute("aria-label", "Klubo Verified seller");
+        sellerBadge.style.marginLeft = "auto";
         sellerLine.append(sellerName, sellerBadge);
     } else {
         sellerLine.appendChild(sellerName);
