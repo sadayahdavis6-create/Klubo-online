@@ -1,6 +1,6 @@
 
 // =====================================================
-// KLUBO ONLINE - MARKETPLACE HOMEPAGE
+// MAKLUBO.COM - MARKETPLACE HOMEPAGE
 // =====================================================
 
 // 1. SUPABASE CONFIGURATION
@@ -145,7 +145,7 @@ async function loadProducts(append = false) {
         hasMoreProducts = true;
         products = [];
         productGrid.innerHTML = `
-            <div class="loading"><p>Loading products from Klubo Online...</p></div>
+            <div class="loading"><p>Loading products from mamaKlubo.com...</p></div>
         `;
         if (productCount) productCount.textContent = "Please wait...";
     }
@@ -204,11 +204,11 @@ async function loadProducts(append = false) {
 
         const verificationResults = await Promise.all(publicSellerIds.map(async sellerId => {
             const { data, error } = await db.rpc(
-                "is_klubo_verified_seller",
+                "is_maklubo_verified_seller",
                 { p_seller_id: sellerId }
             );
             if (error) {
-                console.warn("Could not check Klubo verification for seller:", sellerId, error.message);
+                console.warn("Could not check maKlubo verification for seller:", sellerId, error.message);
                 return [sellerId, false];
             }
             return [sellerId, data === true];
@@ -221,24 +221,24 @@ async function loadProducts(append = false) {
 
         marketplaceShops = marketplaceShops.map(shop => ({
             ...shop,
-            klubo_verified: verifiedSellerIds.has(shop.id)
+            maklubo_verified: verifiedSellerIds.has(shop.id)
         }));
 
         // Apply the verified status to every product from that seller.
 
         const pageProducts = loadedProducts.map(product => ({
             ...product,
-            sellers: { ...(sellerMap[product.seller_id] || {}), klubo_verified: boostedSellerIds.has(product.seller_id) },
-            klubo_verified: boostedSellerIds.has(product.seller_id)
+            sellers: { ...(sellerMap[product.seller_id] || {}), maklubo_verified: boostedSellerIds.has(product.seller_id) },
+            maklubo_verified: boostedSellerIds.has(product.seller_id)
         })).filter(product => {
             const stock = getStockQuantity(product);
             return stock === null || stock > 0;
         });
 
         products = append ? products.concat(pageProducts) : pageProducts;
-        products.sort((left, right) => Number(right.klubo_verified) - Number(left.klubo_verified));
+        products.sort((left, right) => Number(right.maklubo_verified) - Number(left.maklubo_verified));
         searchProducts();
-        console.log("Klubo marketplace loaded:", products.length, "products.");
+        console.log("maKlubo marketplace loaded:", products.length, "products.");
     } catch (error) {
         console.error("Product loading error:", error);
         if (!append) {
@@ -287,21 +287,21 @@ function createProductCard(product) {
 
     const image = document.createElement("img");
     image.src = product.photo_url ||
-        "https://placehold.co/500x500?text=Klubo+Online";
+        "https://placehold.co/500x500?text=maKlubo+Online";
 
     image.alt = product.name || "Marketplace product";
     image.loading = "lazy";
 
     image.onerror = function () {
         this.onerror = null;
-        this.src = "https://placehold.co/500x500?text=Klubo+Online";
+        this.src = "https://placehold.co/500x500?text=maKlubo+Online";
     };
 
     imageWrapper.appendChild(image);
-    if (product.klubo_verified) {
+    if (product.maklubo_verified) {
         const verified = document.createElement("span");
-        verified.className = "klubo-verified-badge";
-        verified.textContent = "✓ Klubo Verified";
+        verified.className = "maklubo-verified-badge";
+        verified.textContent = "✓ maKlubo Verified";
         verified.style.cssText = "position:absolute;top:10px;right:10px;background:#087e83;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;z-index:2";
         imageWrapper.style.position = "relative";
         imageWrapper.appendChild(verified);
@@ -341,11 +341,11 @@ function createProductCard(product) {
     sellerName.textContent =
         seller.shop_name || seller.name || "Local Seller";
 
-    if (product.klubo_verified) {
+    if (product.maklubo_verified) {
         const sellerBadge = document.createElement("span");
-        sellerBadge.className = "klubo-verified-name-badge";
+        sellerBadge.className = "maklubo-verified-name-badge";
         sellerBadge.innerHTML = '<span aria-hidden="true">✓</span> Verified';
-        sellerBadge.setAttribute("aria-label", "Klubo Verified seller");
+        sellerBadge.setAttribute("aria-label", "maKlubo Verified seller");
         sellerBadge.style.marginLeft = "auto";
         sellerLine.append(sellerName, sellerBadge);
     } else {
@@ -407,10 +407,10 @@ function createProductCard(product) {
 // Product details popup.
 function showProductDetails(product) {
     const seller = getSeller(product);
-    let modal = document.getElementById("kluboProductDetailsModal");
+    let modal = document.getElementById("makluboProductDetailsModal");
     if (!modal) {
         modal = document.createElement("div");
-        modal.id = "kluboProductDetailsModal";
+        modal.id = "makluboProductDetailsModal";
         modal.className = "product-details-modal";
         modal.innerHTML = '<div class="product-details-dialog" role="dialog" aria-modal="true" aria-labelledby="productDetailsTitle"><button type="button" class="product-details-close" aria-label="Close">×</button><div class="product-details-content"></div></div>';
         document.body.appendChild(modal);
@@ -420,13 +420,13 @@ function showProductDetails(product) {
     const content = modal.querySelector(".product-details-content");
     const stock = getStockQuantity(product);
     const stockText = stock === null ? "Availability not specified" : stock <= 0 ? "Out of stock" : stock + " available";
-    const verifiedSellerBadge = seller.klubo_verified
-      ? '<span class="klubo-detail-verified"><span aria-hidden="true">✓</span> Klubo Verified Seller</span>'
+    const verifiedSellerBadge = seller.maklubo_verified
+      ? '<span class="maklubo-detail-verified"><span aria-hidden="true">✓</span> maKlubo Verified Seller</span>'
       : "";
     let sizes = product.size_stock || {};
     if (typeof sizes === "string") { try { sizes = JSON.parse(sizes); } catch (_) { sizes = {}; } }
     const sizeText = sizes && typeof sizes === "object" ? Object.entries(sizes).filter(([,q]) => Number(q) > 0).map(([s,q]) => s + " (" + q + ")").join(", ") : "";
-    content.innerHTML = '<div class="product-details-image"><img src="' + escapeHTML(product.photo_url || "https://placehold.co/700x700?text=Klubo+Online") + '" alt="' + escapeHTML(product.name || "Product") + '" onerror="this.src=\'https://placehold.co/700x700?text=Klubo+Online\'"></div>' +
+    content.innerHTML = '<div class="product-details-image"><img src="' + escapeHTML(product.photo_url || "https://placehold.co/700x700?text=maKlubo+Online") + '" alt="' + escapeHTML(product.name || "Product") + '" onerror="this.src=\'https://placehold.co/700x700?text=maKlubo+Online\'"></div>' +
       '<div class="product-details-copy">' + verifiedSellerBadge + '<span class="product-category">' + escapeHTML(product.category || "General") + '</span><h2 id="productDetailsTitle">' + escapeHTML(product.name || "Unnamed product") + '</h2><p class="product-details-price">' + escapeHTML(formatPrice(product.price, product.currency)) + '</p><p class="product-details-stock">' + escapeHTML(stockText) + '</p><p class="product-details-description">' + escapeHTML(product.description || "The seller has not added a product description yet.") + '</p>' +
       (sizeText ? '<p><strong>Available sizes:</strong> ' + escapeHTML(sizeText) + '</p>' : "") +
       '<p><strong>Shop:</strong> ' + escapeHTML(seller.shop_name || seller.name || "Local Seller") + '</p><p><strong>Location:</strong> ' + escapeHTML(product.location || seller.location || "Liberia") + '</p><div class="product-details-actions"><button type="button" class="product-order-now" ' + (stock !== null && stock <= 0 ? "disabled" : "") + '>Order Now</button><button type="button" class="product-visit-shop">Visit Shop</button></div></div>';
@@ -443,7 +443,7 @@ function showProductDetails(product) {
 }
 
 function closeProductDetails() {
-    const modal = document.getElementById("kluboProductDetailsModal");
+    const modal = document.getElementById("makluboProductDetailsModal");
     if (modal) modal.classList.remove("open");
     document.body.classList.remove("product-modal-open");
 }
@@ -472,11 +472,11 @@ function createShopResultCard(seller) {
     const shopIdentity = document.createElement("div");
     shopIdentity.className = "shop-result-identity";
     shopIdentity.appendChild(name);
-    if (seller.klubo_verified) {
+    if (seller.maklubo_verified) {
         const badge = document.createElement("span");
-        badge.className = "klubo-verified-name-badge";
+        badge.className = "maklubo-verified-name-badge";
         badge.innerHTML = '<span aria-hidden="true">✓</span> Verified';
-        badge.setAttribute("aria-label", "Klubo Verified seller");
+        badge.setAttribute("aria-label", "maKlubo Verified seller");
         shopIdentity.appendChild(badge);
     }
 
@@ -590,7 +590,7 @@ function searchProducts() {
             seller.shop_name, seller.name, seller.location
         ].filter(Boolean).join(" ").toLowerCase().includes(query))
             .sort((a, b) =>
-                Number(Boolean(b.klubo_verified)) - Number(Boolean(a.klubo_verified)) ||
+                Number(Boolean(b.maklubo_verified)) - Number(Boolean(a.maklubo_verified)) ||
                 String(a.shop_name || a.name || "").localeCompare(String(b.shop_name || b.name || ""))
             )
         : [];
@@ -604,7 +604,7 @@ function searchProducts() {
     } else if (selectedSort === "name") {
         filtered.sort((a,b) => String(a.name || "").localeCompare(String(b.name || "")));
     } else {
-        filtered.sort((a,b) => Number(Boolean(b.klubo_verified)) - Number(Boolean(a.klubo_verified)) || new Date(b.created_at || 0) - new Date(a.created_at || 0));
+        filtered.sort((a,b) => Number(Boolean(b.maklubo_verified)) - Number(Boolean(a.maklubo_verified)) || new Date(b.created_at || 0) - new Date(a.created_at || 0));
     }
 
     displayProducts(filtered, matchingShops);
