@@ -651,9 +651,25 @@ document.querySelectorAll(".category").forEach(button => {
 
 
 // 13. MARKETPLACE FILTER CONTROLS
+const categoryFilter = document.getElementById("categoryFilter");
 const locationFilter = document.getElementById("locationFilter");
 const sortProducts = document.getElementById("sortProducts");
 const clearFiltersButton = document.getElementById("clearMarketplaceFilters");
+
+function updateCategoryOptions() {
+    if (!categoryFilter) return;
+    const current = selectedCategory;
+    const categories = [...new Set(products.map(product => String(product.category || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    categoryFilter.innerHTML = '<option value="">All categories</option>';
+    categories.forEach(category => {
+        const option = document.createElement("option");
+        option.value = category.toLowerCase();
+        option.textContent = category;
+        categoryFilter.appendChild(option);
+    });
+    categoryFilter.value = categories.some(category => category.toLowerCase() === current) ? current : "";
+    selectedCategory = categoryFilter.value;
+}
 
 function updateLocationOptions() {
     if (!locationFilter) return;
@@ -673,6 +689,11 @@ function updateLocationOptions() {
     selectedLocation = locationFilter.value;
 }
 
+categoryFilter?.addEventListener("change", () => {
+    selectedCategory = categoryFilter.value;
+    document.querySelectorAll(".category").forEach(item => item.classList.toggle("active", (item.dataset.category || "").toLowerCase() === selectedCategory));
+    searchProducts();
+});
 locationFilter?.addEventListener("change", () => {
     selectedLocation = locationFilter.value;
     searchProducts();
@@ -684,6 +705,7 @@ sortProducts?.addEventListener("change", () => {
 clearFiltersButton?.addEventListener("click", () => {
     selectedCategory = "";
     selectedLocation = "";
+    if (categoryFilter) categoryFilter.value = "";
     selectedSort = "recommended";
     if (searchInput) searchInput.value = "";
     if (locationFilter) locationFilter.value = "";
@@ -694,6 +716,7 @@ clearFiltersButton?.addEventListener("click", () => {
 
 const originalSearchProducts = searchProducts;
 searchProducts = function() {
+    updateCategoryOptions();
     updateLocationOptions();
     return originalSearchProducts();
 };
