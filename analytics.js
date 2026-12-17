@@ -1,4 +1,4 @@
-/* mamaKlubo.com platform analytics.
+/* maKlubo.com platform analytics.
    Records anonymous browser sessions and authenticated activity through a
    restricted Supabase RPC. No names, phone numbers, or email addresses are
    sent to analytics. */
