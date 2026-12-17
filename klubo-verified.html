@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klubo Online | Klubo Verified</title>
+<style>
+:root{--navy:#123b5d;--teal:#087e83;--gold:#f2b84b;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:#f4f8f8;color:#173047;font-family:Arial,sans-serif;line-height:1.55}.wrap{max-width:780px;margin:32px auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-size:20px;font-weight:900;color:var(--navy)}a{color:var(--teal);font-weight:700;text-decoration:none}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 36px #123b5d0c}.badge{display:inline-flex;align-items:center;gap:7px;background:#e5f5f1;color:#087e83;padding:8px 13px;border-radius:30px;font-weight:800}.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}.plan{border:2px solid var(--line);border-radius:15px;padding:18px;cursor:pointer}.plan:has(input:checked){border-color:var(--teal);background:#f0faf8}.plan input{accent-color:var(--teal)}.price{font-size:32px;font-weight:900;color:var(--navy);margin:8px 0}.muted{color:var(--muted)}button{border:0;border-radius:10px;padding:13px 18px;font-weight:800;background:var(--teal);color:white;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.notice{background:#fff8e8;border:1px solid #f2dfb4;padding:15px;border-radius:12px;margin-top:18px;color:#76551c}.status{margin-top:18px;padding:12px;border-radius:10px;background:#f2f6f8}@media(max-width:560px){.plans{grid-template-columns:1fr}.panel{padding:20px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><div class="brand">KLUBO ONLINE</div><a href="dashboard.html">← Back to Seller Dashboard</a></div>
+<section class="panel">
+<span class="badge">✓ KLUBO VERIFIED</span>
+<h1>Help more buyers discover your products</h1>
+<p class="muted">Klubo Verified is an optional product-visibility promotion. Active promotions receive priority placement in marketplace browsing and search results. It does not guarantee sales or a specific number of views.</p>
+<h2>Choose your promotion period</h2>
+<div class="plans">
+<label class="plan"><input type="radio" name="boostPlan" value="monthly" checked><h3>Monthly</h3><div class="price">$10</div><div class="muted">USD · 30 days</div></label>
+<label class="plan"><input type="radio" name="boostPlan" value="yearly"><h3>Yearly</h3><div class="price">$120</div><div class="muted">USD · 12 months</div></label>
+</div>
+<div id="boostStatus" class="status" role="status">Select a plan to view its price. Payment activation is not available yet.</div>
+<button id="boostPay" type="button" disabled>Payment Not Yet Available</button>
+<div class="notice"><strong>Payment setup in progress.</strong><br>Klubo Online has not connected its approved live payment provider yet. No payment will be collected, and no promotion will start until payment can be securely verified. Do not send money to a personal number or account for this feature.</div>
+</section>
+</main>
+<script>
+const planInputs=[...document.querySelectorAll('[name="boostPlan"]')];
+const statusBox=document.getElementById('boostStatus');
+function update(){const plan=planInputs.find(input=>input.checked)?.value||'monthly';statusBox.textContent=plan==='monthly'?'Selected: $10 USD for 30 days.':'Selected: $120 USD for 12 months.';}
+planInputs.forEach(input=>input.addEventListener('change',update));
+update();
+</script>
+</body></html>
