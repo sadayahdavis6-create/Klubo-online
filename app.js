@@ -301,7 +301,9 @@ function createProductCard(product) {
     if (product.maklubo_verified) {
         const verified = document.createElement("span");
         verified.className = "maklubo-verified-badge";
-        verified.textContent = "✓ maKlubo Verified";
+        verified.textContent = "✓";
+        verified.setAttribute("aria-label", "maKlubo Verified seller");
+        verified.title = "maKlubo Verified";
         verified.style.cssText = "position:absolute;top:10px;right:10px;background:#168a45;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;z-index:2";
         imageWrapper.style.position = "relative";
         imageWrapper.appendChild(verified);
@@ -344,8 +346,9 @@ function createProductCard(product) {
     if (product.maklubo_verified) {
         const sellerBadge = document.createElement("span");
         sellerBadge.className = "maklubo-verified-name-badge";
-        sellerBadge.innerHTML = '<span aria-hidden="true">✓</span> Verified';
+        sellerBadge.innerHTML = '<span aria-hidden="true">✓</span>';
         sellerBadge.setAttribute("aria-label", "maKlubo Verified seller");
+        sellerBadge.title = "maKlubo Verified";
         sellerBadge.style.marginLeft = "auto";
         sellerLine.append(sellerName, sellerBadge);
     } else {
@@ -475,8 +478,9 @@ function createShopResultCard(seller) {
     if (seller.maklubo_verified) {
         const badge = document.createElement("span");
         badge.className = "maklubo-verified-name-badge";
-        badge.innerHTML = '<span aria-hidden="true">✓</span> Verified';
+        badge.innerHTML = '<span aria-hidden="true">✓</span>';
         badge.setAttribute("aria-label", "maKlubo Verified seller");
+        badge.title = "maKlubo Verified";
         shopIdentity.appendChild(badge);
     }
 
