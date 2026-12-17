@@ -302,7 +302,7 @@ function createProductCard(product) {
         const verified = document.createElement("span");
         verified.className = "maklubo-verified-badge";
         verified.textContent = "✓ maKlubo Verified";
-        verified.style.cssText = "position:absolute;top:10px;right:10px;background:#087e83;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;z-index:2";
+        verified.style.cssText = "position:absolute;top:10px;right:10px;background:#168a45;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;z-index:2";
         imageWrapper.style.position = "relative";
         imageWrapper.appendChild(verified);
     }
