@@ -191,15 +191,25 @@ async function loadProducts(append = false) {
             } else marketplaceShops = publicShops || [];
         }
 
+        const { data: activeBoosts, error: boostError } = await db
+            .from("seller_visibility_boosts")
+            .select("seller_id")
+            .eq("status", "active")
+            .gt("ends_at", new Date().toISOString());
+        if (boostError) console.warn("Verified promotion status could not be loaded:", boostError.message);
+        const boostedSellerIds = new Set((activeBoosts || []).map(item => item.seller_id));
+
         const pageProducts = loadedProducts.map(product => ({
             ...product,
-            sellers: sellerMap[product.seller_id] || {}
+            sellers: sellerMap[product.seller_id] || {},
+            klubo_verified: boostedSellerIds.has(product.seller_id)
         })).filter(product => {
             const stock = getStockQuantity(product);
             return stock === null || stock > 0;
         });
 
         products = append ? products.concat(pageProducts) : pageProducts;
+        products.sort((left, right) => Number(right.klubo_verified) - Number(left.klubo_verified));
         searchProducts();
         console.log("Klubo marketplace loaded:", products.length, "products.");
     } catch (error) {
@@ -261,6 +271,14 @@ function createProductCard(product) {
     };
 
     imageWrapper.appendChild(image);
+    if (product.klubo_verified) {
+        const verified = document.createElement("span");
+        verified.className = "klubo-verified-badge";
+        verified.textContent = "✓ Klubo Verified";
+        verified.style.cssText = "position:absolute;top:10px;left:10px;background:#087e83;color:#fff;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:800;z-index:2";
+        imageWrapper.style.position = "relative";
+        imageWrapper.appendChild(verified);
+    }
 
     // Product information
     const info = document.createElement("div");
