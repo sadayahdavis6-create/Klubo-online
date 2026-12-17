@@ -579,8 +579,9 @@ function searchProducts() {
         const matchesCategory =
             !selectedCategory ||
             String(product.category || "").toLowerCase() === selectedCategory.toLowerCase();
-        const productLocation = String(product.location || seller.location || "").trim().toLowerCase();
-        const matchesLocation = !selectedLocation || productLocation.includes(selectedLocation);
+        const productLocation = String(product.location || "").trim().toLowerCase();
+        const sellerLocation = String(seller.location || "").trim().toLowerCase();
+        const matchesLocation = !selectedLocation || productLocation.includes(selectedLocation) || sellerLocation.includes(selectedLocation);
         return matchesSearch && matchesCategory && matchesLocation;
     });
 
@@ -677,6 +678,7 @@ function updateLocationOptions() {
     const locations = [...new Set([
         "Water Side",
         "Red Light",
+        ...marketplaceShops.map(seller => seller.location),
         ...products.flatMap(product => {
             const seller = getSeller(product);
             return [product.location, seller.location];
