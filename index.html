@@ -51,7 +51,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="analytics.js?v=2" defer></script>
-    <script src="app.js?v=klubo-verified-public-rpc-4" defer></script>
+    <script src="app.js?v=klubo-location-search-clean-2" defer></script>
 </head>
 
 <body>
@@ -236,22 +236,22 @@
 
         <div class="marketplace-toolbar" aria-label="Filter and sort marketplace products">
             <label class="marketplace-filter">
-                <span>Category</span>
+                
                 <select id="categoryFilter" aria-label="Filter by category">
                     <option value="">All categories</option>
                 </select>
             </label>
             <label class="marketplace-filter location-search-filter">
-                <span>Search by location</span>
+                
                 <input id="locationSearch" type="search" list="locationSuggestions" placeholder="Type your town or area..." aria-label="Search products by seller location" autocomplete="off">
                 <datalist id="locationSuggestions">
                     <option value="Water Side"></option>
                     <option value="Red Light"></option>
                 </datalist>
-                <small>Suggestions include Water Side and Red Light.</small>
+                
             </label>
             <label class="marketplace-filter">
-                <span>Sort by</span>
+                
                 <select id="sortProducts" aria-label="Sort products">
                     <option value="recommended">Recommended</option>
                     <option value="newest">Newest first</option>
