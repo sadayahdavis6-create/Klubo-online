@@ -1,6 +1,6 @@
 
 // =====================================================
-// KLUBO ONLINE - SELLER REGISTRATION
+// MAKLUBO.COM - SELLER REGISTRATION
 // =====================================================
 
 // SUPABASE CONNECTION
