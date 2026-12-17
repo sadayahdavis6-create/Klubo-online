@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
-<title>Klubo Online | Admin Center</title>
+<title>mamaKlubo.com | Admin Center</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="analytics.js" defer></script>
@@ -222,8 +222,8 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
 <!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
   <a href="index.html" class="brand">
-    <img src="klubo.jpg" alt="Klubo Online Logo" onerror="this.style.display='none'">
-    <div>Klubo <span>Online</span></div>
+    <img src="maklubo.jpg" alt="mamaKlubo.com Logo" onerror="this.style.display='none'">
+    <div>maKlubo <span>Online</span></div>
   </a>
 
   <div class="admin-label">ADMINISTRATION</div>
@@ -232,7 +232,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
   <button class="nav-btn" data-page="sellers">♙ Sellers</button>
   <button class="nav-btn" data-page="subscriptions">◷ Subscriptions</button>
   <button class="nav-btn" data-page="payments">▣ Payment History</button>
-  <button class="nav-btn" data-page="visibility">✓ Klubo Verified</button>
+  <button class="nav-btn" data-page="visibility">✓ maKlubo Verified</button>
   <button class="nav-btn" data-page="verified-payments">▣ Verified Payments</button>
 
   <!-- Visible navigation; page access is still role-protected in JavaScript -->
@@ -266,7 +266,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       <div class="page-heading">
         <div>
           <h1>Dashboard Overview</h1>
-          <p>Monitor the activity and performance of Klubo Online.</p>
+          <p>Monitor the activity and performance of mamaKlubo.com.</p>
         </div>
         <button class="btn" type="button" onclick="loadOverview()">↻ Refresh</button>
       </div>
@@ -331,7 +331,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
           <div><small class="muted">Registered Accounts</small><h2 id="registeredUsers">—</h2></div>
         </div>
         <p class="muted" style="margin:12px 0 0;font-size:13px">
-          Traffic statistics count visits to pages where Klubo Online analytics is installed. Active means a page view within the last 30 minutes.
+          Traffic statistics count visits to pages where mamaKlubo.com analytics is installed. Active means a page view within the last 30 minutes.
         </p>
       </div>
 
@@ -458,7 +458,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
     <section class="page" id="page-visibility">
       <div class="page-heading">
         <div>
-          <h1>Klubo Verified Promotions</h1>
+          <h1>maKlubo Verified Promotions</h1>
           <p>Review seller promotion periods and monitor their payment-linked status.</p>
         </div>
         <button class="btn" type="button" onclick="loadVisibilityBoosts()">↻ Refresh</button>
@@ -499,11 +499,11 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
 
     <!-- KLUBO VERIFIED PAYMENT REQUESTS -->
     <section class="page" id="page-verified-payments">
-      <div class="page-heading"><div><h1>Klubo Verified Payment Requests</h1><p>Monitor $10 monthly and $120 yearly promotion payment requests.</p></div>
-      <button class="btn" type="button" onclick="loadKluboVerifiedPayments()">↻ Refresh</button></div>
+      <div class="page-heading"><div><h1>maKlubo Verified Payment Requests</h1><p>Monitor $10 monthly and $120 yearly promotion payment requests.</p></div>
+      <button class="btn" type="button" onclick="loadmaKluboVerifiedPayments()">↻ Refresh</button></div>
       <div class="info-note">These are payment requests, not confirmed payments. Until a provider's secure API and webhook are connected, requests remain unpayable and promotions must not be activated. Never approve a payment from a screenshot or customer message.</div>
       <div class="panel"><div class="panel-head"><h3>Payment Requests <span id="verifiedPaymentCount" class="muted">(—)</span></h3>
-      <input class="search" id="verifiedPaymentSearch" placeholder="Search shop, reference, provider or status..." oninput="renderKluboVerifiedPayments()"></div>
+      <input class="search" id="verifiedPaymentSearch" placeholder="Search shop, reference, provider or status..." oninput="rendermaKluboVerifiedPayments()"></div>
       <div class="table-wrap"><table><thead><tr>
       <th>SHOP / SELLER</th><th>PLAN</th><th>AMOUNT</th><th>METHOD / PROVIDER</th><th>WALLET</th><th>REFERENCE</th><th>STATUS</th><th>CREATED / EXPIRES</th><th>VERIFIED / FAILURE</th>
       </tr></thead><tbody id="verifiedPaymentsTable"><tr><td colspan="9" class="empty">Open this section to load payment requests.</td></tr></tbody></table></div></div>
@@ -514,21 +514,21 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       <div class="page-heading">
         <div>
           <h1>Administrator Management</h1>
-          <p>Manage who can access the Klubo Online Admin Center.</p>
+          <p>Manage who can access the mamaKlubo.com Admin Center.</p>
         </div>
         <button class="btn" type="button" onclick="loadAdmins()">↻ Refresh</button>
       </div>
 
       <div class="admin-intro">
         <h2>Manage Your Admin Team</h2>
-        <p>Add trusted team members to help manage Klubo Online.
+        <p>Add trusted team members to help manage mamaKlubo.com.
         You can view administrator accounts and revoke access when necessary.</p>
       </div>
 
       <div class="info-note">
         <strong>Security information:</strong>
         Only the Super Administrator can add or remove administrators.
-        The person must already have a registered Klubo Online account.
+        The person must already have a registered mamaKlubo.com account.
         Regular administrators cannot access this management section.
       </div>
 
@@ -537,7 +537,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
           <div>
             <h3>Add a New Administrator</h3>
             <p class="muted" style="font-size:12px;margin-top:6px">
-              Enter the email address associated with an existing Klubo Online account.
+              Enter the email address associated with an existing mamaKlubo.com account.
             </p>
           </div>
         </div>
@@ -552,7 +552,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
         </form>
 
         <p class="admin-hint">
-          The person must register and create a Klubo Online account before you can grant administrator access.
+          The person must register and create a mamaKlubo.com account before you can grant administrator access.
           Adding someone here does not create a new user account.
         </p>
       </div>
@@ -581,7 +581,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
     </section>
   </div>
 
-  <footer>Klubo Online Administration Center · Secure access required</footer>
+  <footer>mamaKlubo.com Administration Center · Secure access required</footer>
 </main>
 </div>
 
@@ -601,7 +601,7 @@ let currentRole = null;
 let sellersData = [];
 let paymentsData = [];
 let visibilityBoostsData = [];
-let kluboVerifiedPaymentsData = [];
+let makluboVerifiedPaymentsData = [];
 let adminsData = [];
 let messageTimer = null;
 
@@ -610,8 +610,8 @@ const titles = {
   sellers:"Seller Management",
   subscriptions:"Subscription Management",
   payments:"Subscription Payment History",
-  visibility:"Klubo Verified Promotions",
-  "verified-payments":"Klubo Verified Payment Requests",
+  visibility:"maKlubo Verified Promotions",
+  "verified-payments":"maKlubo Verified Payment Requests",
   admins:"Administrator Management"
 };
 
@@ -682,7 +682,7 @@ async function adminRequest(action,extra={}) {
   }
 
   const result = await withAdminTimeout(
-    db.functions.invoke("klubo-admin", { body:{action,...extra} }),
+    db.functions.invoke("maklubo-admin", { body:{action,...extra} }),
     "Verifying administrator access"
   );
   const data = result?.data;
@@ -781,7 +781,7 @@ function showPage(name) {
   if(name === "sellers" || name === "subscriptions") loadSellers();
   if(name === "payments") loadPayments();
   if(name === "visibility") { loadVisibilityBoosts(); loadVisibilityReport(); }
-  if(name === "verified-payments") loadKluboVerifiedPayments();
+  if(name === "verified-payments") loadmaKluboVerifiedPayments();
   if(name === "admins") loadAdmins();
 }
 
@@ -966,7 +966,7 @@ async function loadSellers() {
   subBody.innerHTML = '<tr><td colspan="5" class="loader">Loading subscriptions...</td></tr>';
 
   try {    const data = await adminRequest("list_sellers");
-    console.info("Klubo admin seller response:", data);
+    console.info("maKlubo admin seller response:", data);
 
     // Accept only the documented seller list. Do not silently convert a
     // malformed response into an empty array and tell the administrator
@@ -984,7 +984,7 @@ async function loadSellers() {
     sellersData = sellerRows;
     const countLabel = document.getElementById("sellerRecordCount");
     if (countLabel) countLabel.textContent = "(" + (data.total_sellers ?? sellersData.length) + ")";
-    console.info("Klubo seller list loaded:", {
+    console.info("maKlubo seller list loaded:", {
       total: data.total_sellers ?? sellersData.length,
       rows: sellersData.length
     });
@@ -1154,22 +1154,22 @@ function renderPayments() {
  // KLUBO VERIFIED PROMOTIONS
  // ======================================================
 
- async function loadKluboVerifiedPayments() {
+ async function loadmaKluboVerifiedPayments() {
    const body = document.getElementById("verifiedPaymentsTable");
    body.innerHTML = '<tr><td colspan="9" class="loader">Loading payment requests...</td></tr>';
    try {
-     const data = await adminRequest("list_klubo_verified_payments");
-     kluboVerifiedPaymentsData = Array.isArray(data.payments) ? data.payments : [];
-     renderKluboVerifiedPayments();
+     const data = await adminRequest("list_maklubo_verified_payments");
+     makluboVerifiedPaymentsData = Array.isArray(data.payments) ? data.payments : [];
+     rendermaKluboVerifiedPayments();
    } catch(error) {
      body.innerHTML = '<tr><td colspan="9" class="empty">' + escapeHTML(error.message) + '</td></tr>';
-     showMessage(error.message || "Could not load Klubo Verified payment requests.", "error");
+     showMessage(error.message || "Could not load maKlubo Verified payment requests.", "error");
    }
  }
 
- function renderKluboVerifiedPayments() {
+ function rendermaKluboVerifiedPayments() {
    const term = (document.getElementById("verifiedPaymentSearch")?.value || "").toLowerCase();
-   const filtered = kluboVerifiedPaymentsData.filter(p =>
+   const filtered = makluboVerifiedPaymentsData.filter(p =>
      [p.shop_name,p.seller_name,p.seller_phone,p.plan,p.payment_method,p.provider_name,p.payer_name,p.payer_phone,p.transaction_reference,p.status,p.failure_code,p.failure_message]
        .some(v => String(v || "").toLowerCase().includes(term))
    );
@@ -1177,7 +1177,7 @@ function renderPayments() {
    const count = document.getElementById("verifiedPaymentCount");
    if (count) count.textContent = "(" + filtered.length + ")";
    if (!filtered.length) {
-     body.innerHTML = '<tr><td colspan="9" class="empty">No Klubo Verified payment requests found.</td></tr>';
+     body.innerHTML = '<tr><td colspan="9" class="empty">No maKlubo Verified payment requests found.</td></tr>';
      return;
    }
    body.innerHTML = filtered.map(p => {
@@ -1213,7 +1213,7 @@ function renderPayments() {
      document.getElementById("verifiedReportMeasuredAt").textContent = data.measured_at ? new Date(data.measured_at).toLocaleString() : "—";
    } catch(error) {
      ids.forEach(id => { const el=document.getElementById(id); if(el) el.textContent="—"; });
-     showMessage(error.message || "Could not load the Klubo Verified performance report.", "error");
+     showMessage(error.message || "Could not load the maKlubo Verified performance report.", "error");
    }
  }
 
@@ -1226,7 +1226,7 @@ function renderPayments() {
      renderVisibilityBoosts();
    } catch(error) {
      body.innerHTML = '<tr><td colspan="8" class="empty">' + escapeHTML(error.message) + '</td></tr>';
-     showMessage(error.message || "Could not load Klubo Verified promotions.", "error");
+     showMessage(error.message || "Could not load maKlubo Verified promotions.", "error");
    }
  }
 
@@ -1239,7 +1239,7 @@ function renderPayments() {
    const count = document.getElementById("boostRecordCount");
    if (count) count.textContent = "(" + filtered.length + ")";
    if (!filtered.length) {
-     body.innerHTML = '<tr><td colspan="8" class="empty">No Klubo Verified promotion records found.</td></tr>';
+     body.innerHTML = '<tr><td colspan="8" class="empty">No maKlubo Verified promotion records found.</td></tr>';
      return;
    }
    body.innerHTML = filtered.map(b => {
@@ -1267,7 +1267,7 @@ function renderPayments() {
      showMessage("Only the Super Administrator can cancel promotions.", "error");
      return;
    }
-   if (!confirm("Cancel the Klubo Verified promotion for " + shopName + "? This will remove its marketplace priority.")) return;
+   if (!confirm("Cancel the maKlubo Verified promotion for " + shopName + "? This will remove its marketplace priority.")) return;
    try {
      await adminRequest("cancel_visibility_boost", {boost_id:boostId});
      showMessage("Promotion cancelled. Its verified marketplace priority has been removed.");
