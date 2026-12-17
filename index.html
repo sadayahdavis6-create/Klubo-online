@@ -21,27 +21,35 @@
             flex-shrink: 0;
         }
 
+        .header-container {
+            min-height: 100px;
+        }
+
         .logo img {
-            width: 205px;
-            height: 72px;
+            width: 290px;
+            height: 90px;
             object-fit: contain;
             display: block;
         }
 
         .footer-brand .logo img {
-            width: 190px;
-            height: 76px;
+            width: 220px;
+            height: 88px;
         }
 
         @media (max-width: 768px) {
+            .header-container {
+                min-height: 82px;
+            }
+
             .logo img {
-                width: 170px;
-                height: 62px;
+                width: 220px;
+                height: 72px;
             }
 
             .footer-brand .logo img {
-                width: 165px;
-                height: 66px;
+                width: 185px;
+                height: 72px;
             }
         }
     
