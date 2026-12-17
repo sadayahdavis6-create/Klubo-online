@@ -6,7 +6,7 @@
   "use strict";
 
   const SUPABASE_URL = "https://jvvikokdhjzhqvjvppig.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_1cQH2bCW3YdS-fIksacosA_sm-U-v3e";
+  const SUPABASE_KEY = "sb_publishable_1cQH2bCWY3dS-fIksacosA_sm-U-v3e";
   const SESSION_KEY = "maklubo_analytics_session_v2";
   const SESSION_MAX_AGE = 30 * 60 * 1000;
   const HEARTBEAT_MS = 60 * 1000;
@@ -39,7 +39,7 @@
     lastEventAt = now;
 
     try {
-      const { error } = await db.rpc("maklubo_track_platform_view", {
+      const { error } = await db.rpc("klubo_track_platform_view", {
         p_session_id: getSessionId(),
         p_page_path: location.pathname.slice(0, 500),
         p_event_type: eventType

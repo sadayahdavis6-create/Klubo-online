@@ -682,7 +682,7 @@ async function adminRequest(action,extra={}) {
   }
 
   const result = await withAdminTimeout(
-    db.functions.invoke("mamaklubo-admin", { body:{action,...extra} }),
+    db.functions.invoke("klubo-admin", { body:{action,...extra} }),
     "Verifying administrator access"
   );
   const data = result?.data;

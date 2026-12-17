@@ -1,3 +1,4 @@
+const shopMetaVerifiedIcon = '<svg class="klubo-seal" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#0866ff" d="M22.00 12.00 L21.91 12.43 L21.66 12.85 L21.32 13.23 L20.96 13.58 L20.67 13.92 L20.50 14.28 L20.47 14.67 L20.55 15.11 L20.68 15.60 L20.79 16.10 L20.80 16.58 L20.66 17.00 L20.37 17.33 L19.95 17.56 L19.46 17.72 L18.97 17.85 L18.55 18.00 L18.22 18.22 L18.00 18.55 L17.85 18.97 L17.72 19.46 L17.56 19.95 L17.33 20.37 L17.00 20.66 L16.58 20.80 L16.10 20.79 L15.60 20.68 L15.11 20.55 L14.67 20.47 L14.28 20.50 L13.92 20.67 L13.58 20.96 L13.23 21.32 L12.85 21.66 L12.43 21.91 L12.00 22.00 L11.57 21.91 L11.15 21.66 L10.77 21.32 L10.42 20.96 L10.08 20.67 L9.72 20.50 L9.33 20.47 L8.89 20.55 L8.40 20.68 L7.90 20.79 L7.42 20.80 L7.00 20.66 L6.67 20.37 L6.44 19.95 L6.28 19.46 L6.15 18.97 L6.00 18.55 L5.78 18.22 L5.45 18.00 L5.03 17.85 L4.54 17.72 L4.05 17.56 L3.63 17.33 L3.34 17.00 L3.20 16.58 L3.21 16.10 L3.32 15.60 L3.45 15.11 L3.53 14.67 L3.50 14.28 L3.33 13.92 L3.04 13.58 L2.68 13.23 L2.34 12.85 L2.09 12.43 L2.00 12.00 L2.09 11.57 L2.34 11.15 L2.68 10.77 L3.04 10.42 L3.33 10.08 L3.50 9.72 L3.53 9.33 L3.45 8.89 L3.32 8.40 L3.21 7.90 L3.20 7.42 L3.34 7.00 L3.63 6.67 L4.05 6.44 L4.54 6.28 L5.03 6.15 L5.45 6.00 L5.78 5.78 L6.00 5.45 L6.15 5.03 L6.28 4.54 L6.44 4.05 L6.67 3.63 L7.00 3.34 L7.42 3.20 L7.90 3.21 L8.40 3.32 L8.89 3.45 L9.33 3.53 L9.72 3.50 L10.08 3.33 L10.42 3.04 L10.77 2.68 L11.15 2.34 L11.57 2.09 L12.00 2.00 L12.43 2.09 L12.85 2.34 L13.23 2.68 L13.58 3.04 L13.92 3.33 L14.28 3.50 L14.67 3.53 L15.11 3.45 L15.60 3.32 L16.10 3.21 L16.58 3.20 L17.00 3.34 L17.33 3.63 L17.56 4.05 L17.72 4.54 L17.85 5.03 L18.00 5.45 L18.22 5.78 L18.55 6.00 L18.97 6.15 L19.46 6.28 L19.95 6.44 L20.37 6.67 L20.66 7.00 L20.80 7.42 L20.79 7.90 L20.68 8.40 L20.55 8.89 L20.47 9.33 L20.50 9.72 L20.67 10.08 L20.96 10.42 L21.32 10.77 L21.66 11.15 L21.91 11.57 Z"/><path fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.6 12.3l3 3 5.8-6"/></svg>';
 
 /* =====================================================
    MAKLUBO.COM - SELLER SHOP
@@ -455,7 +456,7 @@ async function loadShop() {
         // policy as a fallback so visitors can still see the badge.
         let publicVerified = false;
         const { data: rpcVerified, error: rpcError } = await db
-            .rpc("is_maklubo_verified_seller", { p_seller_id: seller.id });
+            .rpc("is_klubo_verified_seller", { p_seller_id: seller.id });
         if (!rpcError) {
             publicVerified = rpcVerified === true;
         } else {
@@ -482,7 +483,7 @@ async function loadShop() {
             shopNameElement.insertAdjacentElement("afterend", verifiedBadge);
         }
         if (verifiedBadge) {
-            verifiedBadge.textContent = "✓";
+            verifiedBadge.innerHTML = shopMetaVerifiedIcon;
             verifiedBadge.title = "maKlubo Verified Seller";
             verifiedBadge.hidden = !sellerIsmaKluboVerified;
             verifiedBadge.style.display = sellerIsmaKluboVerified ? "inline-flex" : "none";
