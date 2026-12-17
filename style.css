@@ -2318,3 +2318,27 @@ body.product-modal-open{overflow:hidden}
     background:#168a45 !important;
     color:#fff !important;
 }
+
+
+/* Klubo Verified badge on each product from a verified seller */
+.shop-product-image-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    background: #EAF0F6;
+}
+.shop-product-image-wrap > img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+.shop-product-image-wrap .shop-product-verified {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    box-shadow: 0 2px 8px rgba(0,0,0,.18);
+}
+.product-seller-line .klubo-verified-name-badge { margin-left: auto; }
