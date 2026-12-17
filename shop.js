@@ -466,7 +466,17 @@ async function loadShop() {
         sellerIsKluboVerified = !activeBoostError && Boolean(activeBoost && activeBoost.length);
 
         const verifiedBadge = document.getElementById("shopVerifiedBadge");
-        if (verifiedBadge) verifiedBadge.hidden = !sellerIsKluboVerified;
+        if (verifiedBadge) {
+            verifiedBadge.hidden = !sellerIsKluboVerified;
+            verifiedBadge.textContent = "✓ Klubo Verified Seller";
+            if (sellerIsKluboVerified) {
+                verifiedBadge.style.setProperty("display", "inline-flex", "important");
+                verifiedBadge.setAttribute("aria-label", "This seller is Klubo Verified");
+            } else {
+                verifiedBadge.style.removeProperty("display");
+                verifiedBadge.removeAttribute("aria-label");
+            }
+        }
 
         await recordShopView();
 
