@@ -2274,3 +2274,47 @@ body.product-modal-open{overflow:hidden}
     .marketplace-filter { min-width:calc(50% - 8px); }
     .clear-marketplace-filters { width:100%; }
 }
+
+
+/* Meta Verified-inspired Klubo seller identity badge */
+.product-seller-line,
+.shop-result-identity {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:7px;
+    min-width:0;
+}
+.product-seller-line .product-seller { margin:0; }
+.klubo-verified-name-badge {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    flex:0 0 auto;
+    padding:3px 7px;
+    border-radius:999px;
+    background:#e8f7ed;
+    color:#168a45;
+    border:1px solid #bce8ca;
+    font-size:10px;
+    line-height:1.2;
+    font-weight:800;
+    white-space:nowrap;
+}
+.klubo-verified-name-badge span {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:13px;
+    height:13px;
+    border-radius:50%;
+    background:#168a45;
+    color:#fff;
+    font-size:9px;
+    line-height:1;
+}
+.klubo-verified-badge {
+    background:#168a45 !important;
+    color:#fff !important;
+}
