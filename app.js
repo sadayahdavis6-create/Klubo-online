@@ -18,6 +18,41 @@ const db = window.supabase.createClient(
 
 const productGrid = document.getElementById("productGrid");
 const productCount = document.getElementById("productCount");
+let showMarketplaceProductCount = false;
+
+async function loadMarketplaceDisplaySettings() {
+    if (!productCount) return;
+    productCount.hidden = true;
+    try {
+        const { data, error } = await db
+            .from("marketplace_display_settings")
+            .select("show_product_count")
+            .eq("setting_key", "marketplace")
+            .maybeSingle();
+        if (error) throw error;
+        showMarketplaceProductCount = data?.show_product_count === true;
+        productCount.hidden = !showMarketplaceProductCount;
+        if (showMarketplaceProductCount) updateMarketplaceProductCount();
+    } catch (error) {
+        console.warn("Marketplace display settings unavailable:", error);
+        showMarketplaceProductCount = false;
+        productCount.hidden = true;
+    }
+}
+
+function updateMarketplaceProductCount() {
+    if (!productCount || !showMarketplaceProductCount) return;
+    db.from("products").select("id", { count: "exact", head: true })
+        .eq("available", true)
+        .then(({ count, error }) => {
+            if (error) throw error;
+            productCount.textContent = Number(count || 0).toLocaleString() +
+                (Number(count) === 1 ? " product listed" : " products listed");
+            productCount.hidden = false;
+        })
+        .catch(error => console.warn("Could not load marketplace product count:", error));
+}
+
 const searchInput = document.getElementById("searchInput");
 const searchButton = document.getElementById("searchButton");
 
@@ -512,12 +547,8 @@ function displayProducts(items, shopMatches = []) {
     productGrid.innerHTML = "";
 
     const hasSearch = Boolean((searchInput?.value || "").trim());
-    if (productCount) {
-        const productLabel = items.length === 1 ? "product" : "products";
-        const shopLabel = shopMatches.length === 1 ? "shop" : "shops";
-        productCount.textContent = hasSearch
-            ? shopMatches.length + " " + shopLabel + " · " + items.length + " " + productLabel
-            : items.length + " " + productLabel;
+    if (productCount && showMarketplaceProductCount) {
+        updateMarketplaceProductCount();
     }
 
     if (shopMatches.length) {
@@ -726,4 +757,5 @@ searchProducts = function() {
 
 // 14. START MARKETPLACE
 
+loadMarketplaceDisplaySettings();
 loadProducts();
