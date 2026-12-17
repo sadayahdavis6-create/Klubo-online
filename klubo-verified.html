@@ -46,8 +46,8 @@
 <div class="divider"></div>
 <div id="sellerBoostStatus" class="status" role="status">Checking your Klubo Verified status…</div>
 <div class="notice" style="margin-top:15px"><strong>Payment setup in progress.</strong><br>Klubo Online has not connected its approved live payment provider yet. You can select your preferred payment method above, but no payment will be collected and no promotion will start until payment can be securely verified. Do not send money to a personal number or account.</div>
-<button class="pay" type="button" disabled>Payments Not Yet Available</button>
-<p class="small">Your selected plan and payment preference are for review only. No payment request has been submitted.</p>
+<button class="pay" id="preparePayment" type="button" style="opacity:1;cursor:pointer">Prepare Payment Request</button>
+<p class="small">This creates a secure reference only. Until the payment provider is connected, you cannot send or complete a payment and your promotion will not activate.</p>
 </section>
 <aside class="panel">
 <h2>Promotion summary</h2>
@@ -70,6 +70,7 @@ const $=id=>document.getElementById(id);
 const checked=name=>document.querySelector('[name="'+name+'"]:checked')?.value||"";
 function update(){
  const plan=checked("boostPlan")||"monthly",method=checked("boostMethod")||"mobile",provider=checked("boostProvider");
+ $("preparePayment").textContent="Prepare "+(plan==="monthly"?"$10":"$120")+" Payment Request";
  $("mobileSection").hidden=method!=="mobile";
  $("cardSection").hidden=method!=="card";
  $("walletFields").hidden=method!=="mobile"||!provider;
@@ -96,6 +97,43 @@ async function loadSellerBoostStatus(){
   else status.textContent="Promotion status: "+boost.status+".";
  }catch(error){console.error("Could not load Klubo Verified status:",error);status.textContent="We could not load your promotion status right now. Please refresh the page.";}
 }
+$("preparePayment").addEventListener("click", async () => {
+ const button=$("preparePayment");
+ const method=checked("boostMethod")||"mobile";
+ const provider=checked("boostProvider");
+ const plan=checked("boostPlan")||"monthly";
+ if(method==="mobile"&&!provider){$("sellerBoostStatus").textContent="Please select Orange Money or Lonestar Cell MTN.";return;}
+ if(method==="mobile"&&$("walletPhone").value.length!==9){$("sellerBoostStatus").textContent="Enter all 9 digits of your Liberia Mobile Money number.";return;}
+ if(method==="mobile"&&$("walletName").value.trim().length<2){$("sellerBoostStatus").textContent="Enter the wallet account holder name.";return;}
+ button.disabled=true;button.textContent="Preparing secure reference…";
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){$("sellerBoostStatus").textContent="Please sign in to your seller account before preparing a payment request.";return;}
+  const payload={
+   plan,amount_usd:plan==="monthly"?10:120,
+   payment_method:method==="mobile"?"mobile_money":"credit_debit_card",
+   ...(method==="mobile"?{
+    provider_name:provider==="orange"?"Orange Money":"Lonestar Cell MTN",
+    payer_name:$("walletName").value.trim(),
+    payer_phone:"+231"+$("walletPhone").value
+   }:{})
+  };
+  const response=await fetch(SUPABASE_URL+"/functions/v1/create-klubo-verified-payment",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token,"Idempotency-Key":crypto.randomUUID()},
+   body:JSON.stringify(payload)
+  });
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.error||result.message||"Could not prepare the payment request.");
+  $("sellerBoostStatus").textContent="Payment reference: "+result.payment_request.transaction_reference+". Request saved as awaiting provider connection. No money has been charged and your promotion is not active.";
+  button.textContent="Request Prepared";
+ }catch(error){
+  console.error("Klubo Verified payment preparation failed:",error);
+  $("sellerBoostStatus").textContent=error.message||"Could not prepare your payment request. Please try again.";
+  button.disabled=false;button.textContent="Try Again";
+ }
+});
 update();
 loadSellerBoostStatus();
 </script>
