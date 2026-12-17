@@ -466,6 +466,19 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       <div class="info-note">
         A promotion becomes active only after a trusted payment provider confirms the transaction on the server. This Admin Center does not provide a manual payment-approval button. Expired promotions lose marketplace priority at their end time.
       </div>
+      <div class="stats" id="visibilityReportStats">
+        <div class="stat-card"><small>Active Verified Sellers</small><strong id="verifiedActiveSellers">—</strong></div>
+        <div class="stat-card"><small>Active Promotions</small><strong id="verifiedActivePromotions">—</strong></div>
+        <div class="stat-card"><small>In-stock Priority Products</small><strong id="verifiedPriorityProducts">—</strong></div>
+        <div class="stat-card"><small>Expired Promotions</small><strong id="verifiedExpiredPromotions">—</strong></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h3>Promotion Performance</h3><p class="muted" style="font-size:12px;margin-top:4px">Counts update from active promotion records and available product inventory.</p></div>
+          <button class="btn secondary" type="button" onclick="loadVisibilityReport()">↻ Refresh Report</button>
+        </div>
+        <p class="muted" style="font-size:12px">Cancelled promotions: <strong id="verifiedCancelledPromotions">—</strong> · Last checked: <strong id="verifiedReportMeasuredAt">—</strong></p>
+      </div>
       <div class="panel">
         <div class="panel-head">
           <h3>Seller Promotions <span id="boostRecordCount" class="muted">(—)</span></h3>
@@ -767,7 +780,7 @@ function showPage(name) {
   if(name === "overview") loadOverview();
   if(name === "sellers" || name === "subscriptions") loadSellers();
   if(name === "payments") loadPayments();
-  if(name === "visibility") loadVisibilityBoosts();
+  if(name === "visibility") { loadVisibilityBoosts(); loadVisibilityReport(); }
   if(name === "verified-payments") loadKluboVerifiedPayments();
   if(name === "admins") loadAdmins();
 }
@@ -1185,6 +1198,23 @@ function renderPayments() {
        '<td>' + statusBadge(p.status) + '</td><td>' + created + '<br><span class="muted">Expires: ' + expires + '</span></td>' +
        '<td>' + verified + (failure ? '<br><span style="color:#b91c1c">' + escapeHTML(failure) + '</span>' : '') + '</td></tr>';
    }).join("");
+ }
+
+ async function loadVisibilityReport() {
+   const ids = ["verifiedActiveSellers","verifiedActivePromotions","verifiedPriorityProducts","verifiedExpiredPromotions","verifiedCancelledPromotions","verifiedReportMeasuredAt"];
+   ids.forEach(id => { const el=document.getElementById(id); if(el) el.textContent="Loading…"; });
+   try {
+     const data = await adminRequest("visibility_report");
+     document.getElementById("verifiedActiveSellers").textContent = Number(data.active_sellers || 0).toLocaleString();
+     document.getElementById("verifiedActivePromotions").textContent = Number(data.active_promotions || 0).toLocaleString();
+     document.getElementById("verifiedPriorityProducts").textContent = Number(data.priority_products || 0).toLocaleString();
+     document.getElementById("verifiedExpiredPromotions").textContent = Number(data.expired_promotions || 0).toLocaleString();
+     document.getElementById("verifiedCancelledPromotions").textContent = Number(data.cancelled_promotions || 0).toLocaleString();
+     document.getElementById("verifiedReportMeasuredAt").textContent = data.measured_at ? new Date(data.measured_at).toLocaleString() : "—";
+   } catch(error) {
+     ids.forEach(id => { const el=document.getElementById(id); if(el) el.textContent="—"; });
+     showMessage(error.message || "Could not load the Klubo Verified performance report.", "error");
+   }
  }
 
  async function loadVisibilityBoosts() {
