@@ -294,6 +294,23 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
         </div>
       </div>
 
+
+      <section class="panel" id="marketplaceProductCountPanel" style="display:none;margin-bottom:20px">
+        <div class="panel-head">
+          <div><h3>Marketplace Product Count</h3><p class="muted" style="font-size:12px;margin-top:4px">Control whether visitors can see the total number of listed products on the marketplace.</p></div>
+          <button class="btn secondary" type="button" onclick="loadMarketplaceProductCountSettings()">↻ Refresh</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
+          <div><small class="muted">Total available products on the website</small><h2 id="adminMarketplaceProductTotal" style="margin:5px 0">—</h2></div>
+          <label for="showMarketplaceProductCount" style="display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer">
+            <input id="showMarketplaceProductCount" type="checkbox" style="width:19px;height:19px;accent-color:#087e83">
+            Show total on marketplace
+          </label>
+        </div>
+        <p class="muted" id="marketplaceProductCountHelp" style="font-size:12px;margin-top:12px">Only the Super Administrator can change this setting.</p>
+        <button class="btn" id="saveMarketplaceProductCount" type="button" onclick="saveMarketplaceProductCountSettings()" style="margin-top:10px">Save Marketplace Display</button>
+      </section>
+
       <section class="panel" id="platformUsagePanel" style="display:none">
         <div class="panel-head">
           <div><h3>Supabase Resource Usage</h3><p class="muted" style="font-size:12px;margin-top:4px">Live database and file-storage totals compared with the Free Plan quotas.</p></div>
@@ -897,6 +914,61 @@ async function loadPlatformAnalytics() {
   }
 }
 
+
+// MARKETPLACE PRODUCT COUNT DISPLAY — SUPER ADMIN ONLY
+async function loadMarketplaceProductCountSettings() {
+  if (currentRole !== "super_admin") return;
+  const panel = document.getElementById("marketplaceProductCountPanel");
+  if (panel) panel.style.display = "block";
+  const total = document.getElementById("adminMarketplaceProductTotal");
+  const toggle = document.getElementById("showMarketplaceProductCount");
+  if (total) total.textContent = "Loading…";
+  try {
+    const [{ data: setting, error: settingError }, { count, error: countError }] = await Promise.all([
+      db.from("marketplace_display_settings").select("show_product_count").eq("setting_key", "marketplace").maybeSingle(),
+      db.from("products").select("id", { count: "exact", head: true }).eq("available", true)
+    ]);
+    if (settingError) throw settingError;
+    if (countError) throw countError;
+    if (total) total.textContent = Number(count || 0).toLocaleString();
+    if (toggle) toggle.checked = setting?.show_product_count === true;
+  } catch (error) {
+    console.error("Marketplace product count settings failed:", error);
+    if (total) total.textContent = "Unavailable";
+    showMessage(error.message || "Could not load marketplace display settings.", "error");
+  }
+}
+
+async function saveMarketplaceProductCountSettings() {
+  if (currentRole !== "super_admin") {
+    showMessage("Only the Super Administrator can change this setting.", "error");
+    return;
+  }
+  const toggle = document.getElementById("showMarketplaceProductCount");
+  const button = document.getElementById("saveMarketplaceProductCount");
+  if (!toggle || !button) return;
+  button.disabled = true;
+  button.textContent = "Saving…";
+  try {
+    const { error } = await db.from("marketplace_display_settings").upsert({
+      setting_key: "marketplace",
+      show_product_count: toggle.checked,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "setting_key" });
+    if (error) throw error;
+    showMessage(toggle.checked
+      ? "Marketplace product total will now be visible to visitors."
+      : "Marketplace product total is now hidden from visitors.");
+    await loadMarketplaceProductCountSettings();
+  } catch (error) {
+    console.error("Saving marketplace product count setting failed:", error);
+    showMessage(error.message || "Could not save marketplace display setting.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Marketplace Display";
+  }
+}
+
 async function loadOverview() {
   const metricIds = [
     "totalSellers", "totalSubscriptions", "pendingPayments",
@@ -936,6 +1008,7 @@ async function loadOverview() {
 
     const tasks = [loadPlatformAnalytics(), loadSellers()];
     if (currentRole === "super_admin") {
+      tasks.push(loadMarketplaceProductCountSettings());
       const usagePanel = document.getElementById("platformUsagePanel");
       if (usagePanel) usagePanel.style.display = "block";
       tasks.push(loadPlatformUsage());
