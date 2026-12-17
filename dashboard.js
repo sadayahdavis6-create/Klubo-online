@@ -229,6 +229,9 @@ function displaySellerInfo() {
     if ($("settingsLocation")) $("settingsLocation").value = sellerProfile.location || "";
     if ($("settingsSlug")) $("settingsSlug").value = sellerProfile.shop_slug || "";
 
+    if ($("sellerProfileName")) $("sellerProfileName").value = sellerProfile.name || "";
+    if ($("sellerProfileBio")) $("sellerProfileBio").value = sellerProfile.bio || "";
+    if ($("sellerProfilePreview")) $("sellerProfilePreview").src = sellerProfile.profile_photo_url || "https://placehold.co/120x120?text=Your+Photo";
     updateShopLink();
 }
 
@@ -320,6 +323,68 @@ async function saveShopSettings(event) {
 if ($("shopSettingsForm")) {
     $("shopSettingsForm").addEventListener("submit", saveShopSettings);
 }
+
+let selectedSellerProfilePhoto = null;
+if ($("sellerProfilePhoto")) $("sellerProfilePhoto").addEventListener("change", event => {
+    const file = event.target.files?.[0];
+    selectedSellerProfilePhoto = null;
+    if (!file) return;
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 3*1024*1024) {
+        showMessage("Choose a JPG, PNG, or WebP photo no larger than 3MB.");
+        event.target.value = "";
+        return;
+    }
+    selectedSellerProfilePhoto = file;
+    $("sellerProfilePreview").src = URL.createObjectURL(file);
+});
+async function saveSellerProfile(event) {
+    event.preventDefault();
+    if (!currentUser || !sellerProfile) return;
+    const displayName = $("sellerProfileName").value.trim();
+    const bio = $("sellerProfileBio").value.trim();
+    const button = $("saveSellerProfileBtn");
+    const message = $("sellerProfileMessage");
+    if (!displayName) { message.textContent = "Please enter the name buyers should see."; return; }
+    if (button) { button.disabled = true; button.textContent = "Saving..."; }
+    message.textContent = "Saving your profile...";
+    try {
+        let photoUrl = sellerProfile.profile_photo_url || null;
+        let newPath = null;
+        if (selectedSellerProfilePhoto) {
+            const ext = selectedSellerProfilePhoto.type === "image/png" ? "png" : selectedSellerProfilePhoto.type === "image/webp" ? "webp" : "jpg";
+            newPath = currentUser.id + "/" + Date.now() + "." + ext;
+            const {error: uploadError} = await db.storage.from("seller-profiles").upload(newPath, selectedSellerProfilePhoto, {
+                cacheControl:"3600", upsert:false, contentType:selectedSellerProfilePhoto.type
+            });
+            if (uploadError) throw uploadError;
+            photoUrl = db.storage.from("seller-profiles").getPublicUrl(newPath).data.publicUrl;
+        }
+        const {data,error} = await db.from("sellers").update({
+            name:displayName, bio, profile_photo_url:photoUrl
+        }).eq("id",currentUser.id).select().single();
+        if (error) throw error;
+        const oldUrl = sellerProfile.profile_photo_url;
+        sellerProfile = data;
+        selectedSellerProfilePhoto = null;
+        $("sellerProfilePhoto").value = "";
+        displaySellerInfo();
+        message.textContent = "Profile saved! Buyers can now see it when they open your shop.";
+        if (newPath && oldUrl) {
+            try {
+                const marker = "/storage/v1/object/public/seller-profiles/";
+                const oldPath = decodeURIComponent(oldUrl.split(marker)[1] || "");
+                if (oldPath.startsWith(currentUser.id + "/")) await db.storage.from("seller-profiles").remove([oldPath]);
+            } catch (cleanupError) { console.warn("Old profile photo cleanup skipped:",cleanupError); }
+        }
+    } catch (error) {
+        console.error("Seller profile save error:",error);
+        message.textContent = "Could not save profile: " + (error.message || "Please try again.");
+    } finally {
+        if (button) { button.disabled = false; button.textContent = "Save Seller Profile"; }
+    }
+}
+if ($("sellerProfileForm")) $("sellerProfileForm").addEventListener("submit",saveSellerProfile);
+
 
 if ($("copyShopLink")) {
     $("copyShopLink").addEventListener("click", copyShopLink);
