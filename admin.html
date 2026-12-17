@@ -232,6 +232,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
   <button class="nav-btn" data-page="sellers">♙ Sellers</button>
   <button class="nav-btn" data-page="subscriptions">◷ Subscriptions</button>
   <button class="nav-btn" data-page="payments">▣ Payment History</button>
+  <button class="nav-btn" data-page="visibility">✓ Klubo Verified</button>
 
   <!-- Visible navigation; page access is still role-protected in JavaScript -->
   <button class="nav-btn" data-page="admins" id="adminsNav">
@@ -451,6 +452,37 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       </div>
     </section>
 
+
+    <!-- KLUBO VERIFIED PROMOTIONS -->
+    <section class="page" id="page-visibility">
+      <div class="page-heading">
+        <div>
+          <h1>Klubo Verified Promotions</h1>
+          <p>Review seller promotion periods and monitor their payment-linked status.</p>
+        </div>
+        <button class="btn" type="button" onclick="loadVisibilityBoosts()">↻ Refresh</button>
+      </div>
+      <div class="info-note">
+        A promotion becomes active only after a trusted payment provider confirms the transaction on the server. This Admin Center does not provide a manual payment-approval button. Expired promotions lose marketplace priority at their end time.
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Seller Promotions <span id="boostRecordCount" class="muted">(—)</span></h3>
+          <input class="search" id="boostSearch" placeholder="Search seller, shop or status..." oninput="renderVisibilityBoosts()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>SHOP / SELLER</th><th>PLAN</th><th>PRICE</th><th>STATUS</th><th>STARTS</th><th>ENDS</th><th>PAYMENT RECORD</th><th>ACTION</th>
+            </tr></thead>
+            <tbody id="visibilityBoostsTable">
+              <tr><td colspan="8" class="empty">Open this section to load promotions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ADMINISTRATORS -->
     <section class="page" id="page-admins">
       <div class="page-heading">
@@ -542,6 +574,7 @@ let currentUser = null;
 let currentRole = null;
 let sellersData = [];
 let paymentsData = [];
+let visibilityBoostsData = [];
 let adminsData = [];
 let messageTimer = null;
 
@@ -550,6 +583,7 @@ const titles = {
   sellers:"Seller Management",
   subscriptions:"Subscription Management",
   payments:"Subscription Payment History",
+  visibility:"Klubo Verified Promotions",
   admins:"Administrator Management"
 };
 
@@ -718,6 +752,7 @@ function showPage(name) {
   if(name === "overview") loadOverview();
   if(name === "sellers" || name === "subscriptions") loadSellers();
   if(name === "payments") loadPayments();
+  if(name === "visibility") loadVisibilityBoosts();
   if(name === "admins") loadAdmins();
 }
 
