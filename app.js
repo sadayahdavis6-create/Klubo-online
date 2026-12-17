@@ -580,7 +580,7 @@ function searchProducts() {
             !selectedCategory ||
             String(product.category || "").toLowerCase() === selectedCategory.toLowerCase();
         const productLocation = String(product.location || seller.location || "").trim().toLowerCase();
-        const matchesLocation = !selectedLocation || productLocation === selectedLocation;
+        const matchesLocation = !selectedLocation || productLocation.includes(selectedLocation);
         return matchesSearch && matchesCategory && matchesLocation;
     });
 
@@ -652,7 +652,7 @@ document.querySelectorAll(".category").forEach(button => {
 
 // 13. MARKETPLACE FILTER CONTROLS
 const categoryFilter = document.getElementById("categoryFilter");
-const locationFilter = document.getElementById("locationFilter");
+const locationSearch = document.getElementById("locationSearch");
 const sortProducts = document.getElementById("sortProducts");
 const clearFiltersButton = document.getElementById("clearMarketplaceFilters");
 
@@ -672,21 +672,22 @@ function updateCategoryOptions() {
 }
 
 function updateLocationOptions() {
-    if (!locationFilter) return;
-    const current = selectedLocation;
-    const locations = [...new Set(products.map(product => {
-        const seller = getSeller(product);
-        return String(product.location || seller.location || "").trim();
-    }).filter(Boolean))].sort((a,b) => a.localeCompare(b));
-    locationFilter.innerHTML = '<option value="">All Liberia</option>';
+    const suggestions = document.getElementById("locationSuggestions");
+    if (!suggestions) return;
+    const locations = [...new Set([
+        "Water Side",
+        "Red Light",
+        ...products.flatMap(product => {
+            const seller = getSeller(product);
+            return [product.location, seller.location];
+        })
+    ].map(value => String(value || "").trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    suggestions.innerHTML = "";
     locations.forEach(location => {
         const option = document.createElement("option");
-        option.value = location.toLowerCase();
-        option.textContent = location;
-        locationFilter.appendChild(option);
+        option.value = location;
+        suggestions.appendChild(option);
     });
-    locationFilter.value = locations.some(location => location.toLowerCase() === current) ? current : "";
-    selectedLocation = locationFilter.value;
 }
 
 categoryFilter?.addEventListener("change", () => {
@@ -694,8 +695,8 @@ categoryFilter?.addEventListener("change", () => {
     document.querySelectorAll(".category").forEach(item => item.classList.toggle("active", (item.dataset.category || "").toLowerCase() === selectedCategory));
     searchProducts();
 });
-locationFilter?.addEventListener("change", () => {
-    selectedLocation = locationFilter.value;
+locationSearch?.addEventListener("input", () => {
+    selectedLocation = locationSearch.value.trim().toLowerCase();
     searchProducts();
 });
 sortProducts?.addEventListener("change", () => {
@@ -708,7 +709,7 @@ clearFiltersButton?.addEventListener("click", () => {
     if (categoryFilter) categoryFilter.value = "";
     selectedSort = "recommended";
     if (searchInput) searchInput.value = "";
-    if (locationFilter) locationFilter.value = "";
+    if (locationSearch) locationSearch.value = "";
     if (sortProducts) sortProducts.value = "recommended";
     document.querySelectorAll(".category").forEach(item => item.classList.remove("active"));
     searchProducts();
