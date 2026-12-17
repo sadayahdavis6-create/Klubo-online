@@ -1218,7 +1218,7 @@ function renderPayments() {
      const amount = b.plan === "monthly" ? 10 : b.plan === "yearly" ? 120 : "—";
      const canCancel = currentRole === "super_admin" && ["pending","active"].includes(b.status) && !expired;
      const action = canCancel
-       ? '<button class="btn danger" type="button" onclick="cancelVisibilityBoost(\'' + escapeHTML(b.seller_id) + '\',\'' + escapeHTML(b.shop_name || b.seller_name || "seller") + '\')">Cancel Promotion</button>'
+       ? '<button class="btn danger" type="button" onclick="cancelVisibilityBoost(\'' + escapeHTML(b.id) + '\',\'' + escapeHTML(b.shop_name || b.seller_name || "seller") + '\')">Cancel Promotion</button>'
        : '<span class="muted">—</span>';
      return '<tr>' +
        '<td><strong>' + escapeHTML(b.shop_name || "Unknown shop") + '</strong><br>' + escapeHTML(b.seller_name || "") + '<br><span class="muted">' + escapeHTML(b.seller_phone || "") + '</span></td>' +
@@ -1232,14 +1232,14 @@ function renderPayments() {
    }).join("");
  }
 
- async function cancelVisibilityBoost(sellerId, shopName) {
+ async function cancelVisibilityBoost(boostId, shopName) {
    if (currentRole !== "super_admin") {
      showMessage("Only the Super Administrator can cancel promotions.", "error");
      return;
    }
    if (!confirm("Cancel the Klubo Verified promotion for " + shopName + "? This will remove its marketplace priority.")) return;
    try {
-     await adminRequest("cancel_visibility_boost", {seller_id:sellerId});
+     await adminRequest("cancel_visibility_boost", {boost_id:boostId});
      showMessage("Promotion cancelled. Its verified marketplace priority has been removed.");
      await loadVisibilityBoosts();
    } catch(error) {
