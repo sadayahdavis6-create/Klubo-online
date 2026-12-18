@@ -787,6 +787,8 @@ function resetProductForm() {
 
     updateInventoryFields();
     updateCustomCategory();
+    if (sellerNotificationPoller) clearInterval(sellerNotificationPoller);
+    sellerNotificationPoller = setInterval(loadSellerNotifications, 30000);
 }
 
 if ($("showProductForm")) $("showProductForm").addEventListener("click", showProductForm);
@@ -1012,6 +1014,68 @@ window.toggleProductAvailability = async function(productId) {
     await loadProducts();
 };
 
+
+/* 16A. SELLER NOTIFICATIONS */
+let sellerNotificationRows = [];
+let sellerNotificationPoller = null;
+
+function renderSellerNotifications() {
+    const list = $("sellerNotificationsList");
+    const unread = $("sellerUnreadCount");
+    if (!list) return;
+    const unreadCount = sellerNotificationRows.filter(item => !item.is_read).length;
+    if (unread) unread.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+    if (!sellerNotificationRows.length) {
+        list.innerHTML = '<p style="margin:0;padding:12px 0;color:#718096;font-size:13px">You are all caught up. New orders and platform announcements will appear here.</p>';
+        return;
+    }
+    list.innerHTML = sellerNotificationRows.map(item => {
+        const isOrder = item.notification_type === "order";
+        const date = item.created_at ? new Date(item.created_at).toLocaleString() : "";
+        const title = escapeHTML(item.title || (isOrder ? "New order" : "maKlubo announcement"));
+        const message = escapeHTML(item.message || "");
+        const readButton = item.is_read ? "" : '<button type="button" data-notification-read="' + escapeHTML(item.id) + '" style="flex-shrink:0;border:1px solid #cbd9e9;background:#fff;color:#1756a9;border-radius:7px;padding:7px 9px;font-size:11px;font-weight:700;cursor:pointer">Mark read</button>';
+        const newLabel = item.is_read ? "" : '<span style="font-size:10px;font-weight:700;color:#1756a9;background:#e4efff;padding:3px 7px;border-radius:20px">NEW</span>';
+        return '<article style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 10px;margin-top:8px;border:1px solid ' + (item.is_read ? "#e8edf3" : "#c9dcfb") + ';border-radius:10px;background:' + (item.is_read ? "#fff" : "#f5f9ff") + '">' +
+          '<div style="min-width:0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong style="font-size:13px;color:#1d2d43">' + (isOrder ? "🛍️ " : "📢 ") + title + '</strong>' + newLabel + '</div>' +
+          '<p style="margin:6px 0;color:#536477;font-size:13px;line-height:1.55;overflow-wrap:anywhere">' + message + '</p>' +
+          '<small style="color:#8a96a5;font-size:11px">' + escapeHTML(date) + '</small></div>' + readButton + '</article>';
+    }).join("");
+    list.querySelectorAll("[data-notification-read]").forEach(button => {
+        button.addEventListener("click", () => markSellerNotificationRead(button.dataset.notificationRead));
+    });
+}
+
+async function loadSellerNotifications() {
+    if (!currentUser) return;
+    const list = $("sellerNotificationsList");
+    const { data, error } = await db.from("seller_notifications")
+        .select("id,notification_type,title,message,related_order_id,is_read,created_at")
+        .eq("seller_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(30);
+    if (error) {
+        console.error("Seller notifications error:", error);
+        if (list) list.innerHTML = '<p style="margin:0;color:#b42318;font-size:13px">Notifications could not be loaded. Please refresh the dashboard.</p>';
+        return;
+    }
+    sellerNotificationRows = data || [];
+    renderSellerNotifications();
+}
+
+async function markSellerNotificationRead(notificationId) {
+    const { error } = await db.from("seller_notifications")
+        .update({ is_read: true })
+        .eq("id", notificationId)
+        .eq("seller_id", currentUser.id);
+    if (error) {
+        console.error("Notification read status error:", error);
+        showMessage("Could not update this notification. Please try again.");
+        return;
+    }
+    await loadSellerNotifications();
+}
+if ($("refreshSellerNotifications")) $("refreshSellerNotifications").addEventListener("click", loadSellerNotifications);
 
 /* 17. LOAD ORDERS */
 
@@ -1819,7 +1883,8 @@ async function initializeDashboard() {
         loadOrders(),
         loadSellerSubscription(),
         loadShopViews(),
-        loadWhatsAppAlertPreferences()
+        loadWhatsAppAlertPreferences(),
+        loadSellerNotifications()
     ]);
 
     updateInventoryFields();
