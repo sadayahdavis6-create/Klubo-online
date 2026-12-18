@@ -239,6 +239,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
   <button class="nav-btn" data-page="admins" id="adminsNav">
     ♙ Administrators
   </button>
+  <button class="nav-btn" data-page="notifications" id="notificationsNav" style="display:none">🔔 Seller Notifications</button>
 
   <div class="sidebar-bottom">
     <div class="user-email" id="sidebarEmail">Checking account...</div>
@@ -509,6 +510,19 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
       </tr></thead><tbody id="verifiedPaymentsTable"><tr><td colspan="9" class="empty">Open this section to load payment requests.</td></tr></tbody></table></div></div>
     </section>
 
+    <section class="page" id="page-notifications">
+      <div class="page-heading"><div><h1>Seller Notifications</h1><p>Send a platform announcement to every registered seller dashboard.</p></div></div>
+      <div class="admin-intro"><h2>Reach Every Seller</h2><p>Your announcement will appear in the Notifications area of each seller dashboard. Sellers can read it later even if they are offline when you send it.</p></div>
+      <div class="panel"><div class="panel-head"><h3>Send an Announcement to All Sellers</h3></div>
+        <form id="sellerBroadcastForm">
+          <div style="margin-bottom:14px"><label for="sellerBroadcastTitle" style="display:block;font-size:12px;font-weight:700;margin-bottom:7px">Announcement title</label><input class="field" id="sellerBroadcastTitle" type="text" maxlength="160" placeholder="Example: Important maKlubo update" required></div>
+          <div style="margin-bottom:14px"><label for="sellerBroadcastMessage" style="display:block;font-size:12px;font-weight:700;margin-bottom:7px">Message to sellers</label><textarea class="field" id="sellerBroadcastMessage" rows="6" maxlength="3000" placeholder="Write your announcement here..." required style="resize:vertical;min-height:130px"></textarea><small class="muted" style="display:block;margin-top:6px">Maximum 3,000 characters. This message will be delivered to all registered sellers.</small></div>
+          <div id="sellerBroadcastStatus" role="status" aria-live="polite" style="font-size:12px;margin:10px 0"></div><button class="btn" id="sendSellerBroadcastBtn" type="submit">📢 Send to All Sellers</button>
+        </form>
+      </div>
+      <div class="panel"><div class="panel-head"><h3>Delivery information</h3></div><p class="muted" style="font-size:13px;line-height:1.7">Messages are saved as dashboard notifications for each seller. They are not SMS, email, or WhatsApp messages. Sellers will see them when they open or refresh their seller dashboard.</p></div>
+    </section>
+
     <!-- ADMINISTRATORS -->
     <section class="page" id="page-admins">
       <div class="page-heading">
@@ -612,7 +626,8 @@ const titles = {
   payments:"Subscription Payment History",
   visibility:"maKlubo Verified Promotions",
   "verified-payments":"maKlubo Verified Payment Requests",
-  admins:"Administrator Management"
+  admins:"Administrator Management",
+  notifications:"Seller Notifications"
 };
 
 // ======================================================
@@ -742,6 +757,7 @@ async function initializeAdmin() {
     const isSuperAdmin = currentRole === "super_admin";
     document.getElementById("adminShortcut").style.display = isSuperAdmin ? "block" : "none";
     document.getElementById("adminsNav").style.display = isSuperAdmin ? "flex" : "none";
+    document.getElementById("notificationsNav").style.display = isSuperAdmin ? "flex" : "none";
     document.getElementById("addAdminPanel").style.display = isSuperAdmin ? "block" : "none";
 
     await loadOverview();
@@ -758,8 +774,8 @@ async function initializeAdmin() {
 // ======================================================
 
 function showPage(name) {
-  if(name === "admins" && currentRole !== "super_admin") {
-    showMessage("Only the Super Administrator can manage administrators.","error");
+  if((name === "admins" || name === "notifications") && currentRole !== "super_admin") {
+    showMessage("Only the Super Administrator can access this section.","error");
     return;
   }
 
@@ -1276,6 +1292,61 @@ function renderPayments() {
      showMessage(error.message || "Could not cancel the promotion.", "error");
    }
  }
+
+// SELLER ANNOUNCEMENTS
+async function sendSellerBroadcast(event) {
+  event.preventDefault();
+  if (currentRole !== "super_admin") {
+    showMessage("Only the Super Administrator can send announcements.", "error");
+    return;
+  }
+  const titleInput = document.getElementById("sellerBroadcastTitle");
+  const messageInput = document.getElementById("sellerBroadcastMessage");
+  const status = document.getElementById("sellerBroadcastStatus");
+  const button = document.getElementById("sendSellerBroadcastBtn");
+  const title = titleInput.value.trim();
+  const message = messageInput.value.trim();
+  if (!title || !message) {
+    status.textContent = "Enter both an announcement title and message.";
+    status.style.color = "#b42318";
+    return;
+  }
+  if (!confirm("Send this announcement to every registered seller?")) return;
+  button.disabled = true;
+  button.textContent = "Sending announcement...";
+  status.textContent = "Loading seller accounts...";
+  status.style.color = "#64748b";
+  try {
+    const response = await adminRequest("list_sellers");
+    const recipients = Array.isArray(response?.sellers) ? response.sellers :
+      Array.isArray(response?.result?.sellers) ? response.result.sellers : null;
+    if (!recipients) throw new Error("The seller list could not be verified. No announcement was sent.");
+    if (!recipients.length) throw new Error("There are no registered sellers to notify.");
+    const notifications = recipients.map(seller => ({
+      seller_id: seller.id,
+      notification_type: "admin_message",
+      title: title,
+      message: message,
+      sent_by: currentUser.id
+    }));
+    const { error } = await db.from("seller_notifications").insert(notifications);
+    if (error) throw error;
+    titleInput.value = "";
+    messageInput.value = "";
+    status.textContent = "Announcement delivered to " + notifications.length.toLocaleString() + " seller dashboard(s).";
+    status.style.color = "#047857";
+    showMessage("Your announcement was sent to " + notifications.length.toLocaleString() + " sellers.");
+  } catch (error) {
+    console.error("Seller broadcast error:", error);
+    status.textContent = error.message || "The announcement could not be sent.";
+    status.style.color = "#b42318";
+    showMessage(error.message || "Could not send the seller announcement.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "📢 Send to All Sellers";
+  }
+}
+document.getElementById("sellerBroadcastForm")?.addEventListener("submit", sendSellerBroadcast);
 
 // ======================================================
 // ADMINISTRATOR MANAGEMENT
