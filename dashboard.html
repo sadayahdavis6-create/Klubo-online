@@ -339,6 +339,15 @@
         <div class="welcome-icon">🛍️</div>
       </div>
 
+      <section id="sellerNotificationsPanel" aria-labelledby="sellerNotificationsHeading" style="margin:18px 0 24px;padding:18px;background:#fff;border:1px solid #dce6f1;border-left:5px solid #2563eb;border-radius:14px;box-shadow:0 5px 18px rgba(20,40,70,.04)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div><h3 id="sellerNotificationsHeading" style="margin:0;color:#172b45">🔔 Notifications <span id="sellerUnreadCount" style="display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding:0 7px;border-radius:20px;background:#eaf2ff;color:#1756a9;font-size:12px">0</span></h3>
+          <p style="margin:5px 0 0;color:#718096;font-size:12px">New customer orders and announcements from maKlubo.com.</p></div>
+          <button type="button" id="refreshSellerNotifications" class="secondary-button" style="padding:8px 12px">↻ Refresh</button>
+        </div>
+        <div id="sellerNotificationsList" aria-live="polite" style="margin-top:12px"><p style="margin:0;color:#718096;font-size:13px">Loading notifications...</p></div>
+      </section>
+
       <!-- MAIN DASHBOARD STATISTICS -->
       <div class="stats-grid">
         <article class="stat-card">
