@@ -7,7 +7,7 @@
 
     <title>maKlubo.com | Liberia's Marketplace</title>
 
-    <meta name="description" content="Discover and shop products from local sellers across Liberia on maKlubo.com.">
+    <meta name="description" content="Shop locally on maKlubo.com. Discover products, compare prices, and connect with sellers across Liberia.">
     <meta name="theme-color" content="#102B50">
 
     <link rel="stylesheet" href="style.css?v=about-fix-1">
@@ -59,7 +59,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="analytics.js?v=2" defer></script>
-    <script src="app.js?v=klubo-location-search-clean-2" defer></script>
+    <script src="app.js?v=klubo-market-discovery-3" defer></script>
 </head>
 
 <body>
@@ -127,7 +127,7 @@
                 <input
                     type="search"
                     id="searchInput"
-                    placeholder="What are you looking for today?"
+                    placeholder="Search products, shops, or what you need..."
                     aria-label="Search products"
                 >
 
@@ -176,7 +176,7 @@
             <div>
                 <span class="section-label">FIND WHAT YOU NEED</span>
                 <h2>Explore Categories</h2>
-                <p>Browse products by category.</p>
+                <p>Find what you need from local sellers across Liberia.</p>
             </div>
 
         </div>
@@ -185,7 +185,7 @@
 
             <button class="category" data-category="Food">
                 <span class="category-icon">🍚</span>
-                <span class="category-name">Food</span>
+                <span class="category-name">Food & Groceries</span>
                 <span class="category-arrow">→</span>
             </button>
 
@@ -197,7 +197,7 @@
 
             <button class="category" data-category="Hair">
                 <span class="category-icon">💇</span>
-                <span class="category-name">Hair</span>
+                <span class="category-name">Hair & Beauty</span>
                 <span class="category-arrow">→</span>
             </button>
 
@@ -207,15 +207,51 @@
                 <span class="category-arrow">→</span>
             </button>
 
+            <button class="category" data-category="Electronics">
+                <span class="category-icon">🔌</span>
+                <span class="category-name">Electronics</span>
+                <span class="category-arrow">→</span>
+            </button>
+
+            <button class="category" data-category="Home & Furniture">
+                <span class="category-icon">🛋️</span>
+                <span class="category-name">Home & Furniture</span>
+                <span class="category-arrow">→</span>
+            </button>
+
             <button class="category" data-category="Cosmetics">
                 <span class="category-icon">💄</span>
                 <span class="category-name">Cosmetics</span>
                 <span class="category-arrow">→</span>
             </button>
 
-            <button class="category" data-category="Electronics">
-                <span class="category-icon">🔌</span>
-                <span class="category-name">Electronics</span>
+            <button class="category" data-category="Vehicles">
+                <span class="category-icon">🚗</span>
+                <span class="category-name">Vehicles & Parts</span>
+                <span class="category-arrow">→</span>
+            </button>
+
+            <button class="category" data-category="Agriculture">
+                <span class="category-icon">🌾</span>
+                <span class="category-name">Agriculture</span>
+                <span class="category-arrow">→</span>
+            </button>
+
+            <button class="category" data-category="Building Materials">
+                <span class="category-icon">🧱</span>
+                <span class="category-name">Building Materials</span>
+                <span class="category-arrow">→</span>
+            </button>
+
+            <button class="category" data-category="Baby & Kids">
+                <span class="category-icon">🧸</span>
+                <span class="category-name">Baby & Kids</span>
+                <span class="category-arrow">→</span>
+            </button>
+
+            <button class="category" data-category="Services">
+                <span class="category-icon">🧰</span>
+                <span class="category-name">Services</span>
                 <span class="category-arrow">→</span>
             </button>
 
@@ -232,8 +268,8 @@
 
             <div>
                 <span class="section-label">DISCOVER SOMETHING NEW</span>
-                <h2>Products Around Liberia</h2>
-                <p>Explore products available from local sellers.</p>
+                <h2>Shop Products Across Liberia</h2>
+                <p>Discover what local businesses and independent sellers have available.</p>
             </div>
 
             <span id="productCount">
