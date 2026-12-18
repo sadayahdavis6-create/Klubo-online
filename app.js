@@ -958,3 +958,40 @@ async function loadMarketplaceShopDirectory() {
 
 loadMarketplaceShopDirectory();
 loadProducts();
+
+
+/* Accessible dropdown navigation menu */
+(() => {
+    const toggle = document.getElementById("headerMenuToggle");
+    const panel = document.getElementById("headerMenuPanel");
+    if (!toggle || !panel) return;
+
+    const closeMenu = () => {
+        panel.hidden = true;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.classList.remove("is-open");
+    };
+
+    toggle.addEventListener("click", event => {
+        event.stopPropagation();
+        const opening = panel.hidden;
+        panel.hidden = !opening;
+        toggle.setAttribute("aria-expanded", String(opening));
+        toggle.classList.toggle("is-open", opening);
+    });
+
+    panel.addEventListener("click", event => {
+        if (event.target.closest("a")) closeMenu();
+    });
+
+    document.addEventListener("click", event => {
+        if (!event.target.closest(".header-menu-wrap")) closeMenu();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeMenu();
+            toggle.focus();
+        }
+    });
+})();
