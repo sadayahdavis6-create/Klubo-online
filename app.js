@@ -201,6 +201,18 @@ async function loadProducts(append = false) {
             }
         }
 
+        // Render the shop directory immediately. Verification is supplementary;
+        // a slow verification RPC must never leave the homepage stuck on "Discovering".
+        try {
+            renderMarketplaceShops();
+        } catch (directoryError) {
+            console.warn("Initial shop directory display error:", directoryError);
+            const directory = document.getElementById("marketplaceShopDirectory");
+            const count = document.getElementById("shopDirectoryCount");
+            if (count) count.textContent = "Shop directory";
+            if (directory) directory.textContent = "Local shop listings are temporarily unavailable. Please check back soon.";
+        }
+
         // Public visitors cannot read seller_visibility_boosts directly.
         // Ask the security-definer RPC for each seller's public verified status.
         const publicSellerIds = [...new Set([
