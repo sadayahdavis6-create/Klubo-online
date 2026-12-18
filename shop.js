@@ -1024,19 +1024,15 @@ if (orderForm) {
             setSubmitButtonState(true, "Order Submitted");
 
 
-            // WHATSAPP SELLER CONTACT
-
+            // Prepare the seller message. The customer chooses when to share it.
             if (seller.phone) {
                 const sellerPhone = normalizeWhatsAppNumber(seller.phone);
 
                 if (sellerPhone) {
-                    const message = encodeURIComponent(
+                    const message =
                         "Hello " + (seller.shop_name || "Seller") +
                         ", I just submitted an order on maKlubo.com.\n\n" +
                         "Product: " + selectedProduct.name + "\n" +
-                        (selectedProduct.photo_url
-                            ? "Product Image: " + selectedProduct.photo_url + "\n"
-                            : "Product Image: Not available\n") +
                         "Unit Price: " +
                         money(result.unit_price ?? selectedProduct.price, orderCurrency) + "\n" +
                         "Quantity: " + quantity + "\n" +
@@ -1046,30 +1042,84 @@ if (orderForm) {
                         (size ? "Size: " + size + "\n" : "") +
                         "Customer: " + name + "\n" +
                         "Phone: " + phone + "\n" +
-                        "Order ID: " + (orderId || "Submitted")
-                    );
+                        "Order ID: " + (orderId || "Submitted");
 
-                    const whatsappURL =
-                        "https://wa.me/" + sellerPhone +
-                        "?text=" + message;
+                    const shareButton = document.createElement("button");
+                    shareButton.type = "button";
+                    shareButton.className = "share-order-whatsapp-button";
+                    shareButton.textContent = "Share Order with Seller";
+                    shareButton.addEventListener("click", async function () {
+                        shareButton.disabled = true;
+                        shareButton.textContent = "Preparing order...";
 
-                    if (whatsappWindow) {
-                        whatsappWindow.opener = null;
-                        whatsappWindow.location.href = whatsappURL;
-                    } else if (orderMessage) {
+                        try {
+                            if (selectedProduct.photo_url && typeof File !== "undefined" &&
+                                typeof navigator.share === "function") {
+                                const imageResponse = await fetch(selectedProduct.photo_url);
+                                if (!imageResponse.ok) {
+                                    throw new Error("The product photo could not be downloaded.");
+                                }
+
+                                const imageBlob = await imageResponse.blob();
+                                if (!imageBlob.type.startsWith("image/")) {
+                                    throw new Error("The product link did not return an image.");
+                                }
+
+                                const extension = imageBlob.type.split("/")[1]?.split(";")[0] || "jpg";
+                                const imageFile = new File(
+                                    [imageBlob],
+                                    "maKlubo-product." + extension,
+                                    { type: imageBlob.type }
+                                );
+                                const shareData = { files: [imageFile], text: message };
+
+                                if (typeof navigator.canShare === "function" &&
+                                    navigator.canShare(shareData)) {
+                                    shareButton.textContent = "Opening share options...";
+                                    await navigator.share(shareData);
+                                    shareButton.textContent = "Order Shared";
+                                    return;
+                                }
+                            }
+
+                            // Fallback: open the seller's WhatsApp chat with order details.
+                            // WhatsApp click-to-chat cannot attach a photo automatically.
+                            const fallbackURL = "https://wa.me/" + sellerPhone +
+                                "?text=" + encodeURIComponent(message);
+                            window.open(fallbackURL, "_blank", "noopener,noreferrer");
+                            shareButton.textContent = "Open WhatsApp (text only)";
+                            setOrderMessage("Your order is saved. This browser cannot share the photo directly, so WhatsApp will open with the order details only.");
+                        } catch (shareError) {
+                            if (shareError?.name === "AbortError") {
+                                shareButton.textContent = "Share Order with Seller";
+                                shareButton.disabled = false;
+                                return;
+                            }
+
+                            console.error("ORDER PHOTO SHARE ERROR:", shareError);
+                            const fallbackURL = "https://wa.me/" + sellerPhone +
+                                "?text=" + encodeURIComponent(message);
+                            window.open(fallbackURL, "_blank", "noopener,noreferrer");
+                            shareButton.textContent = "Open WhatsApp (text only)";
+                            setOrderMessage("Your order is saved, but the photo could not be shared. WhatsApp will open with the order details only.");
+                        } finally {
+                            if (shareButton.textContent !== "Order Shared") {
+                                shareButton.disabled = false;
+                            }
+                        }
+                    });
+
+                    if (orderMessage) {
                         orderMessage.appendChild(document.createTextNode(" "));
-                        const whatsappLink = document.createElement("a");
-                        whatsappLink.href = whatsappURL;
-                        whatsappLink.target = "_blank";
-                        whatsappLink.rel = "noopener noreferrer";
-                        whatsappLink.textContent = "Open WhatsApp";
-                        orderMessage.appendChild(whatsappLink);
+                        orderMessage.appendChild(shareButton);
                     }
                 } else {
                     setOrderMessage(
                         "Your order was submitted, but this seller's WhatsApp number is invalid. Please contact the seller through their shop."
                     );
                 }
+            } else {
+                setOrderMessage("Your order was submitted successfully. The seller has not provided a WhatsApp number.");
             }
 
             // Reload shop inventory after successful order submission.
