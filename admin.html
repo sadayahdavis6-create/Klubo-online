@@ -230,6 +230,7 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
 
   <button class="nav-btn active" data-page="overview">▦ Dashboard</button>
   <button class="nav-btn" data-page="sellers">♙ Sellers</button>
+  <button class="nav-btn" data-page="accounts" id="accountsNav" style="display:none">♙ Account Management</button>
   <button class="nav-btn" data-page="subscriptions">◷ Subscriptions</button>
   <button class="nav-btn" data-page="payments">▣ Payment History</button>
   <button class="nav-btn" data-page="visibility">✓ maKlubo Verified</button>
@@ -393,6 +394,22 @@ footer{padding:25px;color:var(--muted);font-size:11px;text-align:center}
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNT MANAGEMENT -->
+    <section class="page" id="page-accounts">
+      <div class="page-heading">
+        <div><h1>Account Management</h1><p>Review registered accounts and permanently delete an account when necessary.</p></div>
+        <button class="btn" type="button" onclick="loadAccounts()">↻ Refresh Accounts</button>
+      </div>
+      <div class="info-note" style="background:#fff7ed;color:#9a3412">Permanent deletion removes the user's sign-in account, seller profile, products, orders and linked shop records. This cannot be undone. Super Administrator accounts are protected, and you cannot delete your own account.</div>
+      <div class="panel">
+        <div class="panel-head"><h3>Registered Accounts <span id="accountRecordCount" class="muted">(—)</span></h3><input class="search" id="accountSearch" placeholder="Search email, name or role..." oninput="renderAccounts()"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ACCOUNT</th><th>ROLE</th><th>REGISTERED</th><th>LAST SIGN IN</th><th>ACCOUNT ACTION</th></tr></thead>
+          <tbody id="accountsTable"><tr><td colspan="5" class="empty">Open this section to load registered accounts.</td></tr></tbody>
+        </table></div>
       </div>
     </section>
 
@@ -608,6 +625,7 @@ let messageTimer = null;
 const titles = {
   overview:"Admin Dashboard",
   sellers:"Seller Management",
+  accounts:"Account Management",
   subscriptions:"Subscription Management",
   payments:"Subscription Payment History",
   visibility:"maKlubo Verified Promotions",
@@ -742,6 +760,7 @@ async function initializeAdmin() {
     const isSuperAdmin = currentRole === "super_admin";
     document.getElementById("adminShortcut").style.display = isSuperAdmin ? "block" : "none";
     document.getElementById("adminsNav").style.display = isSuperAdmin ? "flex" : "none";
+    document.getElementById("accountsNav").style.display = isSuperAdmin ? "flex" : "none";
     document.getElementById("addAdminPanel").style.display = isSuperAdmin ? "block" : "none";
 
     await loadOverview();
@@ -758,6 +777,10 @@ async function initializeAdmin() {
 // ======================================================
 
 function showPage(name) {
+  if(name === "accounts" && currentRole !== "super_admin") {
+    showMessage("Only the Super Administrator can manage account deletion.","error");
+    return;
+  }
   if(name === "admins" && currentRole !== "super_admin") {
     showMessage("Only the Super Administrator can manage administrators.","error");
     return;
@@ -783,6 +806,7 @@ function showPage(name) {
   if(name === "visibility") { loadVisibilityBoosts(); loadVisibilityReport(); }
   if(name === "verified-payments") loadmaKluboVerifiedPayments();
   if(name === "admins") loadAdmins();
+  if(name === "accounts") loadAccounts();
 }
 
 document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
@@ -1280,6 +1304,64 @@ function renderPayments() {
 // ======================================================
 // ADMINISTRATOR MANAGEMENT
 // ======================================================
+
+
+// ======================================================
+// ACCOUNT MANAGEMENT — SUPER ADMINISTRATOR ONLY
+// ======================================================
+let accountsData = [];
+
+async function loadAccounts() {
+  if (currentRole !== "super_admin") { showMessage("Only the Super Administrator can manage account deletion.", "error"); return; }
+  const body = document.getElementById("accountsTable");
+  body.innerHTML = '<tr><td colspan="5" class="loader">Loading registered accounts...</td></tr>';
+  try {
+    const data = await adminRequest("list_accounts");
+    accountsData = Array.isArray(data.accounts) ? data.accounts : [];
+    renderAccounts();
+  } catch (error) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">' + escapeHTML(error.message) + '</td></tr>';
+    showMessage(error.message || "Could not load accounts.", "error");
+  }
+}
+
+function renderAccounts() {
+  const term = (document.getElementById("accountSearch")?.value || "").trim().toLowerCase();
+  const rows = accountsData.filter(account => [account.email,account.name,account.role].some(value => String(value || "").toLowerCase().includes(term)));
+  const count = document.getElementById("accountRecordCount");
+  if (count) count.textContent = "(" + rows.length + " shown / " + accountsData.length + " total)";
+  const body = document.getElementById("accountsTable");
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="5" class="empty">No matching accounts found.</td></tr>'; return; }
+  body.innerHTML = rows.map(account => {
+    const isMe = account.id === currentUser?.id;
+    const protectedAdmin = account.role === "super_admin";
+    const role = protectedAdmin ? "Super Administrator" : account.role === "admin" ? "Administrator" : "User / Seller";
+    const action = isMe ? '<span class="muted">Your current account</span>' :
+      protectedAdmin ? '<span class="muted">Protected account</span>' :
+      '<button class="btn danger" type="button" onclick="deleteAccountAsAdmin(\'' + escapeHTML(account.id) + '\')">Delete Account</button>';
+    return '<tr><td><strong>' + escapeHTML(account.email || "No email") + '</strong>' +
+      (account.name ? '<br><span class="muted">' + escapeHTML(account.name) + '</span>' : '') +
+      '</td><td>' + escapeHTML(role) + '</td><td>' + niceDate(account.created_at) + '</td><td>' +
+      niceDate(account.last_sign_in_at) + '</td><td>' + action + '</td></tr>';
+  }).join("");
+}
+
+async function deleteAccountAsAdmin(userId) {
+  if (currentRole !== "super_admin") { showMessage("Only the Super Administrator can delete accounts.", "error"); return; }
+  const account = accountsData.find(item => item.id === userId);
+  if (!account || userId === currentUser?.id || account.role === "super_admin") { showMessage("This account cannot be deleted.", "error"); return; }
+  const label = account.email || account.name || "this account";
+  if (!confirm("Do you want to permanently delete " + label + "? This removes the account, seller profile, products, orders and related shop data. This cannot be undone.")) return;
+  if (prompt('To confirm permanent deletion, type DELETE') !== "DELETE") { showMessage("Deletion cancelled. Nothing was deleted."); return; }
+  try {
+    await adminRequest("delete_account", { user_id: userId });
+    accountsData = accountsData.filter(item => item.id !== userId);
+    renderAccounts();
+    showMessage("Account deleted successfully. Associated shop data was removed.");
+    await loadSellers();
+    await loadOverview();
+  } catch (error) { showMessage(error.message || "Could not delete the selected account.", "error"); }
+}
 
 async function loadAdmins() {
   if(currentRole !== "super_admin") {
