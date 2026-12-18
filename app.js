@@ -225,6 +225,8 @@ async function loadProducts(append = false) {
             maklubo_verified: verifiedSellerIds.has(shop.id)
         }));
 
+        renderMarketplaceShops();
+
         // Apply the verified status to every product from that seller.
 
         const pageProducts = loadedProducts.map(product => ({
@@ -510,6 +512,71 @@ function createShopResultCard(seller) {
     return card;
 }
 
+
+
+function renderMarketplaceShops() {
+    const directory = document.getElementById("marketplaceShopDirectory");
+    const count = document.getElementById("shopDirectoryCount");
+    if (!directory) return;
+
+    const shops = [...marketplaceShops]
+        .filter(shop => shop.shop_slug)
+        .sort((a, b) =>
+            Number(Boolean(b.maklubo_verified)) - Number(Boolean(a.maklubo_verified)) ||
+            String(a.shop_name || a.name || "").localeCompare(String(b.shop_name || b.name || ""))
+        );
+
+    if (count) count.textContent = shops.length + (shops.length === 1 ? " shop" : " shops");
+    directory.replaceChildren();
+
+    if (!shops.length) {
+        const empty = document.createElement("p");
+        empty.className = "shop-directory-empty";
+        empty.textContent = "Local shops will appear here as sellers create their storefronts.";
+        directory.appendChild(empty);
+        return;
+    }
+
+    shops.slice(0, 8).forEach(shop => {
+        const card = document.createElement("article");
+        card.className = "shop-directory-card";
+
+        const icon = document.createElement("span");
+        icon.className = "shop-directory-icon";
+        icon.textContent = "🏪";
+
+        const details = document.createElement("div");
+        details.className = "shop-directory-details";
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "shop-directory-name-row";
+
+        const name = document.createElement("h3");
+        name.textContent = shop.shop_name || shop.name || "Local Shop";
+        nameRow.appendChild(name);
+
+        if (shop.maklubo_verified) {
+            const badge = document.createElement("span");
+            badge.className = "shop-directory-verified";
+            badge.innerHTML = metaVerifiedIcon;
+            badge.title = "maKlubo Verified Seller";
+            badge.setAttribute("aria-label", "maKlubo Verified Seller");
+            nameRow.appendChild(badge);
+        }
+
+        const location = document.createElement("p");
+        location.textContent = shop.location || "Liberia";
+
+        const link = document.createElement("a");
+        link.className = "shop-directory-link";
+        link.href = "shop.html?slug=" + encodeURIComponent(shop.shop_slug);
+        link.textContent = "Visit Shop →";
+
+        details.append(nameRow, location, link);
+        card.append(icon, details);
+        directory.appendChild(card);
+    });
+}
 
 // 9. DISPLAY PRODUCTS AND SHOP MATCHES
 
