@@ -1033,17 +1033,17 @@ if (orderForm) {
                 if (sellerPhone) {
                     const message =
                         "Hello " + (seller.shop_name || "Seller") +
-                        ", I just submitted an order on maKlubo.com.\\n\\n" +
-                        "Product: " + selectedProduct.name + "\\n" +
+                        ", I just submitted an order on maKlubo.com.\n\n" +
+                        "Product: " + selectedProduct.name + "\n" +
                         "Unit Price: " +
-                        money(result.unit_price ?? selectedProduct.price, orderCurrency) + "\\n" +
-                        "Quantity: " + quantity + "\\n" +
+                        money(result.unit_price ?? selectedProduct.price, orderCurrency) + "\n" +
+                        "Quantity: " + quantity + "\n" +
                         "Estimated Total: " +
-                        money(orderTotal, orderCurrency) + "\\n" +
-                        "Currency: " + orderCurrency + "\\n" +
-                        (size ? "Size: " + size + "\\n" : "") +
-                        "Customer: " + name + "\\n" +
-                        "Phone: " + phone + "\\n" +
+                        money(orderTotal, orderCurrency) + "\n" +
+                        "Currency: " + orderCurrency + "\n" +
+                        (size ? "Size: " + size + "\n" : "") +
+                        "Customer: " + name + "\n" +
+                        "Phone: " + phone + "\n" +
                         "Order ID: " + (orderId || "Submitted");
 
                     try {
