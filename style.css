@@ -2521,3 +2521,95 @@ body.product-modal-open{overflow:hidden}
     .shop-directory-grid { grid-template-columns: 1fr; gap: 9px; }
     .shop-directory-card { padding: 13px; }
 }
+
+
+/* Compact marketplace product cards */
+#productGrid .product-card {
+    border-radius: 12px;
+    min-width: 0;
+}
+#productGrid .product-image-wrap img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+#productGrid .product-info {
+    padding: 10px 11px 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+#productGrid .product-category {
+    font-size: 9px;
+    padding: 3px 7px;
+    margin: 0 0 2px;
+    letter-spacing: .35px;
+}
+#productGrid .product-info h3 {
+    width: 100%;
+    font-size: 13px;
+    line-height: 1.25;
+    margin: 1px 0 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+#productGrid .product-price {
+    font-size: 16px;
+    line-height: 1.2;
+    margin: 2px 0;
+}
+#productGrid .product-stock {
+    font-size: 10px;
+    padding: 3px 7px;
+    margin-top: 2px;
+}
+#productGrid .product-location {
+    font-size: 10px;
+    line-height: 1.25;
+    margin: 2px 0 0;
+}
+#productGrid .product-seller {
+    width: 100%;
+    font-size: 10px;
+    line-height: 1.25;
+    margin: 4px 0 0;
+    padding-top: 5px;
+}
+#productGrid .product-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 0 10px 10px;
+}
+#productGrid .product-actions button {
+    min-width: 0;
+    min-height: 34px;
+    padding: 7px 5px;
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1.15;
+    font-weight: 750;
+}
+#productGrid .product-details-button {
+    border: 1px solid #cbd9e8;
+    background: #edf4fb;
+    color: #173a60;
+}
+#productGrid .visit-shop-button {
+    border: 0;
+    background: #12345a;
+    color: #fff;
+}
+#productGrid .product-details-button:hover,
+#productGrid .visit-shop-button:hover {
+    filter: brightness(.96);
+}
+@media (max-width: 520px) {
+    #productGrid .product-info { padding: 8px 9px 7px; }
+    #productGrid .product-info h3 { font-size: 12px; }
+    #productGrid .product-price { font-size: 14px; }
+    #productGrid .product-actions { padding: 0 8px 8px; gap: 5px; }
+    #productGrid .product-actions button { font-size: 9px; min-height: 32px; }
+}
