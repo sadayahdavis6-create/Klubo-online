@@ -934,6 +934,45 @@ searchProducts = function() {
     return originalSearchProducts();
 };
 
-// 14. START MARKETPLACE
+// Load the shop directory independently from the product catalogue.
+// This guarantees the initial HTML loading placeholders are always replaced.
+async function loadMarketplaceShopDirectory() {
+    const directory = document.getElementById("marketplaceShopDirectory");
+    const count = document.getElementById("shopDirectoryCount");
+    if (!directory) return;
 
+    try {
+        let result = await db.from("sellers")
+            .select("id, name, shop_name, shop_slug, location")
+            .order("shop_name", { ascending: true });
+
+        // Compatibility fallback for databases that do not yet have shop_name.
+        if (result.error && /shop_name|column/i.test(result.error.message || "")) {
+            result = await db.from("sellers")
+                .select("id, name, shop_slug, location")
+                .order("name", { ascending: true });
+        }
+        if (result.error) throw result.error;
+
+        marketplaceShops = (result.data || []).map(seller => ({
+            ...seller,
+            shop_name: seller.shop_name || seller.name || "Local Shop"
+        }));
+
+        renderMarketplaceShops();
+        if (count && !marketplaceShops.length) {
+            count.textContent = "0 shops";
+        }
+    } catch (error) {
+        console.warn("Independent shop directory load failed:", error);
+        if (count) count.textContent = "Shops unavailable";
+        directory.replaceChildren();
+        const message = document.createElement("p");
+        message.className = "shop-directory-empty";
+        message.textContent = "We couldn't load local shops right now. Please try again later.";
+        directory.appendChild(message);
+    }
+}
+
+loadMarketplaceShopDirectory();
 loadProducts();
