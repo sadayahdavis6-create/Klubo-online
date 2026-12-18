@@ -2613,3 +2613,60 @@ body.product-modal-open{overflow:hidden}
     #productGrid .product-actions { padding: 0 8px 8px; gap: 5px; }
     #productGrid .product-actions button { font-size: 9px; min-height: 32px; }
 }
+
+
+/* maKlubo mobile usability refinement */
+@media (max-width: 700px) {
+  .category-list {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 3px 2px 12px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .category-list .category {
+    flex: 0 0 142px;
+    min-height: 108px;
+    padding: 13px;
+    gap: 8px;
+    scroll-snap-align: start;
+  }
+  .category-icon { font-size: 25px; }
+  .category-name { font-size: 12px; line-height: 1.3; }
+  .market { width: 94%; margin: 32px auto; }
+  .product-grid { gap: 11px; }
+}
+@media (max-width: 520px) {
+  #productGrid .product-info { padding: 9px 10px 8px; gap: 4px; }
+  #productGrid .product-category { font-size: 10px; padding: 3px 7px; }
+  #productGrid .product-info h3 { font-size: 13px; line-height: 1.3; }
+  #productGrid .product-price { font-size: 16px; }
+  #productGrid .product-stock { font-size: 10px; }
+  #productGrid .product-location,
+  #productGrid .product-seller { font-size: 11px; line-height: 1.35; }
+  #productGrid .product-actions { padding: 0 9px 9px; gap: 6px; }
+  #productGrid .product-actions button {
+    min-height: 38px;
+    padding: 7px 4px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .product-details-modal { padding: 8px; }
+  .product-details-dialog { max-height: 94vh; }
+  .product-details-content { padding: 13px; gap: 12px; }
+  .product-details-image { min-height: 190px; max-height: 270px; }
+  .product-details-copy { font-size: 14px; line-height: 1.55; }
+  .product-details-copy h2 { font-size: 22px; line-height: 1.25; }
+  .product-details-description { font-size: 14px; }
+  .product-details-actions button { min-height: 44px; font-size: 13px; }
+}
+@media (max-width: 370px) {
+  .product-grid { gap: 8px; }
+  #productGrid .product-info { padding: 8px; }
+  #productGrid .product-info h3 { font-size: 12px; }
+  #productGrid .product-price { font-size: 15px; }
+  #productGrid .product-actions { padding: 0 7px 7px; gap: 4px; }
+  #productGrid .product-actions button { font-size: 9px; }
+}
