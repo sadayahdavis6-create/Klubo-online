@@ -700,12 +700,123 @@ function searchProducts() {
 
 // 11. SEARCH EVENT LISTENERS
 
+let marketplaceSearchTimer = null;
+let marketplaceSearchRequest = 0;
+
+async function searchEntireMarketplace() {
+    const query = (searchInput?.value || "").trim();
+    const requestId = ++marketplaceSearchRequest;
+
+    if (!query) {
+        loadProducts(false);
+        return;
+    }
+
+    // Keep searches safe for PostgREST filter syntax.
+    const safeQuery = query.replace(/[,%()]/g, " ").replace(/\\s+/g, " ").trim();
+    if (!safeQuery) {
+        searchProducts();
+        return;
+    }
+
+    if (productGrid) productGrid.innerHTML = '<div class="loading"><p>Searching all maKlubo products...</p></div>';
+    if (productCount) productCount.textContent = "Searching all products...";
+
+    try {
+        const pattern = "%" + safeQuery + "%";
+        const [productResult, sellerResult] = await Promise.all([
+            db.from("products")
+                .select("id, name, price, currency, photo_url, description, category, location, available, seller_id, inventory_type, stock_quantity, size_stock, created_at")
+                .eq("available", true)
+                .or("name.ilike." + pattern + ",category.ilike." + pattern + ",location.ilike." + pattern + ",description.ilike." + pattern)
+                .order("created_at", { ascending: false })
+                .limit(200),
+            db.from("sellers")
+                .select("id, name, shop_name, shop_slug, location")
+                .or("name.ilike." + pattern + ",shop_name.ilike." + pattern + ",location.ilike." + pattern)
+                .limit(100)
+        ]);
+
+        if (requestId !== marketplaceSearchRequest) return;
+        if (productResult.error) throw productResult.error;
+        if (sellerResult.error) console.warn("Seller search returned an error:", sellerResult.error);
+
+        const sellers = sellerResult.data || [];
+        const sellerIds = [...new Set(sellers.map(seller => seller.id).filter(Boolean))];
+        let sellerProducts = [];
+        if (sellerIds.length) {
+            const result = await db.from("products")
+                .select("id, name, price, currency, photo_url, description, category, location, available, seller_id, inventory_type, stock_quantity, size_stock, created_at")
+                .eq("available", true)
+                .in("seller_id", sellerIds)
+                .order("created_at", { ascending: false })
+                .limit(200);
+            if (result.error) console.warn("Products from matching shops could not be loaded:", result.error);
+            else sellerProducts = result.data || [];
+        }
+
+        if (requestId !== marketplaceSearchRequest) return;
+
+        const allMatches = [...(productResult.data || []), ...sellerProducts];
+        const uniqueProducts = [...new Map(allMatches.map(product => [product.id, product])).values()];
+        const allSellerIds = [...new Set(uniqueProducts.map(product => product.seller_id).filter(Boolean))];
+        const sellerMap = Object.fromEntries(sellers.map(seller => [seller.id, seller]));
+
+        const missingSellerIds = allSellerIds.filter(id => !sellerMap[id]);
+        if (missingSellerIds.length) {
+            const result = await db.from("sellers")
+                .select("id, name, shop_name, shop_slug, location")
+                .in("id", missingSellerIds);
+            if (!result.error) (result.data || []).forEach(seller => { sellerMap[seller.id] = seller; });
+        }
+
+        const verification = await Promise.all(allSellerIds.map(async sellerId => {
+            const { data, error } = await db.rpc("is_klubo_verified_seller", { p_seller_id: sellerId });
+            return [sellerId, !error && data === true];
+        }));
+        if (requestId !== marketplaceSearchRequest) return;
+
+        const verified = new Set(verification.filter(([, value]) => value).map(([id]) => id));
+        const matches = uniqueProducts.map(product => ({
+            ...product,
+            sellers: { ...(sellerMap[product.seller_id] || {}), maklubo_verified: verified.has(product.seller_id) },
+            maklubo_verified: verified.has(product.seller_id)
+        })).filter(product => {
+            const stock = getStockQuantity(product);
+            return stock === null || stock > 0;
+        });
+
+        const matchingShops = sellers.map(seller => ({
+            ...seller,
+            maklubo_verified: verified.has(seller.id)
+        }));
+        products = matches;
+        marketplaceShops = matchingShops;
+        hasMoreProducts = false;
+        searchProducts();
+    } catch (error) {
+        console.error("Full marketplace search failed:", error);
+        if (requestId !== marketplaceSearchRequest) return;
+        if (productCount) productCount.textContent = "Search unavailable";
+        if (productGrid) productGrid.innerHTML = '<div class="empty-message"><h3>Search could not be completed</h3><p>Please try again in a moment.</p></div>';
+    }
+}
+
 if (searchInput) {
-    searchInput.addEventListener("input", searchProducts);
+    searchInput.addEventListener("input", () => {
+        clearTimeout(marketplaceSearchTimer);
+        const query = searchInput.value.trim();
+        if (!query) {
+            marketplaceSearchRequest++;
+            loadProducts(false);
+            return;
+        }
+        marketplaceSearchTimer = setTimeout(searchEntireMarketplace, 300);
+    });
 }
 
 if (searchButton) {
-    searchButton.addEventListener("click", searchProducts);
+    searchButton.addEventListener("click", searchEntireMarketplace);
 }
 
 
