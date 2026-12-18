@@ -1158,7 +1158,7 @@ function renderPayments() {
    const body = document.getElementById("verifiedPaymentsTable");
    body.innerHTML = '<tr><td colspan="9" class="loader">Loading payment requests...</td></tr>';
    try {
-     const data = await adminRequest("list_mamaklubo_verified_payments");
+     const data = await adminRequest("list_klubo_verified_payments");
      mamakluboVerifiedPaymentsData = Array.isArray(data.payments) ? data.payments : [];
      rendermaKluboVerifiedPayments();
    } catch(error) {
