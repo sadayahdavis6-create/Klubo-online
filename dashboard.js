@@ -1803,6 +1803,46 @@ async function saveWhatsAppAlertPreferences(event) {
 
 if ($("whatsappAlertsForm")) $("whatsappAlertsForm").addEventListener("submit", saveWhatsAppAlertPreferences);
 
+/* ACCOUNT DELETION — seller can delete only their own account */
+async function deleteMyAccount() {
+    const button = $("deleteMyAccountBtn");
+    const message = $("deleteMyAccountMessage");
+    if (!currentUser || !button) return;
+    const confirmed = window.confirm(
+        "Do you want to permanently delete your maKlubo account? Your seller profile, products, orders and related shop data will be removed. This cannot be undone."
+    );
+    if (!confirmed) return;
+    const secondCheck = window.prompt('To confirm permanent deletion, type DELETE');
+    if (secondCheck !== "DELETE") {
+        if (message) message.textContent = "Account deletion cancelled. Nothing was deleted.";
+        return;
+    }
+    button.disabled = true;
+    button.textContent = "Deleting account...";
+    if (message) message.textContent = "Securely deleting your account and shop data...";
+    try {
+        const { data: sessionData, error: sessionError } = await db.auth.getSession();
+        if (sessionError || !sessionData?.session) throw new Error("Your session has expired. Sign in again.");
+        const { data, error } = await db.functions.invoke("klubo-admin", {
+            body: { action: "delete_my_account" }
+        });
+        if (error) {
+            let details = error.message || "Account deletion failed.";
+            try { const body = await error.context?.json?.(); if (body?.error) details = body.error; } catch (_) {}
+            throw new Error(details);
+        }
+        if (data?.error) throw new Error(data.error);
+        await db.auth.signOut();
+        window.location.replace("login.html?account_deleted=1");
+    } catch (error) {
+        console.error("Account deletion failed:", error);
+        if (message) message.textContent = error.message || "Could not delete your account. Please contact maKlubo support.";
+        button.disabled = false;
+        button.textContent = "Delete My Account";
+    }
+}
+if ($("deleteMyAccountBtn")) $("deleteMyAccountBtn").addEventListener("click", deleteMyAccount);
+
 /* 35. INITIALIZE DASHBOARD */
 
 async function initializeDashboard() {
