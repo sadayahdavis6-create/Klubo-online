@@ -3161,3 +3161,100 @@ body.product-modal-open{overflow:hidden}
     }
     .hero-content { width: 100%; }
 }
+
+
+/* ===== Buyer experience: clearer marketplace filters and touch targets ===== */
+.marketplace-toolbar {
+    display: grid;
+    grid-template-columns: minmax(145px, 1fr) minmax(180px, 1.35fr) minmax(155px, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    margin: 0 0 20px;
+    border: 1px solid #e0e8f1;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(18,52,90,.045);
+}
+.marketplace-toolbar .marketplace-quick-select,
+.marketplace-toolbar .location-search-filter input {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #d8e2ee;
+    border-radius: 9px;
+    background-color: #fbfdff;
+    color: #17365a;
+    font-size: 13px;
+}
+.marketplace-toolbar .marketplace-quick-select:focus-visible,
+.marketplace-toolbar .location-search-filter input:focus-visible {
+    outline: 3px solid rgba(8,117,209,.18);
+    border-color: #0875d1;
+}
+.marketplace-toolbar .clear-marketplace-filters {
+    min-height: 46px;
+    padding: 10px 17px;
+    border-radius: 9px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+#productCount {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 5px 10px;
+    border: 1px solid #dce8f5;
+    border-radius: 999px;
+    background: #f1f7fd;
+    color: #244b73;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+#productGrid .empty-message {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 34px 18px;
+    border: 1px dashed #cbd9e8;
+    border-radius: 14px;
+    background: #fff;
+    text-align: center;
+}
+#productGrid .empty-message h3 {
+    margin: 0 0 7px;
+    color: #17365a;
+    font-size: 18px;
+}
+#productGrid .empty-message p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+}
+@media (max-width: 700px) {
+    .marketplace-toolbar {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 9px;
+        padding: 11px;
+        border-radius: 12px;
+    }
+    .marketplace-toolbar .location-search-filter {
+        grid-column: 1 / -1;
+    }
+    .marketplace-toolbar .marketplace-quick-select,
+    .marketplace-toolbar .location-search-filter input {
+        min-height: 44px;
+        font-size: 12px;
+    }
+    .marketplace-toolbar .clear-marketplace-filters {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-height: 43px;
+    }
+    #productCount { margin-top: 8px; }
+}
+@media (max-width: 360px) {
+    .marketplace-toolbar { padding: 9px; gap: 7px; }
+    .marketplace-toolbar .marketplace-quick-select { padding-left: 8px; padding-right: 6px; font-size: 11px; }
+}
