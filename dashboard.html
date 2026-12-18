@@ -275,6 +275,9 @@
       .analytics-stat strong { font-size: 19px; }
       .analytics-stat-label { font-size: 11px; }
     }
+
+    #deleteMyAccountBtn:hover { background:#8f1d18; }
+    #deleteMyAccountBtn:disabled { opacity:.6;cursor:wait; }
   </style>
 </head>
 
@@ -856,6 +859,16 @@
             <p id="sellerProfileMessage" role="status" aria-live="polite" style="margin-top:10px"></p>
           </form>
         </section>
+    </section>
+
+    <section id="account-danger-zone" class="dashboard-section">
+      <div class="section-heading"><div><h2>Account Management</h2><p>Close your maKlubo seller account and remove your shop data.</p></div></div>
+      <div class="form-panel" style="border:1px solid #f2c7c5;border-radius:16px;padding:20px;background:#fffafa">
+        <h3 style="color:#b42318;margin:0 0 8px">Delete My Account</h3>
+        <p style="color:#64748b;line-height:1.65;margin:0 0 15px">This permanently deletes your login, seller profile, products, orders and related shop records. This action cannot be undone. Any order history linked to your shop or products will also be deleted.</p>
+        <button type="button" id="deleteMyAccountBtn" style="border:0;border-radius:9px;background:#b42318;color:#fff;padding:12px 17px;font-weight:800;cursor:pointer">Delete My Account</button>
+        <p id="deleteMyAccountMessage" role="status" aria-live="polite" style="margin:12px 0 0;color:#64748b"></p>
+      </div>
     </section>
 
     <footer class="dashboard-footer">
