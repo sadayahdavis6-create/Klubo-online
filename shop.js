@@ -972,13 +972,6 @@ if (orderForm) {
         setSubmitButtonState(true, "Submitting...");
         setOrderMessage("Please wait while we submit your order...");
 
-        // Open a tab directly from the customer's submit action. Browsers
-        // often block WhatsApp tabs opened only after an asynchronous request.
-        let whatsappWindow = null;
-        if (seller.phone) {
-            whatsappWindow = window.open("about:blank", "_blank");
-        }
-
         try {
             const { data, error } = await db.rpc(
                 "place_marketplace_order",
@@ -1077,21 +1070,16 @@ if (orderForm) {
                         }
 
                         await navigator.share(shareData);
-                        if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
                         setOrderMessage("Your order is saved. Choose WhatsApp from the sharing options, select the seller, and press Send with the attached product photo and order details.");
                     } catch (shareError) {
                         if (shareError?.name === "AbortError") {
-                            if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
                             setOrderMessage("Your order is saved. Sharing was cancelled; you can still contact the seller from their shop.");
                         } else {
                             console.error("ORDER PHOTO SHARE ERROR:", shareError);
                             const fallbackURL = "https://wa.me/" + sellerPhone +
                                 "?text=" + encodeURIComponent(message);
-                            if (whatsappWindow && !whatsappWindow.closed) {
-                                whatsappWindow.location.href = fallbackURL;
-                            } else {
-                                window.open(fallbackURL, "_blank", "noopener,noreferrer");
-                            }
+                            // Navigate directly to WhatsApp instead of leaving an empty about:blank tab.
+                            window.location.assign(fallbackURL);
                             setOrderMessage("Your order is saved, but this browser could not attach the photo. WhatsApp is opening with the order details only.");
                         }
                     }
@@ -1108,9 +1096,6 @@ if (orderForm) {
             await loadShop();
 
         } catch (error) {
-            if (whatsappWindow && !whatsappWindow.closed) {
-                whatsappWindow.close();
-            }
             console.error("ORDER SUBMISSION ERROR:", error);
 
             setOrderMessage(
