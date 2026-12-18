@@ -1034,6 +1034,9 @@ if (orderForm) {
                         "Hello " + (seller.shop_name || "Seller") +
                         ", I just submitted an order on maKlubo.com.\n\n" +
                         "Product: " + selectedProduct.name + "\n" +
+                        (selectedProduct.photo_url
+                            ? "Product Image: " + selectedProduct.photo_url + "\n"
+                            : "Product Image: Not available\n") +
                         "Unit Price: " +
                         money(result.unit_price ?? selectedProduct.price, orderCurrency) + "\n" +
                         "Quantity: " + quantity + "\n" +
