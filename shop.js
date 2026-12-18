@@ -1043,7 +1043,8 @@ if (orderForm) {
                     setOrderMessage("Your order is saved. Opening WhatsApp with the order details and product image link...");
                     const whatsappURL = "https://wa.me/" + sellerPhone +
                         "?text=" + encodeURIComponent(message);
-                    window.location.assign(whatsappURL);
+                    window.location.href = "https://api.whatsapp.com/send?phone=" + sellerPhone + "&text=" + encodeURIComponent(message);
+                    return;
                 } else {
                     setOrderMessage(
                         "Your order was submitted, but this seller's WhatsApp number is invalid. Please contact the seller through their shop."
@@ -1053,8 +1054,8 @@ if (orderForm) {
                 setOrderMessage("Your order was submitted successfully. The seller has not provided a WhatsApp number.");
             }
 
-            // Reload shop inventory after successful order submission.
-            await loadShop();
+            // WhatsApp navigation above ends this flow; only reload when no WhatsApp redirect occurs.
+            if (!seller?.phone) await loadShop();
 
         } catch (error) {
             console.error("ORDER SUBMISSION ERROR:", error);
