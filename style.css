@@ -2905,3 +2905,148 @@ body.product-modal-open{overflow:hidden}
     .mobile-about-link { min-height: 42px; font-size: 12px !important; }
     .header-actions .sell-button { min-height: 42px; font-size: 11px !important; }
 }
+
+
+/* ===== Single clean menu for all header navigation and actions ===== */
+.header-container {
+    min-height: 82px !important;
+    justify-content: space-between;
+}
+.header-menu-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+.header-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 112px;
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 1px solid #d7e2ee;
+    border-radius: 11px;
+    background: #fff;
+    color: #12345a;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(18,52,90,.07);
+    transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.header-menu-toggle:hover,
+.header-menu-toggle.is-open {
+    background: #f0f6fd;
+    border-color: #9bb9d8;
+    box-shadow: 0 5px 16px rgba(18,52,90,.11);
+}
+.menu-toggle-icon {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 18px;
+}
+.menu-toggle-icon i {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: #12345a;
+    transition: transform .18s ease, opacity .18s ease;
+}
+.header-menu-toggle.is-open .menu-toggle-icon i:first-child { transform: translateY(6px) rotate(45deg); }
+.header-menu-toggle.is-open .menu-toggle-icon i:nth-child(2) { opacity: 0; }
+.header-menu-toggle.is-open .menu-toggle-icon i:last-child { transform: translateY(-6px) rotate(-45deg); }
+.header-menu-panel[hidden] { display: none !important; }
+.header-menu-panel {
+    position: absolute;
+    z-index: 500;
+    top: calc(100% + 12px);
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(290px, calc(100vw - 28px));
+    padding: 12px;
+    border: 1px solid #e0e8f1;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 16px 42px rgba(14,38,67,.17);
+    animation: makluboMenuIn .16s ease-out;
+}
+@keyframes makluboMenuIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.header-menu-panel .main-nav,
+.header-menu-panel .header-actions {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    gap: 4px;
+}
+.header-menu-panel .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 43px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    color: #29445f;
+    font-size: 13px;
+}
+.header-menu-panel .nav-link::after { display: none; }
+.header-menu-panel .nav-link:hover,
+.header-menu-panel .nav-link.active {
+    background: #eff6fd;
+    color: #0875d1;
+}
+.header-menu-panel .header-actions {
+    padding-top: 9px;
+    border-top: 1px solid #edf1f6;
+}
+.header-menu-panel .sell-button,
+.header-menu-panel .account-link {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 13px;
+}
+.header-menu-panel .account-link {
+    border: 1px solid #dce6f1;
+    background: #f7faff;
+}
+@media (max-width: 700px) {
+    .header-container {
+        min-height: 70px !important;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        padding: 5px 4%;
+    }
+    .header-container > .logo {
+        width: auto !important;
+        display: inline-flex !important;
+        justify-content: flex-start;
+    }
+    .header-container > .logo img {
+        width: 165px !important;
+        height: 55px !important;
+    }
+    .header-menu-wrap { margin-left: auto; }
+    .header-menu-toggle { min-width: 98px; min-height: 42px; padding: 8px 12px; font-size: 13px; }
+    .header-menu-panel { top: calc(100% + 8px); }
+    .header-menu-panel .main-nav,
+    .header-menu-panel .header-actions { display: flex !important; }
+}
+@media (max-width: 360px) {
+    .header-container > .logo img { width: 145px !important; height: 49px !important; }
+    .header-menu-toggle { min-width: 88px; }
+}
