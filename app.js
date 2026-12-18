@@ -608,34 +608,16 @@ function renderMarketplaceShops() {
 // 9. DISPLAY PRODUCTS AND SHOP MATCHES
 
 function displayProducts(items, shopMatches = []) {
+    // Keep the marketplace focused on products only. Seller/shop matches
+    // must not be inserted above product cards.
     productGrid.innerHTML = "";
 
-    const hasSearch = Boolean((searchInput?.value || "").trim());
     if (productCount) {
         const productLabel = items.length === 1 ? "product" : "products";
-        const shopLabel = shopMatches.length === 1 ? "shop" : "shops";
-        productCount.textContent = hasSearch
-            ? shopMatches.length + " " + shopLabel + " · " + items.length + " " + productLabel
-            : items.length + " " + productLabel;
+        productCount.textContent = items.length + " " + productLabel;
     }
 
-    if (shopMatches.length) {
-        const shopHeading = document.createElement("div");
-        shopHeading.className = "market-result-heading";
-        shopHeading.textContent = "Shops and businesses";
-        productGrid.appendChild(shopHeading);
-        shopMatches.forEach(seller => productGrid.appendChild(createShopResultCard(seller)));
-    }
-
-    if (items.length) {
-        if (shopMatches.length) {
-            const productHeading = document.createElement("div");
-            productHeading.className = "market-result-heading";
-            productHeading.textContent = "Matching products";
-            productGrid.appendChild(productHeading);
-        }
-        items.forEach(product => productGrid.appendChild(createProductCard(product)));
-    }
+    items.forEach(product => productGrid.appendChild(createProductCard(product)));
 
     if (hasMoreProducts) {
         const loadMoreWrap = document.createElement("div");
@@ -649,13 +631,13 @@ function displayProducts(items, shopMatches = []) {
         productGrid.appendChild(loadMoreWrap);
     }
 
-    if (!items.length && !shopMatches.length) {
+    if (!items.length) {
         const empty = document.createElement("div");
         empty.className = "empty-message";
         const heading = document.createElement("h3");
-        heading.textContent = "No matches found";
+        heading.textContent = "No products found";
         const message = document.createElement("p");
-        message.textContent = "Try another product name, shop name, or business name.";
+        message.textContent = "Try another product name or adjust your filters.";
         empty.append(heading, message);
         productGrid.appendChild(empty);
     }
