@@ -2670,3 +2670,116 @@ body.product-modal-open{overflow:hidden}
   #productGrid .product-actions { padding: 0 7px 7px; gap: 4px; }
   #productGrid .product-actions button { font-size: 9px; }
 }
+
+
+/* Header alignment: logo, navigation, About Us and seller entry */
+.header-container {
+    width: 100%;
+    min-height: 92px !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(14px, 2vw, 28px);
+}
+.header-container > .logo { flex: 0 0 auto; }
+.header-container > .logo img {
+    width: clamp(190px, 19vw, 250px) !important;
+    height: 76px !important;
+    object-fit: contain;
+}
+.main-nav {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: clamp(14px, 2vw, 28px);
+    min-width: 0;
+}
+.nav-link { white-space: nowrap; }
+.header-actions {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: 12px;
+    white-space: nowrap;
+}
+.mobile-about-link { display: none !important; }
+.sell-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    white-space: nowrap;
+}
+.account-link { white-space: nowrap; }
+
+@media (min-width: 701px) and (max-width: 1050px) {
+    .header-container { gap: 12px; padding-left: 3%; padding-right: 3%; }
+    .header-container > .logo img { width: 175px !important; height: 68px !important; }
+    .main-nav { gap: 12px; }
+    .nav-link, .account-link { font-size: 12px; }
+    .header-actions { gap: 9px; }
+    .sell-button { padding: 9px 11px; font-size: 12px; }
+}
+@media (max-width: 700px) {
+    .header-container {
+        min-height: 0 !important;
+        padding: 8px 4% 12px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+    }
+    .header-container > .logo {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+    .header-container > .logo img {
+        width: 176px !important;
+        height: 57px !important;
+    }
+    .main-nav { display: none !important; }
+    .header-actions {
+        display: flex;
+        width: 100%;
+        flex: 1 1 100%;
+        align-items: stretch;
+        justify-content: center;
+        gap: 9px !important;
+    }
+    .mobile-about-link {
+        display: inline-flex !important;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 9px 10px !important;
+        border: 1px solid #cbd8e8;
+        border-radius: 9px;
+        background: #f5f8fc;
+        color: #12345a !important;
+        font-size: 13px !important;
+        font-weight: 750 !important;
+        text-align: center;
+    }
+    .header-actions .sell-button {
+        display: inline-flex;
+        flex: 1.5 1 0;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 9px 10px !important;
+        border-radius: 9px;
+        font-size: 12px !important;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .header-actions .sell-button span { font-size: 17px; }
+    .header-actions .account-link { display: none !important; }
+}
+@media (max-width: 360px) {
+    .header-container > .logo img { width: 155px !important; height: 52px !important; }
+    .header-actions { gap: 6px !important; }
+    .mobile-about-link { font-size: 12px !important; }
+    .header-actions .sell-button { font-size: 11px !important; padding: 8px 6px !important; }
+}
