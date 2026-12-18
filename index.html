@@ -10,7 +10,7 @@
     <meta name="description" content="Shop locally on maKlubo.com. Discover products, compare prices, and connect with sellers across Liberia.">
     <meta name="theme-color" content="#102B50">
 
-    <link rel="stylesheet" href="style.css?v=header-alignment-2">
+    <link rel="stylesheet" href="style.css?v=header-menu-1">
 
     <!-- Logo styling -->
     <style>
@@ -59,7 +59,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="analytics.js?v=2" defer></script>
-    <script src="app.js?v=klubo-market-discovery-3" defer></script>
+    <script src="app.js?v=header-menu-1" defer></script>
 </head>
 
 <body>
@@ -75,24 +75,25 @@
                 <img src="klubo.jpg" alt="maKlubo.com Logo">
             </a>
 
-            <nav class="main-nav">
-                <a href="index.html" class="nav-link active">Home</a>
-                <a href="#categories" class="nav-link">Categories</a>
-                <a href="#marketplace" class="nav-link">Marketplace</a>
-                <a href="about.html" class="nav-link">About Us</a>
-            </nav>
+            <div class="header-menu-wrap">
+                <button class="header-menu-toggle" id="headerMenuToggle" type="button"
+                    aria-expanded="false" aria-controls="headerMenuPanel">
+                    <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span>Menu</span>
+                </button>
 
-            <div class="header-actions">
-                <a href="about.html" class="mobile-about-link">About</a>
-
-                <a href="login.html" class="sell-button">
-                    <span>+</span> Sell on maKlubo.com
-                </a>
-
-                <a href="login.html" class="account-link">
-                    My Account
-                </a>
-
+                <div class="header-menu-panel" id="headerMenuPanel" hidden>
+                    <nav class="main-nav" aria-label="Main navigation">
+                        <a href="index.html" class="nav-link active">Home</a>
+                        <a href="#categories" class="nav-link">Categories</a>
+                        <a href="#marketplace" class="nav-link">Marketplace</a>
+                        <a href="about.html" class="nav-link">About Us</a>
+                    </nav>
+                    <div class="header-actions">
+                        <a href="login.html" class="sell-button"><span>+</span> Sell on maKlubo.com</a>
+                        <a href="login.html" class="account-link">My Account</a>
+                    </div>
+                </div>
             </div>
 
         </div>
