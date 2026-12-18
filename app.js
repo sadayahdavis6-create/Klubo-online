@@ -192,7 +192,13 @@ async function loadProducts(append = false) {
             if (publicShopError) {
                 console.warn("Shop directory could not be loaded:", publicShopError);
                 marketplaceShops = Object.values(sellerMap);
-            } else marketplaceShops = publicShops || [];
+            } else {
+                // Fall back to sellers attached to visible products when the public
+                // seller directory query returns no rows under current table policies.
+                marketplaceShops = (publicShops && publicShops.length)
+                    ? publicShops
+                    : Object.values(sellerMap);
+            }
         }
 
         // Public visitors cannot read seller_visibility_boosts directly.
@@ -225,7 +231,16 @@ async function loadProducts(append = false) {
             maklubo_verified: verifiedSellerIds.has(shop.id)
         }));
 
-        renderMarketplaceShops();
+        // Never leave the loading placeholder visible if directory rendering fails.
+        try {
+            renderMarketplaceShops();
+        } catch (directoryError) {
+            console.warn("Shop directory display error:", directoryError);
+            const directory = document.getElementById("marketplaceShopDirectory");
+            const count = document.getElementById("shopDirectoryCount");
+            if (count) count.textContent = "Shop directory";
+            if (directory) directory.textContent = "Local shop listings are temporarily unavailable. Please check back soon.";
+        }
 
         // Apply the verified status to every product from that seller.
 
