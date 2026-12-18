@@ -1077,9 +1077,11 @@ if (orderForm) {
                         }
 
                         await navigator.share(shareData);
+                        if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
                         setOrderMessage("Your order is saved. Choose WhatsApp from the sharing options, select the seller, and press Send with the attached product photo and order details.");
                     } catch (shareError) {
                         if (shareError?.name === "AbortError") {
+                            if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
                             setOrderMessage("Your order is saved. Sharing was cancelled; you can still contact the seller from their shop.");
                         } else {
                             console.error("ORDER PHOTO SHARE ERROR:", shareError);
