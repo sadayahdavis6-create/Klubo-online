@@ -1024,94 +1024,74 @@ if (orderForm) {
             setSubmitButtonState(true, "Order Submitted");
 
 
-            // Prepare the seller message. The customer chooses when to share it.
+            // Automatically prepare the seller's WhatsApp message with the product photo.
+            // On supported phones, the native share sheet lets the buyer choose WhatsApp
+            // and send the actual image together with the order details.
             if (seller.phone) {
                 const sellerPhone = normalizeWhatsAppNumber(seller.phone);
 
                 if (sellerPhone) {
                     const message =
                         "Hello " + (seller.shop_name || "Seller") +
-                        ", I just submitted an order on maKlubo.com.\n\n" +
-                        "Product: " + selectedProduct.name + "\n" +
+                        ", I just submitted an order on maKlubo.com.\\n\\n" +
+                        "Product: " + selectedProduct.name + "\\n" +
                         "Unit Price: " +
-                        money(result.unit_price ?? selectedProduct.price, orderCurrency) + "\n" +
-                        "Quantity: " + quantity + "\n" +
+                        money(result.unit_price ?? selectedProduct.price, orderCurrency) + "\\n" +
+                        "Quantity: " + quantity + "\\n" +
                         "Estimated Total: " +
-                        money(orderTotal, orderCurrency) + "\n" +
-                        "Currency: " + orderCurrency + "\n" +
-                        (size ? "Size: " + size + "\n" : "") +
-                        "Customer: " + name + "\n" +
-                        "Phone: " + phone + "\n" +
+                        money(orderTotal, orderCurrency) + "\\n" +
+                        "Currency: " + orderCurrency + "\\n" +
+                        (size ? "Size: " + size + "\\n" : "") +
+                        "Customer: " + name + "\\n" +
+                        "Phone: " + phone + "\\n" +
                         "Order ID: " + (orderId || "Submitted");
 
-                    const shareButton = document.createElement("button");
-                    shareButton.type = "button";
-                    shareButton.className = "share-order-whatsapp-button";
-                    shareButton.textContent = "Share Order with Seller";
-                    shareButton.addEventListener("click", async function () {
-                        shareButton.disabled = true;
-                        shareButton.textContent = "Preparing order...";
+                    try {
+                        if (!selectedProduct.photo_url ||
+                            typeof File === "undefined" ||
+                            typeof navigator.share !== "function") {
+                            throw new Error("This browser does not support sharing a product photo.");
+                        }
 
-                        try {
-                            if (selectedProduct.photo_url && typeof File !== "undefined" &&
-                                typeof navigator.share === "function") {
-                                const imageResponse = await fetch(selectedProduct.photo_url);
-                                if (!imageResponse.ok) {
-                                    throw new Error("The product photo could not be downloaded.");
-                                }
+                        const imageResponse = await fetch(selectedProduct.photo_url);
+                        if (!imageResponse.ok) {
+                            throw new Error("The product photo could not be downloaded.");
+                        }
 
-                                const imageBlob = await imageResponse.blob();
-                                if (!imageBlob.type.startsWith("image/")) {
-                                    throw new Error("The product link did not return an image.");
-                                }
+                        const imageBlob = await imageResponse.blob();
+                        if (!imageBlob.type.startsWith("image/")) {
+                            throw new Error("The product link did not return an image.");
+                        }
 
-                                const extension = imageBlob.type.split("/")[1]?.split(";")[0] || "jpg";
-                                const imageFile = new File(
-                                    [imageBlob],
-                                    "maKlubo-product." + extension,
-                                    { type: imageBlob.type }
-                                );
-                                const shareData = { files: [imageFile], text: message };
+                        const extension = imageBlob.type.split("/")[1]?.split(";")[0] || "jpg";
+                        const imageFile = new File(
+                            [imageBlob],
+                            "maKlubo-product." + extension,
+                            { type: imageBlob.type }
+                        );
+                        const shareData = { files: [imageFile], text: message };
 
-                                if (typeof navigator.canShare === "function" &&
-                                    navigator.canShare(shareData)) {
-                                    shareButton.textContent = "Opening share options...";
-                                    await navigator.share(shareData);
-                                    shareButton.textContent = "Order Shared";
-                                    return;
-                                }
-                            }
+                        if (typeof navigator.canShare === "function" &&
+                            !navigator.canShare(shareData)) {
+                            throw new Error("This browser cannot share the product photo.");
+                        }
 
-                            // Fallback: open the seller's WhatsApp chat with order details.
-                            // WhatsApp click-to-chat cannot attach a photo automatically.
-                            const fallbackURL = "https://wa.me/" + sellerPhone +
-                                "?text=" + encodeURIComponent(message);
-                            window.open(fallbackURL, "_blank", "noopener,noreferrer");
-                            shareButton.textContent = "Open WhatsApp (text only)";
-                            setOrderMessage("Your order is saved. This browser cannot share the photo directly, so WhatsApp will open with the order details only.");
-                        } catch (shareError) {
-                            if (shareError?.name === "AbortError") {
-                                shareButton.textContent = "Share Order with Seller";
-                                shareButton.disabled = false;
-                                return;
-                            }
-
+                        await navigator.share(shareData);
+                        setOrderMessage("Your order is saved. Choose WhatsApp from the sharing options, select the seller, and press Send with the attached product photo and order details.");
+                    } catch (shareError) {
+                        if (shareError?.name === "AbortError") {
+                            setOrderMessage("Your order is saved. Sharing was cancelled; you can still contact the seller from their shop.");
+                        } else {
                             console.error("ORDER PHOTO SHARE ERROR:", shareError);
                             const fallbackURL = "https://wa.me/" + sellerPhone +
                                 "?text=" + encodeURIComponent(message);
-                            window.open(fallbackURL, "_blank", "noopener,noreferrer");
-                            shareButton.textContent = "Open WhatsApp (text only)";
-                            setOrderMessage("Your order is saved, but the photo could not be shared. WhatsApp will open with the order details only.");
-                        } finally {
-                            if (shareButton.textContent !== "Order Shared") {
-                                shareButton.disabled = false;
+                            if (whatsappWindow && !whatsappWindow.closed) {
+                                whatsappWindow.location.href = fallbackURL;
+                            } else {
+                                window.open(fallbackURL, "_blank", "noopener,noreferrer");
                             }
+                            setOrderMessage("Your order is saved, but this browser could not attach the photo. WhatsApp is opening with the order details only.");
                         }
-                    });
-
-                    if (orderMessage) {
-                        orderMessage.appendChild(document.createTextNode(" "));
-                        orderMessage.appendChild(shareButton);
                     }
                 } else {
                     setOrderMessage(
